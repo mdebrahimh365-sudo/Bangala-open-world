@@ -13,3 +13,8 @@ button.on{transform:scale(.92);filter:brightness(1.6)}#gas{background:#1e8a4acc}
 #start,#rotate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b3b3c;text-align:center;z-index:5}
 #start h1{font-size:56px;color:#f4b820;text-shadow:4px 4px #c8332b}#play{width:180px;border-radius:30px;background:#c8332b}
 #rotate{display:none;z-index:9;font-size:22px}@media(orientation:portrait){#rotate{display:flex}}
+#top{position:fixed;right:150px;top:8px;display:flex;gap:8px}#top button{width:46px;height:46px;font-size:20px}
+#vitals{position:fixed;left:10px;top:70px;font-size:12px;pointer-events:none}#vitals meter{width:70px}#fps{position:fixed;left:50%;top:4px}
+#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0008;z-index:6}
+#modal>div{background:#0b3b3cb3;backdrop-filter:blur(12px);border:1px solid #fff5;border-radius:16px;padding:12px 18px;width:min(440px,94vw);max-height:94vh;overflow:auto;touch-action:pan-y}
+#modal label{display:flex;justify-content:space-between;margin:7px 0}#modal input{touch-action:auto}#modal button{height:34px;border-radius:8px;padding:0 10px;margin:3px}#modal button.sel{background:#f4b820;color:#000}

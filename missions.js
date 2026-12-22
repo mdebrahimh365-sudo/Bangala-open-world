@@ -1,6 +1,7 @@
 (()=>{const $=id=>document.getElementById(id);
 let money=500,carry=false,time=20,who,ring,tt;const got=new Set();
 const PICK={x:0,z:52},DROP={x:0,z:178};
+G.spend=n=>money>=n&&(money-=n,true);G.setTime=n=>time={day:20,sunset:100,night:140}[n];
 G.toast=t=>{const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,2200);};
 G.achieve=n=>{if(got.has(n))return;got.add(n);G.audio.coin();G.toast(`অর্জন: ${n} (${got.size}/5)`);};
 G.initMissions=s=>{who=G.person(0xc8332b,0x283593);who.position.set(PICK.x+3,0,PICK.z+3);s.add(who);

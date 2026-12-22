@@ -18,7 +18,7 @@ st.addEventListener('pointerdown',e=>{sid=e.pointerId;st.setPointerCapture(sid);
 ['pointerup','pointercancel'].forEach(n=>st.addEventListener(n,()=>{sid=null;I.x=I.y=0;kn.style.transform='';}));
 const look=$('look');let lid=null,lx,ly;
 look.addEventListener('pointerdown',e=>{lid=e.pointerId;lx=e.clientX;ly=e.clientY;look.setPointerCapture(lid);});
-look.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;G.cam.yaw-=(e.clientX-lx)*.006;G.cam.pitch=Math.max(-.1,Math.min(1.2,G.cam.pitch+(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY;G.cam.idle=0;});
+look.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;G.cam.yaw-=(e.clientX-lx)*.006*G.sens;G.cam.pitch=Math.max(-.1,Math.min(1.2,G.cam.pitch+(e.clientY-ly)*.004*G.sens));lx=e.clientX;ly=e.clientY;G.cam.idle=0;});
 ['pointerup','pointercancel'].forEach(n=>look.addEventListener(n,()=>lid=null));
 hold('gas',()=>I.gas=true,()=>I.gas=false);hold('brake',()=>I.brake=true,()=>I.brake=false);
 hold('jump',jump);hold('enter',enter);hold('act',G.lift);hold('horn',()=>G.audio.horn(P.car&&P.car.t));
@@ -28,9 +28,9 @@ let stepT=0;
 G.updatePlayer=(dt,mesh)=>{const c=P.car,C=G.cam;C.idle+=dt;let speed=0;
 if(c){P.x=c.x;P.z=c.z;P.y=0;if(C.idle>2){const d=Math.atan2(Math.sin(c.h-C.yaw),Math.cos(c.h-C.yaw));C.yaw+=d*dt*3;}}
 else{speed=Math.min(1,Math.hypot(I.x,I.y));if(speed>.1){const s=Math.sin(C.yaw),k=Math.cos(C.yaw),dx=s*I.y-k*I.x,dz=k*I.y+s*I.x;P.h=Math.atan2(dx,dz);
-const nx=P.x+dx*8*dt,nz=P.z+dz*8*dt;
+const nx=P.x+dx*(G.stamina>10?8:4)*dt,nz=P.z+dz*(G.stamina>10?8:4)*dt;
 if(P.top){if(Math.hypot(nx,nz)<6.3&&Math.hypot(nx,nz)>4){P.x=nx;P.z=nz;}}else{if(!G.hit(nx,P.z,.4))P.x=nx;if(!G.hit(P.x,nz,.4))P.z=nz;}
-stepT+=dt*speed;if(stepT>.32&&P.y<=0){stepT=0;G.audio.step();}P.walk+=dt*10*speed;}
+stepT+=dt*speed;if(stepT>.32&&P.y<=0){stepT=0;G.audio.step(P.x,P.z);}P.walk+=dt*10*speed;}
 if(!P.top){P.vy-=20*dt;P.y=Math.max(0,P.y+P.vy*dt);if(!P.y)P.vy=0;}}
 mesh.visible=!c;mesh.position.set(P.x,P.y,P.z);mesh.rotation.y=P.h;
 const sw=speed>.1?Math.sin(P.walk)*.7:0;mesh.limbs.forEach((l,i)=>l.rotation.x=(i===0||i===3)?sw:-sw);};})();

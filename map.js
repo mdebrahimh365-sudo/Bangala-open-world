@@ -20,7 +20,22 @@ function tree(s,x,z,palm){const h=palm?8:3.5;G.cyl(s,.18,.4,h,0x6b4a2e,x,h/2,z,8
 if(palm){const leaf=G.mat(0x2e8b3d);for(let i=0;i<8;i++){const a=new THREE.Group();a.rotation.y=i*.785;const l=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),leaf);l.scale.set(2.4,.08,.45);l.position.set(2.1,-.4,0);l.rotation.z=-.35;a.add(l);top.add(a);}palms.push(top);}
 else[[0,1.3,0,2],[1.1,.6,.4,1.4],[-1,.7,-.5,1.5]].forEach((q,i)=>{const b=new THREE.Mesh(new THREE.IcosahedronGeometry(q[3],1),G.mat(i?0x3c8c38:0x2f7332));b.position.set(q[0],q[1],q[2]);top.add(b);});solid(x,z,.7,.7);}
 function lamp(s,x,z){G.cyl(s,.08,.14,6,0x3a3f44,x,3,z,8);G.box(s,1.2,.2,.4,glow(0xfff2b0),x+.4,6,z);}
-G.buildMap=s=>{
+function openShop(s,x,z,color,name,type){const wall=G.pbr('tin',2,1,.7,.2);wall.color.set(color).convertSRGBToLinear();
+const part=(w,h,d,px,pz,y=h/2,col=true)=>{G.box(s,w,h,d,wall,px,y,pz);if(col)solid(px,pz,w,d);};
+part(11,4.5,.3,x,z-4);part(.3,4.5,8,x-5.5,z);part(.3,4.5,8,x+5.5,z);part(3.8,4.5,.3,x-3.6,z+4);part(3.8,4.5,.3,x+3.6,z+4);part(3.4,1.2,.3,x,z+4,3.9,false);
+G.box(s,11,.1,8,G.pbr('brick',5,4),x,.08,z);const roof=G.box(s,12,.3,9,G.pbr('tin',4,1,.4,.6),x,4.7,z);sign(s,name,x,4,z+4.3,'#0b5d8a',9);
+G.box(s,4,1.1,.8,0x6d4c2f,x,.55,z-1.6);solid(x,z-1.6,4,.8);const k=G.person(0xffffff,0x1e6b4a);k.position.set(x,0,z-2.8);s.add(k);
+for(let y=1.6;y<4;y+=.9){G.box(s,9,.08,.6,0x8d6e48,x,y,z-3.6);for(let i=-4;i<=4;i++)G.cyl(s,.2,.2,.5,[0xc8332b,0x1e8a4a,0xf4b820,0x1565c0][(i+4)%4],x+i,y+.3,z-3.6,10);}
+if(type==='tea'){[-3.5,3.5].forEach(o=>{G.box(s,1.6,.12,1.2,0x8b5a2b,x+o,1,z+1);G.cyl(s,.1,.1,1,0x333333,x+o,.5,z+1);[-1.1,1.1].forEach(q=>G.box(s,.6,.6,.6,0xc8332b,x+o+q,.3,z+1));solid(x+o,z+1,1.6,1.2);});
+for(let i=-3;i<=3;i++)G.cyl(s,0,.18,.25,0xd99a3d,x+i*.4,1.3,z-1.6,4);}else G.box(s,.3,1,.1,0x1e8a4a,x+4,2.6,z+4.25),G.box(s,1,.3,.1,0x1e8a4a,x+4,2.6,z+4.26);
+G.interiors.push({x,z,type,roof});}
+function roadSigns(s){[['সদর রোড ←',-24,45],['বেতুয়া লঞ্চ ঘাট ↓',9,60],['জিন্নাহগড় →',48,44],['শশীভূষণ ↓',-9,100],['দক্ষিণ আইচা ↓',9,150]].forEach(([t,x,z])=>{G.cyl(s,.1,.1,4,0x9a9a92,x,2,z,8);sign(s,t,x,4.4,z,'#0a6b3a',6.5);});}
+function mosque(s){const x=36,z=-30,white=0xf2efe6;building(s,x,z-4,14,6,9,'wall',white);
+const dome=(px,py,pz,r)=>{const d=new THREE.Mesh(new THREE.SphereGeometry(r,24,12,0,6.29,0,1.57),G.mat(0x1e8a4a));d.position.set(px,py,pz);s.add(d);};dome(x,6.4,z-4,3.5);
+[-8,8].forEach(o=>{G.cyl(s,.6,.8,13,white,x+o,6.5,z-4);dome(x+o,13,z-4,1);solid(x+o,z-4,1.6,1.6);});
+[[x-10,z+2,.4,16],[x+10,z+2,.4,16],[x-6.5,z+10,7,.4],[x+6.5,z+10,7,.4]].forEach(([px,pz,w,d])=>{G.box(s,w,1.6,d,white,px,.8,pz);solid(px,pz,w,d);});
+G.box(s,20,.1,13,G.pbr('brick',8,5),x,.08,z+4);sign(s,'খাসমহল জামে মসজিদ',x,4,z+.8,'#0b5d3a',10);}
+G.buildMap=s=>{roadSigns(s);mosque(s);building(s,72,-30,18,7,11,'wall',0x9fc4e8,'চরফ্যাশন থানা','#1a2f6b');
 G.box(s,320,1,340,G.pbr('grass',40,42,.95),0,-.5,25);
 const tar=G.pbr('asphalt',1,1,.8),brick=G.pbr('brick',1,3,.9),walk=G.pbr('brick',20,1,.9);
 road(s,[[-120,35],[0,35],[120,35]],12,tar,.04);road(s,[[0,35],[0,110],[0,187]],12,tar,.05);
@@ -53,7 +68,7 @@ for(let i=0;i<8;i++){const a=i*.785;G.box(wheel,12,.1,.1,0xeeeeee,0,0,0).rotatio
 for(let i=0;i<7;i++)tree(s,-55+i*8,-45,i%2);
 // Sadar Road bazar
 const shops=['চরফ্যাশন বাজার','বিসমিল্লাহ হোটেল','ইসলামী ব্যাংক','মেডিকেল হল','চা-সিঙ্গারা'],cols=[0xf1ddb0,0xa9dccd,0xf6b870,0xdfe9f0,0xf5a39b];
-for(let i=0;i<10;i++){const k=i%5,x=-35-k*14,z=i<5?21:50,tin=i%3===1;building(s,x,z,11,tin?5:7+k%3*2,8,'wall',cols[k],shops[k],i%2?'#c8332b':'#0b5d8a',tin);}
+for(let i=0;i<10;i++){const k=i%5,x=-35-k*14,z=i<5?21:50,tin=i%3===1;if(i===1||i===3)openShop(s,x,z,cols[k],shops[k],i===1?'tea':'med');else building(s,x,z,11,tin?5:7+k%3*2,8,'wall',cols[k],shops[k],i%2?'#c8332b':'#0b5d8a',tin);}
 building(s,70,5,30,10,14,'wall',0xf3e3c3,'চরফ্যাশন সরকারি কলেজ','#7a1f1f');building(s,70,65,26,8,14,'wall',0xffffff,'উপজেলা হাসপাতাল','#c8332b');
 building(s,36,8,16,8,12,'brick',0xffffff,'ব্রজগোপাল টাউন হল','#0b3b3c');
 for(let i=0;i<8;i++){const x=(i%2?-1:1)*(22+(i%4)*4),z=68+i*14;building(s,x,z,7,3.5,6,'tin',i%3?0xd9a08a:0x9fc6e0,null,null,true);}
