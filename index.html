@@ -1,78 +1,81 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>চরফ্যাশন ৩ডি</title>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
-  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>চরফ্যাশন ওপেন ওয়ার্ল্ড</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="game"></canvas>
+<canvas id="game"></canvas>
 
-  <div id="status" class="glass">
-    <strong id="wallet">৳ 500</strong>
-    <span id="location">চরফ্যাশন বাজার</span>
-    <small id="mission">যাত্রী খুঁজুন</small>
+<div id="hud" class="hidden">
+  <div id="stats" class="glass">
+    <div id="wallet">৳ <span id="money">500</span></div>
+    <div class="bar"><div id="health-fill"></div></div>
   </div>
-
-  <div id="topbar">
-    <button id="btn-settings" aria-label="সেটিংস">⚙️</button>
-    <button id="btn-camera" aria-label="ক্যামেরা">🎥</button>
-    <button id="btn-sound" aria-label="শব্দ">🔊</button>
-    <canvas id="minimap" width="256" height="256"></canvas>
+  <div id="location" class="glass">চরফ্যাশন সদর রোড</div>
+  <div id="quick">
+    <button id="btn-settings" class="glass" aria-label="সেটিংস">⚙️</button>
+    <button id="btn-camera" class="glass" aria-label="ক্যামেরা">🎥</button>
+    <button id="btn-sound" class="glass" aria-label="শব্দ">🔊</button>
   </div>
+  <canvas id="minimap" width="300" height="300"></canvas>
+  <div id="mission" class="glass hidden"></div>
+  <div id="prompt" class="glass hidden"></div>
+  <div id="toast" class="glass hidden"></div>
 
   <div id="joystick"><div id="stick"></div></div>
 
-  <div id="controls-foot" class="pad">
-    <button id="btn-sprint" class="act a">দৌড়</button>
-    <button id="btn-interact" class="act b">ঢুকুন / গাড়ি</button>
-    <button id="btn-jump" class="act main">লাফ</button>
+  <div id="walk-controls" class="pad">
+    <button id="btn-interact" class="ctl alt">প্রবেশ</button>
+    <button id="btn-sprint" class="ctl">দৌড়</button>
+    <button id="btn-jump" class="ctl big">লাফ</button>
   </div>
-
-  <div id="controls-drive" class="pad">
-    <button id="btn-horn" class="act a">হর্ন</button>
-    <button id="btn-exit" class="act b">নামুন</button>
-    <button id="btn-brake" class="act c">ব্রেক</button>
-    <button id="btn-gas" class="act main">গ্যাস</button>
+  <div id="drive-controls" class="pad hidden">
+    <button id="btn-exit" class="ctl alt">নামুন</button>
+    <button id="btn-horn" class="ctl">হর্ন</button>
+    <button id="btn-brake" class="ctl stop">ব্রেক</button>
+    <button id="btn-gas" class="ctl big">গ্যাস</button>
   </div>
+</div>
 
-  <div id="toast" role="status"></div>
-  <div id="fps" hidden>60 FPS</div>
-
-  <div id="settings" hidden>
-    <div class="panel glass">
-      <h2>সেটিংস</h2>
-      <label>গ্রাফিক্স
-        <select id="quality">
-          <option value="low">Low</option>
-          <option value="med">Medium</option>
-          <option value="high" selected>High</option>
-        </select>
-      </label>
-      <label>ক্যামেরা সেনসিটিভিটি
-        <input id="sensitivity" type="range" min="0.3" max="2" step="0.1" value="1">
-      </label>
-      <label>ভলিউম
-        <input id="volume" type="range" min="0" max="1" step="0.05" value="0.7">
-      </label>
-      <label>সময় / আবহাওয়া
-        <select id="weather">
-          <option value="day">দিন</option>
-          <option value="sunset">সূর্যাস্ত</option>
-          <option value="night">রাত</option>
-          <option value="rain">বৃষ্টি</option>
-        </select>
-      </label>
-      <label>FPS দেখান <input id="show-fps" type="checkbox"></label>
-      <button id="close-settings">খেলায় ফিরুন</button>
-    </div>
+<div id="settings" class="modal hidden">
+  <div class="card glass">
+    <h2>সেটিংস</h2>
+    <label>গ্রাফিক্স
+      <select id="set-quality"><option value="2">HD</option><option value="1.5" selected>মাঝারি</option><option value="1">হালকা</option></select>
+    </label>
+    <label>সময় ও আবহাওয়া
+      <select id="set-time"><option value="auto">স্বয়ংক্রিয়</option><option value="day">দিন</option><option value="sunset">সূর্যাস্ত</option><option value="night">রাত</option><option value="rain">বৃষ্টি</option></select>
+    </label>
+    <label>ভলিউম <input id="set-volume" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+    <button id="btn-close" class="primary">খেলায় ফিরুন</button>
   </div>
+</div>
 
-  <script type="module" src="main.js"></script>
+<div id="shop" class="modal hidden">
+  <div class="card glass">
+    <h2 id="shop-title"></h2>
+    <div id="shop-items"></div>
+    <button id="btn-shop-close" class="primary">বের হোন</button>
+  </div>
+</div>
+
+<div id="start">
+  <h1>চরফ্যাশন</h1>
+  <p>ভোলার শহরে হাঁটুন, গাড়ি চালান, যাত্রী পৌঁছে দিন</p>
+  <button id="btn-start" class="primary" disabled>লোড হচ্ছে…</button>
+</div>
+<div id="rotate">📱 ফোনটি আড়াআড়ি ঘোরান</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="textures.js"></script>
+<script src="audio.js"></script>
+<script src="map.js"></script>
+<script src="player.js"></script>
+<script src="vehicles.js"></script>
+<script src="main.js"></script>
 </body>
 </html>

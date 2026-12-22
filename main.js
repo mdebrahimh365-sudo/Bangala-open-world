@@ -1,381 +1,263 @@
-import * as THREE from 'three';
-import { createTextures } from './textures.js';
-import { GameAudio } from './audio.js';
-import { buildMap, ROAD } from './map.js';
-import { Player, Crowd, createHuman, animateHuman } from './player.js';
-import { Traffic, headlight } from './vehicles.js';
+/* main.js — renderer, day cycle, actions, missions, mini-map */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const show = (id, on) => $(id).classList.toggle('hidden', !on);
+  const tap = (id, fn) => $(id).addEventListener('click', fn);
 
-const $ = (id) => document.getElementById(id);
-let toastTimer;
-const toast = (text) => {
-  $('toast').textContent = text;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2200);
-};
-// Shows errors on screen, since phones have no console
-window.addEventListener('error', (e) => toast(e.message));
+  let renderer, scene, camera, hemi, sun, rain, clock, marker, passenger;
+  let money = 500, health = 100, fuel = 100, job = 0, carrying = false, riding = false, paused = true;
+  let action = null, hurtAt = 0, toastTimer, timeMode = 'auto', night = null, elapsed = 0, mapTick = 0;
 
-const canvas = $('game');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color();
-scene.fog = new THREE.Fog(0xffffff, 60, 220);
-const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 400);
-const hemi = new THREE.HemisphereLight(0xdcefff, 0x55603f, 1.4);
-const sun = new THREE.DirectionalLight(0xffffff, 2);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 160 });
-sun.shadow.bias = -0.0005;
-sun.shadow.normalBias = 0.03;
-scene.add(hemi, sun, sun.target);
-
-function resize() {
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-}
-window.addEventListener('resize', resize);
-resize();
-
-const textures = await createTextures(renderer);
-const audio = new GameAudio();
-const map = buildMap(scene, textures);
-const player = new Player(scene, camera, canvas, audio);
-player.position.set(-33, 0, -4);
-player.yaw = -Math.PI / 2;
-const crowd = new Crowd(scene, map.routes, 24);
-const traffic = new Traffic(scene, audio);
-
-// Weather
-const SKY = {
-  day:    { sky: 0x93c6ee, hemi: 1.4, sun: 2.2, color: 0xfff4e0, lamp: 0 },
-  sunset: { sky: 0xf29b6b, hemi: 0.9, sun: 1.6, color: 0xff9a4d, lamp: 1 },
-  night:  { sky: 0x0b1530, hemi: 0.45, sun: 0.35, color: 0x9db8ff, lamp: 2.5 },
-  rain:   { sky: 0x66737f, hemi: 1.0, sun: 0.6, color: 0xcfd8e0, lamp: 0.8 },
-};
-const DROPS = 1200;
-const rainPos = new Float32Array(DROPS * 6);
-for (let i = 0; i < DROPS; i++) {
-  const x = Math.random() * 40 - 20, y = Math.random() * 20, z = Math.random() * 40 - 20;
-  rainPos.set([x, y, z, x, y + 0.5, z], i * 6);
-}
-const rain = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(rainPos, 3)),
-  new THREE.LineBasicMaterial({ color: 0xbfd8f0, transparent: true, opacity: 0.55 }));
-rain.frustumCulled = false;
-scene.add(rain);
-
-function setWeather(name) {
-  const s = SKY[name];
-  scene.background.set(s.sky);
-  scene.fog.color.set(s.sky);
-  hemi.intensity = s.hemi;
-  sun.intensity = s.sun;
-  sun.color.set(s.color);
-  map.lamp.emissiveIntensity = s.lamp;
-  headlight.emissiveIntensity = 0.3 + s.lamp;
-  rain.visible = name === 'rain';
-}
-setWeather('day');
-
-// Money, health and buttons
-let money = 500, health = 100;
-const where = () => (player.vehicle ? player.vehicle.group.position : player.position);
-
-function nearbySpot() {
-  const p = player.position;
-  return map.spots.find((s) => Math.hypot(p.x - s.position.x, p.z - s.position.z) < s.radius && Math.abs(p.y - s.position.y) < 2);
-}
-
-function releaseAll() {
-  Object.assign(player.input, { x: 0, z: 0, sprint: false, jump: false });
-  drive.gas = drive.brake = false;
-  $('stick').style.transform = '';
-  document.querySelectorAll('.pressed').forEach((b) => b.classList.remove('pressed'));
-}
-
-function interact() {
-  if (player.vehicle) return;
-  const spot = nearbySpot();
-  if (spot?.type === 'lift') return toast(spot.use(player.position));
-  if (spot?.type === 'college') return toast('চরফ্যাশন সরকারি কলেজে স্বাগতম');
-  if (spot) {
-    if (health >= 100) return toast('আপনি সুস্থ আছেন');
-    if (money < spot.price) return toast('টাকা কম আছে');
-    money -= spot.price;
-    health = Math.min(100, health + (spot.type === 'food' ? 50 : 30));
-    audio.coin();
-    return toast(`৳ ${spot.price} খরচ হলো`);
-  }
-  const v = traffic.nearest(player.position);
-  if (!v) return toast('কাছে কোনো গাড়ি নেই');
-  releaseAll();
-  player.enter(v);
-}
-
-function exitVehicle() {
-  const v = player.vehicle;
-  if (!v) return;
-  player.exit(map.colliders);
-  if (player.vehicle) return toast('এখানে নামার জায়গা নেই');
-  player.mesh.rotation.y = v.group.rotation.y;
-  player.vy = 0;
-  releaseAll();
-}
-
-const horn = () => player.vehicle && traffic.horn(player.vehicle);
-const cameraNext = () => toast(player.cycleCamera());
-const drive = { gas: false, brake: false, steer: 0 };
-
-function hold(id, down, up) {
-  const b = $(id);
-  b.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    b.setPointerCapture(e.pointerId);
-    b.classList.add('pressed');
-    down();
-  });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    b.addEventListener(type, () => { b.classList.remove('pressed'); up?.(); });
-  }
-}
-hold('btn-jump', () => { player.input.jump = true; });
-hold('btn-sprint', () => { player.input.sprint = true; }, () => { player.input.sprint = false; });
-hold('btn-interact', interact);
-hold('btn-gas', () => { drive.gas = true; }, () => { drive.gas = false; });
-hold('btn-brake', () => { drive.brake = true; }, () => { drive.brake = false; });
-hold('btn-horn', horn);
-hold('btn-exit', exitVehicle);
-
-// Joystick
-const joystick = $('joystick');
-let stickId = null;
-function moveStick(e) {
-  if (e.pointerId !== stickId) return;
-  const r = joystick.getBoundingClientRect();
-  let x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-  const scale = Math.min(1, 44 / (Math.hypot(x, y) || 1));
-  x *= scale; y *= scale;
-  $('stick').style.transform = `translate(${x}px, ${y}px)`;
-  player.input.x = x / 44;
-  player.input.z = -y / 44;
-}
-joystick.addEventListener('pointerdown', (e) => { stickId = e.pointerId; joystick.setPointerCapture(stickId); moveStick(e); });
-joystick.addEventListener('pointermove', moveStick);
-for (const type of ['pointerup', 'pointercancel']) {
-  joystick.addEventListener(type, (e) => {
-    if (e.pointerId !== stickId) return;
-    stickId = null;
-    player.input.x = player.input.z = 0;
-    $('stick').style.transform = '';
-  });
-}
-
-// Keyboard, for testing on a computer
-const keys = new Set();
-function fromKeys() {
-  const k = (a, b) => (keys.has(a) || keys.has(b) ? 1 : 0);
-  player.input.x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft');
-  player.input.z = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown');
-  player.input.sprint = !!k('ShiftLeft', 'ShiftRight');
-  drive.gas = player.input.z > 0;
-  drive.brake = player.input.z < 0;
-}
-window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
-  keys.add(e.code);
-  fromKeys();
-  if (e.code === 'Space') player.input.jump = true;
-  if (e.code === 'KeyE') player.vehicle ? exitVehicle() : interact();
-  if (e.code === 'KeyH') horn();
-  if (e.code === 'KeyC') cameraNext();
-});
-window.addEventListener('keyup', (e) => { keys.delete(e.code); fromKeys(); });
-
-// Top bar and settings
-$('btn-camera').onclick = cameraNext;
-$('btn-sound').onclick = () => { $('btn-sound').textContent = audio.toggleMute() ? '🔇' : '🔊'; };
-$('btn-settings').onclick = () => { releaseAll(); $('settings').hidden = false; };
-$('close-settings').onclick = () => { $('settings').hidden = true; };
-$('sensitivity').oninput = (e) => { player.sensitivity = Number(e.target.value); };
-$('volume').oninput = (e) => audio.setVolume(e.target.value);
-$('weather').onchange = (e) => setWeather(e.target.value);
-$('show-fps').onchange = (e) => { $('fps').hidden = !e.target.checked; };
-$('quality').onchange = (e) => {
-  const [ratio, shadow] = { low: [1, 0], med: [1.5, 1024], high: [2, 2048] }[e.target.value];
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, ratio));
-  sun.castShadow = shadow > 0;
-  if (shadow) sun.shadow.mapSize.set(shadow, shadow);
-  sun.shadow.map?.dispose();
-  sun.shadow.map = null;
-  resize();
-};
-
-// Passenger missions
-const stop = (name, x, z) => ({ name, position: new THREE.Vector3(x, 0, z) });
-const STOPS = [
-  stop('চরফ্যাশন বাজার', -ROAD.x, 0), stop('বেতুয়া লঞ্চ ঘাট', ROAD.x, 0), stop('ফ্যাশন স্কয়ার', 0, -ROAD.z),
-  stop('সরকারি কলেজ', 0, ROAD.z), stop('বিসমিল্লাহ হোটেল', -ROAD.x, -20),
-];
-const marker = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 6, 32, 1, true),
-  new THREE.MeshBasicMaterial({ color: 0xffbe2e, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }));
-const passenger = createHuman({ outfit: 'panjabi', top: 0xf0a81c, bottom: 0xeeeae0 });
-scene.add(marker, passenger);
-let mission;
-
-function newMission() {
-  const from = Math.floor(Math.random() * STOPS.length);
-  const to = (from + 1 + Math.floor(Math.random() * (STOPS.length - 1))) % STOPS.length;
-  mission = { from: STOPS[from], to: STOPS[to], riding: false };
-  const p = mission.from.position;
-  passenger.position.copy(p);
-  if (Math.abs(p.x) === ROAD.x) passenger.position.x += Math.sign(p.x) * 5.5;
-  else passenger.position.z += Math.sign(p.z) * 5.5;
-  passenger.visible = true;
-  marker.position.set(p.x, 3, p.z);
-}
-newMission();
-
-function updateMission() {
-  const v = player.vehicle;
-  const goal = mission.riding ? mission.to : mission.from;
-  $('mission').textContent = mission.riding ? `যাত্রী নামান: ${goal.name}`
-    : v ? `যাত্রী তুলুন: ${goal.name}` : `গাড়িতে উঠুন। যাত্রী আছেন: ${goal.name}`;
-  if (!v || Math.abs(v.speed) > 1 || v.group.position.distanceTo(goal.position) > 7) return;
-  if (!mission.riding) {
-    mission.riding = true;
-    passenger.visible = false;
-    marker.position.set(mission.to.position.x, 3, mission.to.position.z);
-    toast(`যাত্রী উঠেছেন। গন্তব্য: ${mission.to.name}`);
-  } else {
-    const fare = Math.round(30 + mission.from.position.distanceTo(mission.to.position));
-    money += fare;
-    audio.coin();
-    toast(`ভাড়া পেলেন ৳ ${fare}`);
-    newMission();
-  }
-}
-
-// Keep the player from walking through vehicles
-function pushOut() {
-  const p = player.position;
-  for (const v of traffic.list) {
-    const h = v.group.rotation.y, dx = p.x - v.group.position.x, dz = p.z - v.group.position.z;
-    const ahead = dx * Math.sin(h) + dz * Math.cos(h);
-    const side = dx * Math.cos(h) - dz * Math.sin(h);
-    const reach = v.width / 2 + 0.28;
-    if (p.y > 1.5 || Math.abs(ahead) > v.half + 0.28 || Math.abs(side) > reach) continue;
-    const push = (Math.sign(side) || 1) * reach - side;
-    p.x += Math.cos(h) * push;
-    p.z -= Math.sin(h) * push;
-  }
-}
-
-// GPS mini-map: the top of the map is where the camera faces
-const gps = $('minimap').getContext('2d');
-function drawMap() {
-  const me = where(), sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
-  const point = (x, z) => {
-    const dx = x - me.x, dz = z - me.z;
-    return [128 + (dz * sin - dx * cos) * 2, 128 - (dx * sin + dz * cos) * 2];
+  const SKY = {
+    day: { bg: 0x9fd6f2, sun: 0xfff6e0, s: .85, h: .8 },
+    sunset: { bg: 0xf29a63, sun: 0xff9a4a, s: .7, h: .55 },
+    night: { bg: 0x0b1430, sun: 0x8fa8ff, s: .18, h: .28 },
+    rain: { bg: 0x75838c, sun: 0xbfcbd4, s: .3, h: .6 }
   };
-  const shape = (corners) => {
-    gps.beginPath();
-    corners.forEach(([x, z]) => gps.lineTo(...point(x, z)));
-    gps.closePath();
-  };
-  const dot = (position, color, size) => {
-    let [x, y] = point(position.x, position.z);
-    const d = Math.hypot(x - 128, y - 128);
-    if (d > 112) { x = 128 + ((x - 128) * 112) / d; y = 128 + ((y - 128) * 112) / d; }
-    gps.fillStyle = color;
-    gps.beginPath();
-    gps.arc(x, y, size, 0, Math.PI * 2);
-    gps.fill();
-  };
-  gps.fillStyle = '#29465b';
-  gps.fillRect(0, 0, 256, 256);
-  shape([[56, -90], [160, -90], [160, 90], [56, 90]]);
-  gps.fillStyle = '#1f7fa3';
-  gps.fill();
-  shape([[-ROAD.x, -ROAD.z], [ROAD.x, -ROAD.z], [ROAD.x, ROAD.z], [-ROAD.x, ROAD.z]]);
-  gps.strokeStyle = '#cfd6dc';
-  gps.lineWidth = ROAD.width * 2;
-  gps.stroke();
-  for (const v of traffic.list) if (v !== player.vehicle) dot(v.group.position, '#ff6b5e', 4);
-  dot(mission.riding ? mission.to.position : mission.from.position, '#ffbe2e', 10);
-  dot(me, '#ffffff', 8);
-}
+  /* [from, x, z, to, x, z, fare] */
+  const JOBS = [
+    ['ফ্যাশন স্কয়ার', 24, 12, 'বেতুয়া লঞ্চ ঘাট', 436, 4, 150],
+    ['বেতুয়া লঞ্চ ঘাট', 436, 4, 'বাস টার্মিনাল', 28, -470, 200],
+    ['বাস টার্মিনাল', 28, -470, 'সরকারি কলেজ', -260, -8, 120],
+    ['সরকারি কলেজ', -260, -8, 'ফ্যাশন স্কয়ার', 24, 12, 100]
+  ];
 
-const PLACES = [['চরফ্যাশন বাজার', -48, 0], ['বেতুয়া ঘাট', 58, 0], ['ফ্যাশন স্কয়ার', 0, -62], ['জ্যাকব টাওয়ার', 0, 0],
-  ['সরকারি কলেজ', 0, 32], ['বিসমিল্লাহ হোটেল', -26, -18], ['ফার্মেসি', -26, 18]];
-
-const clock = new THREE.Clock();
-let slow = 0, frames = 0, elapsed = 0;
-
-renderer.setAnimationLoop(() => {
-  const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
-  const v = player.vehicle;
-
-  if (v) {
-    drive.steer = player.input.x;
-    traffic.drive(v, drive, dt, map.colliders);
-    audio.engine(v.type, v.speed / v.max);
-  } else {
-    if (player.input.sprint && (player.input.x || player.input.z)) health = Math.max(0, health - dt * 2);
-    if (health < 10) player.input.sprint = false;
+  function toast(text) {
+    $('toast').textContent = text; show('toast', true);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => show('toast', false), 2200);
   }
-  map.update(dt, player);
-  player.update(dt, map.colliders);
-  if (!player.vehicle) pushOut();
+  function stats() {
+    $('money').textContent = Math.round(money);
+    $('health-fill').style.width = health + '%';
+    $('health-fill').style.background = health < 35 ? '#e4472f' : '#4fbf67';
+  }
+  function pay(cost) {
+    if (money < cost) { toast('টাকা যথেষ্ট নেই'); return false; }
+    money -= cost; AUDIO.cash(); stats(); return true;
+  }
 
-  const me = where();
-  const people = crowd.list.map((n) => n.mesh.position);
-  if (!player.vehicle) people.push(player.position);
-  crowd.update(dt, me, camera);
-  traffic.update(dt, people, camera);
-  animateHuman(passenger, 'walk', 0, dt);
-  marker.rotation.y += dt;
-  updateMission();
+  function openShop(spot) {
+    paused = true;
+    $('shop-title').textContent = spot.title;
+    $('shop-items').innerHTML = '';
+    spot.items.forEach(item => {
+      const b = document.createElement('button');
+      b.textContent = `${item.name} — ৳${item.price}`;
+      b.onclick = () => {
+        if (!pay(item.price)) return;
+        health = Math.min(100, health + item.heal); stats(); toast(`${item.name} নিলেন`);
+      };
+      $('shop-items').appendChild(b);
+    });
+    show('shop', true);
+  }
 
-  sun.position.set(me.x + 25, me.y + 50, me.z + 20);
-  sun.target.position.copy(me);
+  function setDriving(on) {
+    show('walk-controls', !on); show('drive-controls', on); show('prompt', false);
+    const i = PLAYER.input; i.gas = i.brake = i.sprint = i.jump = false;
+  }
 
-  if (rain.visible) {
-    rain.position.set(camera.position.x, camera.position.y - 10, camera.position.z);
-    for (let i = 0; i < rainPos.length; i += 6) {
-      let y = rainPos[i + 1] - dt * 22;
-      if (y < 0) y += 20;
-      rainPos[i + 1] = y;
-      rainPos[i + 4] = y + 0.5;
+  function bind() {
+    tap('btn-interact', () => {
+      if (!action || riding) return;
+      if (action.vehicle) { VEHICLES.enter(action.vehicle); setDriving(true); }
+      else if (action.type === 'shop') openShop(action);
+      else if (action.type === 'lift') { MAP.ride(); riding = true; }
+      else toast('গাড়ি চালিয়ে পাম্পের কাছে থামুন');
+    });
+    tap('btn-exit', () => {
+      const v = VEHICLES.current;
+      if (!v) return;
+      if (Math.abs(v.speed) > 4) return toast('আগে গাড়ি থামান');
+      PLAYER.pos.copy(VEHICLES.exit()); setDriving(false);
+    });
+    tap('btn-horn', () => VEHICLES.horn());
+    tap('btn-camera', () => toast(PLAYER.cycleCamera()));
+    tap('btn-sound', () => { $('btn-sound').textContent = AUDIO.toggle() ? '🔊' : '🔇'; });
+    tap('btn-settings', () => { paused = true; show('settings', true); });
+    tap('btn-close', () => { paused = false; show('settings', false); });
+    tap('btn-shop-close', () => { paused = false; show('shop', false); });
+    tap('btn-start', () => { AUDIO.unlock(); show('start', false); show('hud', true); paused = false; });
+    $('set-quality').onchange = e => resize(+e.target.value);
+    $('set-time').onchange = e => { timeMode = e.target.value; };
+    $('set-volume').oninput = e => AUDIO.setVolume(+e.target.value);
+    window.addEventListener('resize', () => resize(+$('set-quality').value));
+  }
+
+  function resize(quality) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  }
+
+  /* auto cycle: 100s day, 40s sunset, 70s night, 40s rain */
+  function weather(dt) {
+    let name = timeMode;
+    if (name === 'auto') {
+      const t = elapsed % 250;
+      name = t < 100 ? 'day' : t < 140 ? 'sunset' : t < 210 ? 'night' : 'rain';
     }
-    rain.geometry.attributes.position.needsUpdate = true;
+    const k = Math.min(1, dt * 1.5), w = SKY[name];
+    scene.background.lerp(new THREE.Color(w.bg), k);
+    scene.fog.color.copy(scene.background).convertSRGBToLinear();
+    sun.color.lerp(new THREE.Color(w.sun), k);
+    sun.intensity += (w.s - sun.intensity) * k;
+    hemi.intensity += (w.h - hemi.intensity) * k;
+    if (night !== (name === 'night')) {
+      night = name === 'night'; MAP.setNight(night); VEHICLES.setNight(night);
+    }
+    rain.visible = name === 'rain';
+    if (rain.visible) {
+      const a = rain.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) a.setY(i, (a.getY(i) - 28 * dt + 30) % 30);
+      a.needsUpdate = true;
+      rain.position.set(camera.position.x, camera.position.y - 15, camera.position.z);
+    }
+    return rain.visible ? 1 : 0;
   }
-  audio.setRain(rain.visible ? 1 : 0);
-  audio.setRiver(THREE.MathUtils.clamp((me.x - 20) / 35, 0, 1));
 
-  slow += raw;
-  frames++;
-  elapsed += raw;
-  if (slow > 0.1) {
-    slow = 0;
-    drawMap();
-    $('wallet').textContent = `৳ ${money}  ❤️ ${Math.round(health)}`;
-    const place = PLACES.find(([, x, z]) => Math.hypot(me.x - x, me.z - z) < 18);
-    $('location').textContent = place ? place[0] : 'চরফ্যাশন রোড';
-    const spot = !player.vehicle && nearbySpot();
-    $('btn-interact').textContent = spot ? spot.label : 'ঢুকুন / গাড়ি';
+  function mission(v, p) {
+    const j = JOBS[job], x = carrying ? j[4] : j[1], z = carrying ? j[5] : j[2];
+    marker.position.set(x, 7 + Math.sin(elapsed * 3), z);
+    passenger.visible = !carrying; passenger.position.set(j[1], 0, j[2] + 2);
+    const dist = Math.round(Math.hypot(p.x - x, p.z - z));
+    if (v && dist < 12 && Math.abs(v.speed) < 1.5) {
+      if (!carrying) { carrying = true; toast(`যাত্রী উঠেছেন: ${j[3]} যাবেন`); }
+      else { carrying = false; money += j[6]; stats(); AUDIO.cash(); toast(`ভাড়া পেলেন ৳${j[6]}`); job = (job + 1) % JOBS.length; }
+    }
+    const text = carrying ? `🚩 ${j[3]} পৌঁছে দিন (৳${j[6]})` : `🙋 যাত্রী: ${j[0]} → ${j[3]}`;
+    $('mission').textContent = `${text} · ${dist} মি` + (v ? ` · ⛽ ${Math.ceil(fuel)}%` : '');
+    show('mission', true);
   }
-  if (elapsed > 1) {
-    $('fps').textContent = `${Math.round(frames / elapsed)} FPS`;
-    frames = 0;
-    elapsed = 0;
+
+  function place(p) {
+    if (p.y > 50) return 'জ্যাকব টাওয়ারের চূড়া';
+    if (Math.hypot(p.x, p.z) < 34) return 'ফ্যাশন স্কয়ার';
+    if (p.x > 390) return 'বেতুয়া ঘাট ও প্রশান্তি পার্ক';
+    if (p.x > 30 && Math.abs(p.z) < 60) return 'বেতুয়া রোড';
+    if (p.z < -420) return 'বাস টার্মিনাল';
+    if (p.x < -430) return 'দক্ষিণ আইচার গ্রাম';
+    if (p.x < -200) return 'কলেজ ও হাসপাতাল এলাকা';
+    if (p.x < -75 && p.z < -12) return 'শেখ রাসেল পার্ক';
+    if (p.x < -20 && Math.abs(p.z) < 70) return 'কলেজ রোড';
+    if (Math.abs(p.x) < 30) return Math.abs(p.z) < 250 ? 'চরফ্যাশন বাজার' : 'সদর রোড';
+    return 'চরফ্যাশন';
   }
-  renderer.render(scene, camera);
-});
+
+  function minimap(p, heading) {
+    const g = $('minimap').getContext('2d'), X = x => 150 + (x - p.x), Z = z => 150 + (z - p.z);
+    g.clearRect(0, 0, 300, 300);
+    g.fillStyle = '#35603a'; g.fillRect(0, 0, 300, 300);
+    g.fillStyle = '#3f86a0'; g.fillRect(X(458), 0, 300, 300);
+    g.strokeStyle = '#d9d9d4'; g.lineWidth = 11;
+    MAP.roads.forEach(r => { g.beginPath(); g.moveTo(X(r[0]), Z(r[1])); g.lineTo(X(r[2]), Z(r[3])); g.stroke(); });
+    const dot = (x, z, color, r) => { g.fillStyle = color; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); };
+    g.font = '700 16px "Hind Siliguri", sans-serif'; g.textAlign = 'center';
+    MAP.landmarks.forEach(m => {
+      dot(X(m.x), Z(m.z), '#ffb52e', 6);
+      g.fillStyle = '#fff'; g.fillText(m.name, X(m.x), Z(m.z) - 9);
+    });
+    /* target dot stays on the rim when far away */
+    const dx = marker.position.x - p.x, dz = marker.position.z - p.z, s = Math.min(1, 135 / Math.hypot(dx, dz));
+    dot(150 + dx * s, 150 + dz * s, '#e4472f', 10);
+    g.save(); g.translate(150, 150); g.rotate(Math.PI - heading);
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(-9, 10); g.fill(); g.restore();
+  }
+
+  function step(dt) {
+    elapsed += dt;
+    const v = VEHICLES.current;
+    PLAYER.update(dt, !v && !riding);
+    VEHICLES.update(dt, PLAYER.pos, PLAYER.input);
+    MAP.update(dt, elapsed, riding ? PLAYER.pos : null);
+    if (riding && !MAP.liftBusy()) riding = false;
+    const p = v ? v.g.position : PLAYER.pos;
+
+    action = null;
+    if (v) {
+      PLAYER.pos.copy(p);
+      fuel = Math.max(0, fuel - Math.abs(v.speed) * dt * .025);
+      if (!fuel) v.speed = Math.max(-2, Math.min(3, v.speed));
+      if (fuel < 90 && Math.abs(v.speed) < 1 && Math.hypot(p.x + 30, p.z + 476) < 8 && money >= 100) {
+        pay(100); fuel = 100; toast('ট্যাংক ভরা হলো ৳১০০');
+      }
+    } else if (!riding) {
+      action = MAP.spots.find(s => Math.abs(p.y - s.y) < 3 && Math.hypot(p.x - s.x, p.z - s.z) < s.r) || null;
+      const near = !action && VEHICLES.nearest(p);
+      if (near) action = { vehicle: near, label: 'গাড়িতে উঠুন' };
+      if (elapsed > hurtAt && VEHICLES.hit(p)) {
+        hurtAt = elapsed + 1.5; health -= 20; toast('সাবধান! গাড়ির ধাক্কা লেগেছে');
+        if (health <= 0) {
+          health = 100; money = Math.max(0, money - 100); p.set(9, 0, 40);
+          toast('হাসপাতালের খরচ ৳১০০');
+        }
+        stats();
+      }
+    }
+    if (action) $('prompt').textContent = action.label;
+    show('prompt', !!action);
+
+    mission(v, p);
+    $('location').textContent = place(p);
+    AUDIO.ambient(Math.max(0, Math.min(1, (p.x - 350) / 100)), weather(dt));
+    PLAYER.updateCamera(camera, dt, p, v ? v.heading : null);
+    if ((mapTick += dt) > .1) { mapTick = 0; minimap(p, v ? v.heading : PLAYER.model.rotation.y); }
+  }
+
+  function loop() {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, clock.getDelta());
+    if (!paused) step(dt); else AUDIO.engine(null);
+    renderer.render(scene, camera);
+  }
+
+  function build() {
+    renderer = new THREE.WebGLRenderer({ canvas: $('game'), antialias: true, powerPreference: 'high-performance' });
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(SKY.day.bg);
+    scene.fog = new THREE.Fog(SKY.day.bg, 180, 650);
+    camera = new THREE.PerspectiveCamera(65, 2, .2, 1600);
+    hemi = new THREE.HemisphereLight(0xffffff, 0x556644, SKY.day.h);
+    sun = new THREE.DirectionalLight(SKY.day.sun, SKY.day.s);
+    sun.position.set(120, 200, 80);
+    scene.add(hemi, sun);
+    TEX.init(renderer);
+
+    MAP.build(scene);
+    PLAYER.build(scene);
+    VEHICLES.build(scene);
+    passenger = PLAYER.makeHuman({ shirt: 0xffb52e });
+    marker = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3, 4), new THREE.MeshBasicMaterial({ color: 0xffd000 }));
+    marker.rotation.x = Math.PI;
+    scene.add(passenger, marker);
+
+    /* colours were picked in sRGB; convert each shared material once */
+    const seen = new Set();
+    scene.traverse(o => {
+      const m = o.material;
+      if (m && m.color && !seen.has(m)) { seen.add(m); m.color.convertSRGBToLinear(); }
+    });
+
+    const drops = new Float32Array(1500 * 3);
+    for (let i = 0; i < drops.length; i += 3) drops.set([Math.random() * 60 - 30, Math.random() * 30, Math.random() * 60 - 30], i);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(drops, 3));
+    rain = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xcfe6ff, size: .15, transparent: true, opacity: .7 }));
+    rain.visible = false; rain.frustumCulled = false; scene.add(rain);
+
+    clock = new THREE.Clock();
+    bind(); resize(1.5); stats();
+    PLAYER.updateCamera(camera, 0, PLAYER.pos, null);
+    loop();
+    $('btn-start').disabled = false;
+    $('btn-start').textContent = 'খেলা শুরু করুন';
+  }
+
+  TEX.ready().then(build).catch(err => {
+    console.error(err);
+    $('btn-start').textContent = 'সমস্যা: ' + err.message;
+  });
+})();
