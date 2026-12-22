@@ -1,18 +1,120 @@
-window.G={colliders:[],lamps:[],interiors:[],sens:1,stamina:100,health:100};
-G.audio=(()=>{let c,out,eng,eg,filt,lfo,lg,river,town,rain,vol=.8;
-function tone(f,d,type='square',v=.12,at=0){if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d);}
-function noise(type,freq,v,loop=true){const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
-const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;s.loop=loop;f.type=type;f.frequency.value=freq;g.gain.value=v;s.connect(f).connect(g).connect(out);s.start();return{g,s};}
-const api={init(){if(!c){c=new(window.AudioContext||window.webkitAudioContext)();out=c.createGain();out.gain.value=vol;out.connect(c.destination);
-eng=c.createOscillator();eg=c.createGain();filt=c.createBiquadFilter();lfo=c.createOscillator();lg=c.createGain();eg.gain.value=lg.gain.value=0;eng.connect(filt).connect(eg).connect(out);lfo.type='square';lfo.connect(lg).connect(eg.gain);eng.start();lfo.start();
-river=noise('lowpass',500,.01).g;town=noise('bandpass',260,.012).g;rain=noise('highpass',1800,0).g;}if(c.state!=='running')c.resume();},
-setVolume(v){vol=v;if(out)out.gain.value=v;},
-engine(t,s){if(!c)return;const a=Math.abs(s),p={auto:['sine',240,22,.05,0],cng:['sawtooth',65,5,.07,14],bike:['sawtooth',90,9,.05,28],bus:['square',38,2.5,.06,9],pickup:['sawtooth',55,4,.06,18]}[t];
-if(!p){eg.gain.value=lg.gain.value=0;return;}eng.type=p[0];eng.frequency.value=p[1]+a*p[2];filt.frequency.value=t==='auto'?1500:350+a*30;eg.gain.value=p[3];lfo.frequency.value=p[4]+a*2;lg.gain.value=p[4]?p[3]*.6:0;},
-ambient(z,wet){if(!c)return;river.gain.value=.008+Math.max(0,(z-90)/100)*.1*(1+.5*Math.sin(c.currentTime*1.3));town.gain.value=z<80?.02:.004;rain.gain.value=wet?.07:0;},
-horn(t){const h=(f,d,at=0,v=.12,w='square')=>tone(f,d,w,v,at);
-if(t==='bus'){h(233,.8,0,.2,'sawtooth');h(294,.8,0,.2,'sawtooth');}else if(t==='launch'){h(110,2,0,.25,'sawtooth');h(147,2,0,.2,'sawtooth');}else if(t==='cng'){h(520,.12);h(660,.12,.15);h(520,.25,.3);}else{h(1500,.08,0,.1,'triangle');h(1500,.3,.12,.1,'triangle');}},
-step(x=0,z=0){if(!c)return;const road=Math.abs(z-35)<9||(Math.abs(x)<7&&z>35),tile=G.indoor;tone(tile?190:road?110:75,.05,'triangle',tile?.12:.16);if(!road&&!tile){const n=noise('lowpass',900,.05,false);n.s.stop(c.currentTime+.06);}},
-door(){tone(160,.15,'sawtooth',.1);tone(110,.2,'sawtooth',.08,.12);},
-coin(){[1320,1760].forEach((f,i)=>tone(f,.35,'sine',.2,i*.09));tone(2640,.2,'triangle',.08,.18);}};
-['pointerdown','touchend','keydown'].forEach(n=>addEventListener(n,()=>api.init(),{passive:true}));return api;})();
+// All sounds are synthesised, so there are no audio files to upload
+const ENGINES = {
+  auto: { wave: 'triangle', base: 180, range: 420, level: 0.08 },
+  cng:  { wave: 'sawtooth', base: 55,  range: 110, level: 0.12 },
+  bike: { wave: 'sawtooth', base: 75,  range: 190, level: 0.10 },
+  bus:  { wave: 'square',   base: 36,  range: 60,  level: 0.11 },
+};
+const HORNS = { auto: [880, 1175], cng: [520, 660], bike: [620], bus: [220, 277] };
+
+export class GameAudio {
+  constructor() {
+    this.ctx = null;
+    this.volume = 0.7;
+    this.muted = false;
+    const unlock = () => {
+      if (!this.ctx) this.init();
+      if (this.ctx && this.ctx.state !== 'running') this.ctx.resume();
+    };
+    for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
+      window.addEventListener(type, unlock, { passive: true });
+    }
+  }
+
+  init() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = (this.ctx = new AC());
+    this.master = ctx.createGain();
+    this.master.connect(ctx.destination);
+    this.applyVolume();
+
+    this.noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const data = this.noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+    this.river = this.loop('lowpass', 450);
+    this.rain = this.loop('highpass', 1800);
+
+    this.engineOsc = ctx.createOscillator();
+    this.engineFilter = ctx.createBiquadFilter();
+    this.engineFilter.frequency.value = 900;
+    this.engineGain = ctx.createGain();
+    this.engineGain.gain.value = 0;
+    this.engineOsc.connect(this.engineFilter).connect(this.engineGain).connect(this.master);
+    this.engineOsc.start();
+  }
+
+  loop(filterType, freq) {
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noise;
+    src.loop = true;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.value = freq;
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    src.connect(filter).connect(gain).connect(this.master);
+    src.start();
+    return gain;
+  }
+
+  applyVolume() {
+    if (this.master) this.master.gain.value = this.muted ? 0 : this.volume;
+  }
+  setVolume(v) { this.volume = Number(v); this.applyVolume(); }
+  toggleMute() { this.muted = !this.muted; this.applyVolume(); return this.muted; }
+
+  // level: 0..1, call every frame
+  setRiver(level) { this.river?.gain.setTargetAtTime(level * 0.25, this.ctx.currentTime, 0.4); }
+  setRain(level) { this.rain?.gain.setTargetAtTime(level * 0.18, this.ctx.currentTime, 0.4); }
+
+  // type: 'auto' | 'cng' | 'bike' | 'bus' | null (engine off)
+  engine(type, speed = 0) {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const e = ENGINES[type];
+    if (!e) return void this.engineGain.gain.setTargetAtTime(0, now, 0.1);
+    const s = Math.min(Math.abs(speed), 1);
+    this.engineOsc.type = e.wave;
+    this.engineOsc.frequency.setTargetAtTime(e.base + e.range * s, now, 0.08);
+    this.engineGain.gain.setTargetAtTime(e.level * (0.5 + s * 0.5), now, 0.08);
+  }
+
+  tone(freq, duration, level = 0.15, wave = 'square', delay = 0) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = wave;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(level, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    osc.connect(gain).connect(this.master);
+    osc.start(t);
+    osc.stop(t + duration);
+  }
+
+  horn(type = 'cng') {
+    for (const f of HORNS[type] || HORNS.cng) this.tone(f, 0.45, 0.14);
+  }
+
+  coin() {
+    this.tone(988, 0.12, 0.2, 'sine');
+    this.tone(1319, 0.35, 0.2, 'sine', 0.09);
+  }
+
+  footstep() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noise;
+    const filter = this.ctx.createBiquadFilter();
+    filter.frequency.value = 500 + Math.random() * 300;
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.25, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    src.connect(filter).connect(gain).connect(this.master);
+    src.start(t, Math.random(), 0.1);
+  }
+}
