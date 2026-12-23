@@ -29,7 +29,7 @@ if(z<69&&z>-64&&Math.abs(x)<108&&!blocked(x,z,y,.35)&&!blocked((x+q.x)/2,(z+q.z)
 else if(nearLift())liftTo=onTop()?.1:36.2;
 else{const v=[...parked,...traffic.map(o=>o.v)].find(v=>v.position.distanceTo(me.position)<4.5);if(!v)return;
 const i=traffic.findIndex(o=>o.v===v);if(i>=0){traffic.splice(i,1);parked.push(v)}
-ride=v;drive=true;sprint=false;me.visible=false;v.driver.visible=true;yaw=v.rotation.y+Math.PI}}
+ride=v;drive=true;say(me,'ride');sprint=false;me.visible=false;v.driver.visible=true;yaw=v.rotation.y+Math.PI}}
 let grounded=true;function jump(){if(!drive&&grounded)vy=6}
 let gas=0,brake=0;
 $('b1').onpointerdown=()=>{if(drive)gas=1;else jump()};$('b2').onpointerdown=()=>{if(drive)brake=1;else sprint=true};
@@ -69,7 +69,7 @@ else{const a=mode==3?1.45:inside?.15:pitch;cam.position.set(p.x+Math.sin(yaw)*Ma
 const loc=Math.hypot(p.x+18,p.z)<10?'জ্যাকব টাওয়ার':p.x>-7&&p.x<27&&p.z>-15&&p.z<12?'খাসমহল জামে মসজিদ':p.z<-18&&Math.abs(p.x-8)<22?'চরফ্যাশন স্টেডিয়াম':p.z>55?'বেতুয়া লঞ্চ ঘাট':Math.abs(p.x-40)<12?'কলেজ রোড':p.z>28&&p.x<0?'ফ্যাশন স্কয়ার':'সদর রোড';
 $('loc').textContent=loc;$('money').textContent='৳ '+money;$('hp').textContent='❤ '+Math.round(hp);
 $('b1').textContent=drive?'Gas':'Jump';$('b2').textContent=drive?'Brake':'Sprint';$('b3').textContent=drive?'Exit':nearLift()?'Lift':'Enter';$('b4').hidden=!drive;$('b5').hidden=drive;
-SFX.update(drive?Math.abs(speed):0,p.z);minimap(p);sun.position.set(p.x+22,p.y+38,p.z+26);sun.target.position.copy(p);ren.render(scene,cam)}
+SFX.update(drive?Math.abs(speed):0,p.z);minimap(p);sun.position.set(p.x+22,p.y+38,p.z+26);sun.target.position.copy(p);ren.render(scene,cam);talk(dt)}
 requestAnimationFrame(frame);
 
 // shadows and tone
@@ -79,10 +79,10 @@ const shade=o=>o.traverse(c=>{if(c.isMesh){c.castShadow=!c.material.transparent;
 // combat and police
 let paused=false,way=null,punchT=0,wanted=0,cool=0,crashT=0;const cops=[],sparks=[];
 function toast(s){$('toast').textContent=s;setTimeout(()=>$('toast').textContent='',1500)}
-function crime(){wanted=Math.min(3,wanted+1);cool=20}
+function crime(){wanted=Math.min(3,wanted+1);cool=20;copTalk=0}
 $('b5').onpointerdown=()=>{if(drive||punchT>0)return;punchT=.3;const p=me.position,fx=Math.sin(me.rotation.y),fz=Math.cos(me.rotation.y);
 const n=[...npcs,...cops.filter(c=>!c.van)].find(n=>{const q=n.h.position,x=q.x-p.x,z=q.z-p.z;return !(n.down>0)&&Math.abs(q.y-p.y)<1&&Math.hypot(x,z)<2.2&&x*fx+z*fz>0});if(!n)return;
-n.down=2.5;n.flee=4;SFX.hit();crime();const c=20+Math.floor(Math.random()*31);money+=c;toast('+৳'+c);
+n.down=2.5;n.flee=4;SFX.hit();crime();say(me,'punch');say(n.h,cops.includes(n)?'police':'hit',cops.includes(n)?.7:1.3);const c=20+Math.floor(Math.random()*31);money+=c;toast('+৳'+c);
 const q=n.h.position;if(!blocked(q.x+fx,q.z+fz,q.y,.3)){q.x+=fx;q.z+=fz;n.x+=fx;n.z+=fz}
 for(let i=0;i<8;i++){const m=ball(.07,gold,q.x,q.y+1.5,q.z);sparks.push({m,v:new THREE.Vector3(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(5),t:.35})}};
 function combat(dt,t){const p=me.position;
@@ -96,7 +96,7 @@ while(cops.length>need)scene.remove(cops.pop().h);
 let near=99;cops.forEach(c=>{const q=c.h.position,x=p.x-q.x,z=p.z-q.z,l=Math.hypot(x,z)||1;near=Math.min(near,l);
 if(c.down>0){c.down-=dt;c.h.rotation.x=-1.5;return}c.h.rotation.x=0;c.h.rotation.y=Math.atan2(x,z);const reach=c.van?2.6:1.2;
 if(l>reach){const v=(c.van?8:4.5)*dt;move(c.h,x/l*v,z/l*v,c.van?1.2:.3);q.y=floorAt(q.x,q.z,q.y);if(!c.van)walk(c.h,t*12,.8)}else if(Math.abs(p.y-q.y)<1.5)hp-=12*dt});
-if(wanted){cool-=dt*(near>25?3:1);if(cool<=0){wanted--;cool=15}if(hp<=20){money=Math.max(0,money-100);wanted=0;hp=100;if(drive)action();p.set(30,0,12);toast('গ্রেফতার! জরিমানা ৳১০০')}}
+if(wanted){cool-=dt*(near>25?3:1);if(cool<=0){wanted--;cool=15;if(!wanted)say(me,'free')}if(hp<=20){money=Math.max(0,money-100);wanted=0;hp=100;if(drive)action();p.set(30,0,12);toast('গ্রেফতার! জরিমানা ৳১০০')}}
 $('star').textContent=wanted?'★'.repeat(wanted)+'☆'.repeat(3-wanted):'';
 for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t-=dt;s.m.position.addScaledVector(s.v,dt);if(s.t<0){scene.remove(s.m);sparks.splice(i,1)}}
 if(way&&Math.hypot(way[0]-p.x,way[1]-p.z)<4){way=null;toast('পৌঁছে গেছেন')}}
@@ -114,3 +114,18 @@ $('map').onpointerdown=()=>{paused=true;big.hidden=false;mx=my=gas=brake=0;sprin
 bc.onpointerdown=e=>{let x=(e.clientX-innerWidth/2)/sc,z=(e.clientY-innerHeight/2)/sc+8;const pin=PINS.find(q=>Math.hypot(q[1]-x,q[2]-z)<9);if(pin)[,x,z]=pin;way=[x,z];$('ft').hidden=false;drawMap()};
 $('ft').onclick=()=>{if(wanted)return toast('পুলিশ পিছু নিয়েছে!');const [x,z]=way;if(Math.abs(x)>105||z<-60||z>69||blocked(x,z,floorAt(x,z,1),1))return toast('এখানে যাওয়া যাবে না');if(drive)action();if(drive)return;me.position.set(x,floorAt(x,z,1),z);way=null;$('ft').hidden=true;closeMap()};
 addEventListener('resize',()=>{if(paused)drawMap()});
+
+// Bengali dialogue
+const LINES={police:['দাঁড়াও! পালাচ্ছো কোথায়?','এই ছেলে, হাত তোলো!','তুমি এখন পুলিশের নজরে আছো!'],hit:['এই! মারছো কেন?','পুলিশ! পুলিশ! বাঁচাও!','বেয়াদব! দেখে হাঁটতে পারো না?'],car:['হর্ন বাজাও, দেখে চালাও!','রাস্তায় চোখ নেই নাকি?'],punch:['সর সামনে থেকে!','ভালো হয়ে যাও!'],ride:['চলো, ঘুরে আসি চরফ্যাশন!'],free:['যাক, বেঁচে গেলাম!'],tea:['আসুন ভাই, চা-সিঙ্গারা খাবেন?'],shop:['কী লাগবে বলুন?'],bye:['ধন্যবাদ, আবার আসবেন!']};
+const bubbles=new Map(),bv=new THREE.Vector3();let clock=0,inShop=-1,copTalk=0,carTalk=0;
+function say(h,key,pitch=1){const old=bubbles.get(h);if(old&&clock-old.at<3)return;if(old)old.el.remove();const l=LINES[key],text=l[Math.random()*l.length|0],el=document.createElement('div');el.className='bubble';el.textContent=text;document.body.append(el);bubbles.set(h,{el,at:clock});SFX.say(text,pitch)}
+function carShout(range){const q=(drive?ride:me).position,n=npcs.find(n=>n.h.position.distanceTo(q)<range);if(n&&clock>carTalk){say(n.h,'car',1.3);carTalk=clock+4}}
+function talk(dt){clock+=dt;
+bubbles.forEach((b,h)=>{if(clock-b.at>3){b.el.remove();bubbles.delete(h);return}bv.copy(h===me?me.position:h.position);bv.y+=2.4;bv.project(cam);b.el.style.display=bv.z<1?'':'none';b.el.style.left=(bv.x+1)*innerWidth/2+'px';b.el.style.top=(1-bv.y)*innerHeight/2+'px'});
+copTalk-=dt;if(wanted&&copTalk<0){const c=cops.find(c=>c.h.position.distanceTo(me.position)<45);if(c){say(c.h,'police',.7);copTalk=6}}
+if(drive&&Math.abs(speed)>3)carShout(3.5);
+const i=drive?-1:SHOPS.slice(0,5).findIndex(([x,z])=>Math.abs(me.position.x-x)<4&&Math.abs(me.position.z-z)<3.5);
+if(i!==inShop){const [x,z]=SHOPS[i<0?inShop:i],k=npcs.find(n=>Math.hypot(n.x-x,n.z-z-2.6)<1);if(k)say(k.h,i<0?'bye':i==0||i==3?'tea':'shop',1.15);inShop=i}}
+$('b4').addEventListener('pointerdown',()=>carShout(12));
+$('play').addEventListener('click',()=>{if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''))});
+$('voice').onclick=()=>{SFX.voice=!SFX.voice;$('voice').textContent='🗣️ কথা: '+(SFX.voice?'চালু':'বন্ধ');if(!SFX.voice&&window.speechSynthesis)speechSynthesis.cancel()};
