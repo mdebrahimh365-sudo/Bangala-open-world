@@ -17,8 +17,11 @@ for(let i=-3;i<=3;i++)off(box(3,.02,.6,paint,-5,.05,20+i*1.2),3);
 for(let x=-95;x<90;x+=20){cyl(.08,.1,5,grey,x,2.5,13.2);ball(.22,lamp,x,5.1,13.2)}
 const posts=(x,z,h,d)=>[-d,d].forEach(s=>cyl(.1,.1,h,grey,x+s,h/2,z));
 for(let x=-105;x<110;x+=8)off(box(3,.02,.25,paint,x,.06,20),3);
-function board(t,x,y,z,w=8){box(w,w/6.4,.2,sign(t),x,y,z)}
+function board(t,x,y,z,w=8,bg){const tx=sign(t,bg),n=M(0xffffff,{map:tx,emissiveMap:tx,emissive:0xffffff,emissiveIntensity:0});NEON.push(n);box(w,w/6.4,.2,n,x,y,z)}
 [['কলেজ রোড →',30,14],['সদর রোড',-45,14],['বেতুয়া লঞ্চ ঘাট ↓',46,50]].forEach(([t,x,z])=>{cyl(.1,.1,3,grey,x,1.5,z);board(t,x,3.4,z,5)});
+const NEON=[],SHOPS=[];
+function slab(x,z,w,d,h,mat){box(w,.2,d,mat,x,h-.1,z);FLOORS.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h})}
+function step(x,z,w,d,h){slab(x,z,w,d,h,grey);COL.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0:h-.5,y1:h})}
 // Jakob Tower (-18,0)
 const TX=-18,DECK=36;
 const fin=new THREE.Shape();fin.moveTo(3,0);fin.lineTo(8,0);fin.quadraticCurveTo(3.6,8,3.7,DECK);fin.lineTo(3,DECK);
@@ -29,6 +32,8 @@ for(let y=8;y<DECK-2;y+=3.6){const b=add(new THREE.CylinderGeometry(3.2,3.2,1,20
 add(new THREE.CylinderGeometry(3.6,3.6,1,20,1,false,-1.57,3.14),white,TX,5,3);
 box(6,1,.2,sign('জ্যাকব টাওয়ার / JAKOB TOWER','#f4f4f4','#a87b10'),TX,5,6.8);
 floor(TX,0,6,6,.1,TEX.tile);
+for(let i=1;i<=90;i++){const s=((i-1)*.6)%19.2,e=Math.floor(s/4.8),u=s%4.8-2.4;const [x,z]=[[2.4,-u],[-u,-2.4],[-2.4,u],[u,2.4]][e];step(TX+x,z,1.2,1.2,.1+i*.4)}
+[[0,-1.75,10.4,6.9],[2.9,3.45,4.6,3.5],[-4.15,3.45,2.1,3.5],[-2.15,4.3,1.9,1.8]].forEach(([x,z,w,d])=>FLOORS.push({x0:TX+x-w/2,x1:TX+x+w/2,z0:z-d/2,z1:z+d/2,h:36.2}));
 const lift=new THREE.Group();lift.position.set(TX,.1,-1);scene.add(lift);
 box(2.6,.15,2.6,gold,0,0,0,lift);box(2.6,3,2.6,glass,0,1.5,0,lift);box(2.6,.15,2.6,white,0,3,0,lift);
 cyl(6,4,.5,white,TX,DECK-.1,0);cyl(5.8,5.8,.05,TEX.tile,TX,DECK+.17,0);
@@ -39,20 +44,24 @@ for(let i=0;i<12;i++){const a=i*Math.PI/6;box(.15,4,.15,white,TX+Math.sin(a)*5.8
 add(new THREE.TorusGeometry(5.4,.07,8,40),grey,TX,DECK+1.2,0).rotation.x=1.571;
 function palm(x,y,z){cyl(.3,.22,.5,red,x,y+.25,z);cyl(.06,.09,1,M(0x6b4a2b),x,y+1,z);for(let i=0;i<6;i++){const l=ball(.5,M(0x1f7a35),x+Math.sin(i)*.35,y+1.6,z+Math.cos(i)*.35);l.scale.set(.4,.12,1.1);l.rotation.y=i}}
 [-1,1].forEach(s=>{palm(TX+s*3.8,DECK+.2,-2.5);cyl(.8,.8,.08,glass,TX+s*2.8,DECK+1,2);cyl(.08,.08,.8,grey,TX+s*2.8,DECK+.6,2);box(.8,.5,.8,black,TX+s*4,DECK+.5,2);box(.2,.9,.8,black,TX+s*4.4,DECK+1,2)});
-// Mosque (8,0)
-floor(8,0,19,15,1.2,grey);[[10.1,.4],[9.1,.8],[8.1,1.2]].forEach(([z,h])=>{floor(8,z,10,1.2,h,grey);box(5,.05,1.1,red,8,h+.03,z)});
-box(17,.05,13,red,8,1.23,0);
-wall(-.5,0,.5,14,8,grey,1.2);wall(16.5,0,.5,14,8,grey,1.2);wall(8,-7,17,.5,8,grey,1.2);
-wall(2.25,7,6,.5,8,grey,1.2);wall(13.75,7,6,.5,8,grey,1.2);
-box(17.5,.6,14.5,grey,8,9.4,0);
-const arch=new THREE.Shape();arch.moveTo(-3.6,0);arch.lineTo(-3.6,6);arch.quadraticCurveTo(-3.4,8.8,0,10.4);arch.quadraticCurveTo(3.4,8.8,3.6,6);arch.lineTo(3.6,0);arch.lineTo(2.6,0);arch.lineTo(2.6,5.5);arch.quadraticCurveTo(2.4,7.6,0,8.8);arch.quadraticCurveTo(-2.4,7.6,-2.6,5.5);arch.lineTo(-2.6,0);
-add(new THREE.ExtrudeGeometry(arch,{depth:.9,bevelEnabled:false}),white,8,1.2,6.8);
-[-4.4,4.4].forEach(d=>box(.8,8,.2,blue,8+d,5.4,7.35));
-for(let z=-5;z<=5;z+=2.5)[-.8,16.8].forEach(x=>box(.1,3,1,dark,x,5,z));
-cyl(4.6,4.6,1,white,8,10.2,-1);add(new THREE.SphereGeometry(4.5,16,8,0,6.3,0,1.75),blue,8,11.5,-1);cyl(.08,.08,2,gold,8,16.6,-1);
-[3.5,12.5].forEach(x=>[-3,2].forEach(z=>wall(x,z,.6,.6,7.8,white,1.2)));
-box(3,4.5,.2,M(0x0d6b4f),8,3.4,-6.65);add(new THREE.TorusGeometry(1.5,.15,8,20,3.14),gold,8,5.6,-6.5);
-board('চরফ্যাশন কেন্দ্রীয় খাসমহল জামে মসজিদ',8,10.5,7.4,10);
+// Two-storey mosque (10,-3)
+floor(10,-3,32,21,1.2,grey);[[10.2,.4],[9.2,.8],[8.2,1.2]].forEach(([z,h])=>{floor(10,z,16,1.2,h,grey);box(8,.05,1.1,red,10,h+.03,z)});
+box(29,.05,19,red,10,1.23,-3);
+wall(-5,-3,.5,20,13,grey,1.2);wall(25,-3,.5,20,13,grey,1.2);wall(10,-13,30,.5,13,grey,1.2);
+wall(.5,7,11,.5,13,grey,1.2);wall(19.5,7,11,.5,13,grey,1.2);wall(10,7,8,.5,5.6,grey,8.6);
+slab(10,-9,30,8,7.2,red);slab(-2,1,6,12,7.2,red);slab(22,1,6,12,7.2,red);slab(10,5.5,18,3,7.2,red);
+for(let i=1;i<=15;i++){const z=4-(i-.5)*.6,h=1.2+i*.4;floor(2.5,z,2.4,.6,h,grey);COL.push({x0:1.3,x1:3.7,z0:z-.3,z1:z+.3,y0:0,y1:h})}
+wall(11.5,-5,15,.15,1,white,7.2);wall(1,-.5,.15,9,1,white,7.2);wall(19,-.5,.15,9,1,white,7.2);wall(11.5,4,15,.15,1,white,7.2);
+[6,14].forEach(x=>[-2,-9].forEach(z=>wall(x,z,.7,.7,x?13:6,white,1.2)));
+box(5,5,.2,M(0x0d6b4f),10,3.7,-12.65);add(new THREE.TorusGeometry(2.5,.2,8,20,3.14),gold,10,6,-12.5);
+box(30.5,.6,20.5,grey,10,14.5,-3);
+const arch=new THREE.Shape();arch.moveTo(-3.6,0);arch.lineTo(-3.6,6);arch.quadraticCurveTo(-3.4,8.8,0,10.4);arch.quadraticCurveTo(3.4,8.8,3.6,6);arch.lineTo(3.6,0);arch.lineTo(2.9,0);arch.lineTo(2.9,5.8);arch.quadraticCurveTo(2.7,8,0,9.3);arch.quadraticCurveTo(-2.7,8,-2.9,5.8);arch.lineTo(-2.9,0);
+add(new THREE.ExtrudeGeometry(arch,{depth:.9,bevelEnabled:false}),white,10,1.2,6.8).scale.set(1.4,1.25,1);
+[-6.5,6.5].forEach(d=>box(1.3,12,.2,blue,10+d,7.4,7.35));
+for(let z=-10;z<=4;z+=3.5)[-5.3,25.3].forEach(x=>[4.5,10.5].forEach(y=>box(.1,3,1.4,dark,x,y,z)));
+cyl(8,8,1.6,white,10,15.6,-3);add(new THREE.SphereGeometry(7.8,20,10,0,6.3,0,1.75),blue,10,17.7,-3);cyl(.12,.12,3,gold,10,26.8,-3);
+[-4,24].forEach(x=>[-12,6].forEach(z=>{cyl(1,1,3,white,x,16.3,z);add(new THREE.SphereGeometry(1.1,12,8),blue,x,18.3,z)}));
+board('চরফ্যাশন কেন্দ্রীয় খাসমহল জামে মসজিদ',10,16,7.4,14);
 // Stadium behind mosque
 off(add(new THREE.PlaneGeometry(34,21),TEX.pitch,8,.08,-35),2).rotation.x=-Math.PI/2;
 [-9,25].forEach(x=>{[-3,3].forEach(d=>wall(x,-35+d,.2,.2,2.4,white));box(.2,.2,6,white,x,2.4,-35)});
@@ -62,8 +71,12 @@ for(let i=0;i<10;i++){box(3.4,.15,6,i%2?white:blue,-7.3+i*3.4,5,-49.5);cyl(.08,.
 wall(-6,-19,12,.4,2.5,white);wall(22,-19,12,.4,2.5,white);board('চরফ্যাশন স্টেডিয়াম',8,4,-19);box(16,.2,.2,grey,8,4,-19.2);
 [0,16].forEach(x=>cyl(.15,.15,4,grey,x,2,-19));
 // Bazar, college
-function shop(x,z,name,c){const m=M(c);floor(x,z,8,7,.15,TEX.tile);wall(x-4,z,.3,7,4,m);wall(x+4,z,.3,7,4,m);wall(x,z+3.5,8,.3,4,m);box(8.6,.3,7.6,red,x,4.1,z);box(5,1,1,M(0x7a5230),x,.6,z+2);board(name,x,4.8,z-3.7)}
-shop(16,29,'বিসমিল্লাহ হোটেল',0xf0d9a0);shop(26,29,'চরফ্যাশন ফার্মেসি',0xbfe3d0);shop(53,29,'চরফ্যাশন বাজার',0xe6b0a0);
+function shop(x,z,name,c){const k=M(c);floor(x,z,8,7,.15,TEX.tile);wall(x-4,z,.3,7,4,k);wall(x+4,z,.3,7,4,k);wall(x,z+3.5,8,.3,4,k);
+box(8.4,.3,7.4,grey,x,4.15,z);box(8,3,7,k,x,5.8,z);box(8.4,.3,7.4,grey,x,7.4,z);[-2,2].forEach(d=>box(1.6,1.5,.1,dark,x+d,5.9,z-3.55));
+box(7.6,.5,.4,grey,x,3.75,z-3.4);for(let i=0;i<8;i++)box(1,.08,1.8,i%2?white:red,x-3.5+i,3.3,z-4.2).rotation.x=-.25;
+box(5,1,1,M(0x7a5230),x,.6,z+1.6);for(let i=0;i<10;i++)box(.5,.6,.4,M([0xe74c3c,0xf1c40f,0x3498db,0x2ecc71][i%4]),x-3+i*.66,2.2,z+3.1);
+board(name,x,4.45,z-3.9,7,['#b3202a','#0a6b3b','#173f8a'][SHOPS.length%3]);SHOPS.push([x,z])}
+shop(16,29,'বিসমিল্লাহ হোটেল',0xf0d9a0);shop(26,29,'ফার্মেসি',0xbfe3d0);shop(53,29,'কাপড়ের দোকান',0xe6b0a0);shop(63,29,'টি স্টল',0xc9d98a);shop(73,29,'চরফ্যাশন বাজার',0xa9c7e8);
 shop(58,0,'চরফ্যাশন সরকারি কলেজ',0xc96f52);
 // Fashion Square & children's park
 cyl(6,6,.5,white,-12,.25,37);cyl(5.4,5.4,.1,M(0x2aa7d8),-12,.52,37);cyl(.4,.7,3,white,-12,2,37);

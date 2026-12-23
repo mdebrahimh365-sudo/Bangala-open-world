@@ -19,3 +19,4 @@ function npc(x,z,r,y,pj,c){const h=human(c??cols[npcs.length%6],pj);npcs.push({h
 for(let i=0;i<6;i++)npc(1+i*3,12+i%2,2,0,true,i%2?0xffffff:0xdfe8d8);
 for(let i=0;i<12;i++)npc(-60+i*10,i%2?26:14,4,0);
 npc(-19,1.5,1,.1);npc(-15,0,1,36.2);npc(-21,-1,1,36.2);npc(8,-35,7,.1);npc(12,-38,5,.1);npc(30,68,8,.6);
+SHOPS.forEach(([x,z])=>{npc(x,z+2.6,0,.15,false);npc(x-1.2,z-4.6,0,0,false);npc(x+.2,z-4.6,0,0,true)});
