@@ -1,4 +1,4 @@
-const scene=new THREE.Scene(),COL=[],FLOORS=[],ANIM=[];
+const scene=new THREE.Scene(),COL=[],FLOORS=[],ANIM=[],NEON=[],SHOPS=[];
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,...o});
 function add(geo,mat,x,y,z,p=scene){const m=new THREE.Mesh(geo,mat.isTexture?M(0xffffff,{map:mat}):mat);m.position.set(x,y,z);p.add(m);return m}
 const box=(w,h,d,m,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
@@ -19,7 +19,6 @@ const posts=(x,z,h,d)=>[-d,d].forEach(s=>cyl(.1,.1,h,grey,x+s,h/2,z));
 for(let x=-105;x<110;x+=8)off(box(3,.02,.25,paint,x,.06,20),3);
 function board(t,x,y,z,w=8,bg){const tx=sign(t,bg),n=M(0xffffff,{map:tx,emissiveMap:tx,emissive:0xffffff,emissiveIntensity:0});NEON.push(n);box(w,w/6.4,.2,n,x,y,z)}
 [['কলেজ রোড →',30,14],['সদর রোড',-45,14],['বেতুয়া লঞ্চ ঘাট ↓',46,50]].forEach(([t,x,z])=>{cyl(.1,.1,3,grey,x,1.5,z);board(t,x,3.4,z,5)});
-const NEON=[],SHOPS=[];
 function slab(x,z,w,d,h,mat){box(w,.2,d,mat,x,h-.1,z);FLOORS.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h})}
 function step(x,z,w,d,h){slab(x,z,w,d,h,grey);COL.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0:h-.5,y1:h})}
 // Jakob Tower (-18,0)

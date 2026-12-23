@@ -9,8 +9,8 @@ horn(v=.15){this.tone(392,.35,v,'triangle');this.tone(494,.35,v,'triangle')},
 coin(){this.tone(988,.15,.2);setTimeout(()=>this.tone(1319,.3,.2),80)},
 update(speed,z){if(!this.c)return;this.out.gain.value=this.on?this.vol:0;this.eng.frequency.value=55+speed*6;this.engG.gain.value=speed>.1?.06:0;this.river.g.gain.value=Math.max(0,(z-45)/40)*.3}};
 SFX.hit=function(){if(!this.c)return;const t=this.c.currentTime,n=this.noise(900);n.g.gain.setValueAtTime(.7,t);n.g.gain.exponentialRampToValueAtTime(.001,t+.12);n.s.stop(t+.13);this.tone(110,.12,.3)};
-SFX.voice=true;SFX.say=function(text,pitch){if(!this.voice||!this.on)return;
+SFX.voice=true;SFX.say=function(text,pitch){if(!this.voice||!this.on)return;try{
 const tts=window.Capacitor?.Plugins?.TextToSpeech;
 if(tts){if(this.n>1)return;this.n=(this.n||0)+1;this.q=(this.q||Promise.resolve()).then(()=>tts.speak({text,lang:'bn-BD',pitch,volume:this.vol})).catch(()=>{}).then(()=>this.n--);return}
-const S=window.speechSynthesis;if(!S||S.pending)return;const u=new SpeechSynthesisUtterance(text),v=S.getVoices(),find=p=>v.find(x=>x.lang.replace('_','-').startsWith(p)),bn=find('bn-BD')||find('bn-IN')||find('bn');
-u.lang=bn?bn.lang:'bn-BD';if(bn)u.voice=bn;u.pitch=pitch;u.volume=this.vol;S.speak(u)};
+if(!('speechSynthesis' in window))return;const S=window.speechSynthesis;if(S.pending)return;const u=new SpeechSynthesisUtterance(text),v=S.getVoices(),find=p=>v.find(x=>x.lang.replace('_','-').startsWith(p)),bn=find('bn-BD')||find('bn-IN')||find('bn');
+u.lang=bn?bn.lang:'bn-BD';if(bn)u.voice=bn;u.pitch=pitch;u.volume=this.vol;S.speak(u)}catch(e){console.warn(e)}};

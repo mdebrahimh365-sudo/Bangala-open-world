@@ -7,5 +7,7 @@
 <div id="big" hidden><canvas></canvas><button id="x">✕</button><button id="ft" hidden>Fast Travel</button></div><b id="toast"></b>
 <div id="joy"><i></i></div>
 <div id="btns"><button id="b1">Jump</button><button id="b2">Sprint</button><button id="b3">Enter</button><button id="b4" hidden>Horn</button><button id="b5">👊</button></div>
+<script>function showError(e){let b=document.getElementById('err');if(!b){b=document.createElement('pre');b.id='err';b.style.cssText='position:fixed;left:8px;right:8px;top:90px;max-height:50%;overflow:auto;z-index:99;background:#b00020;color:#fff;padding:10px;white-space:pre-wrap';document.body.appendChild(b)}const m=String(e&&e.stack||e);if(!b.textContent.includes(m))b.textContent+=m+'\n'}
+onerror=(m,f,l)=>showError(m+' @ '+String(f).split('/').pop()+':'+l);onunhandledrejection=e=>showError(e.reason)</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="textures.js"></script><script src="audio.js"></script><script src="map.js"></script><script src="player_vehicles.js"></script><script src="main.js"></script></body></html>

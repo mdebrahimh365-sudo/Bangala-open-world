@@ -42,7 +42,8 @@ const blocked=(x,z,y,r)=>COL.some(c=>x>c.x0-r&&x<c.x1+r&&z>c.z0-r&&z<c.z1+r&&y+.
 function move(o,dx,dz,r){const p=o.position;if(!blocked(p.x+dx,p.z,p.y,r))p.x=Math.max(-108,Math.min(108,p.x+dx));if(!blocked(p.x,p.z+dz,p.y,r))p.z=Math.max(-64,Math.min(78,p.z+dz))}
 const mc=$('map').getContext('2d');
 function minimap(p){mc.fillStyle='#3f7a2e';mc.fillRect(0,0,120,120);const d=(x,z,w,h,c)=>{mc.fillStyle=c;mc.fillRect(60+x-p.x-w/2,60+z-p.z-h/2,w,h)};d(0,20,220,9,'#555');d(40,0,9,130,'#555');d(0,96,240,50,'#3c8fa8');d(-18,0,9,9,'#fff');d(10,-3,30,20,'#1747c4');if(way){const c=v=>Math.max(8,Math.min(112,v));mc.fillStyle='#ff0';mc.fillRect(c(60+way[0]-p.x)-4,c(60+way[1]-p.z)-4,8,8)}d(8,-36,40,34,'#8d8');d(-12,37,10,10,'#f80');d(p.x,p.z,5,5,'#f00')}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;if(paused)return;
+function loop(now){requestAnimationFrame(loop);try{frame(now)}catch(e){showError(e)}}
+function frame(now){const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;if(paused)return;
 const ix=mx+(keys.KeyD||0)-(keys.KeyA||0),iz=my+(keys.KeyS||0)-(keys.KeyW||0);
 if(drive){const g=gas||keys.KeyW||my<-.4,b=brake||keys.KeyS||my>.4;speed+=((g?12:b?-4:0)-speed)*dt*(b?3:1);
 ride.rotation.y-=ix*dt*1.8*Math.max(-1,Math.min(1,speed/5));const px=ride.position.x,pz=ride.position.z,dx=Math.sin(ride.rotation.y)*speed*dt,dz=Math.cos(ride.rotation.y)*speed*dt;
@@ -70,7 +71,7 @@ const loc=Math.hypot(p.x+18,p.z)<10?'জ্যাকব টাওয়ার':p
 $('loc').textContent=loc;$('money').textContent='৳ '+money;$('hp').textContent='❤ '+Math.round(hp);
 $('b1').textContent=drive?'Gas':'Jump';$('b2').textContent=drive?'Brake':'Sprint';$('b3').textContent=drive?'Exit':nearLift()?'Lift':'Enter';$('b4').hidden=!drive;$('b5').hidden=drive;
 SFX.update(drive?Math.abs(speed):0,p.z);minimap(p);sun.position.set(p.x+22,p.y+38,p.z+26);sun.target.position.copy(p);ren.render(scene,cam);talk(dt)}
-requestAnimationFrame(frame);
+requestAnimationFrame(loop);
 
 // shadows and tone
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.3;
@@ -127,5 +128,5 @@ if(drive&&Math.abs(speed)>3)carShout(3.5);
 const i=drive?-1:SHOPS.slice(0,5).findIndex(([x,z])=>Math.abs(me.position.x-x)<4&&Math.abs(me.position.z-z)<3.5);
 if(i!==inShop){const [x,z]=SHOPS[i<0?inShop:i],k=npcs.find(n=>Math.hypot(n.x-x,n.z-z-2.6)<1);if(k)say(k.h,i<0?'bye':i==0||i==3?'tea':'shop',1.15);inShop=i}}
 $('b4').addEventListener('pointerdown',()=>carShout(12));
-$('play').addEventListener('click',()=>{if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''))});
-$('voice').onclick=()=>{SFX.voice=!SFX.voice;$('voice').textContent='🗣️ কথা: '+(SFX.voice?'চালু':'বন্ধ');if(!SFX.voice&&window.speechSynthesis)speechSynthesis.cancel()};
+$('play').addEventListener('click',()=>{try{if('speechSynthesis' in window)speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}});
+$('voice').onclick=()=>{SFX.voice=!SFX.voice;$('voice').textContent='🗣️ কথা: '+(SFX.voice?'চালু':'বন্ধ');try{if(!SFX.voice&&'speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}};
