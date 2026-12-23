@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(ren.domElement);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.domElement.id='gl';document.body.prepend(ren.domElement);ren.setSize(window.innerWidth,window.innerHeight);
+ren.domElement.addEventListener('webglcontextlost',()=>showError('WebGL context lost: ফোনের GPU মেমরি শেষ'));
 const cam=new THREE.PerspectiveCamera(65,1,.3,400);
 const resize=()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};['resize','orientationchange','fullscreenchange','webkitfullscreenchange'].forEach(n=>(n[0]=='f'||n[0]=='w'?document:window).addEventListener(n,()=>{resize();setTimeout(resize,300)}));resize();
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -71,7 +72,6 @@ const loc=Math.hypot(p.x+18,p.z)<10?'জ্যাকব টাওয়ার':p
 $('loc').textContent=loc;$('money').textContent='৳ '+money;$('hp').textContent='❤ '+Math.round(hp);
 $('b1').textContent=drive?'Gas':'Jump';$('b2').textContent=drive?'Brake':'Sprint';$('b3').textContent=drive?'Exit':nearLift()?'Lift':'Enter';$('b4').hidden=!drive;$('b5').hidden=drive;
 SFX.update(drive?Math.abs(speed):0,p.z);minimap(p);sun.position.set(p.x+22,p.y+38,p.z+26);sun.target.position.copy(p);ren.render(scene,cam);talk(dt)}
-requestAnimationFrame(loop);
 
 // shadows and tone
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.3;
@@ -130,3 +130,5 @@ if(i!==inShop){const [x,z]=SHOPS[i<0?inShop:i],k=npcs.find(n=>Math.hypot(n.x-x,n
 $('b4').addEventListener('pointerdown',()=>carShout(12));
 $('play').addEventListener('click',()=>{try{if('speechSynthesis' in window)speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}});
 $('voice').onclick=()=>{SFX.voice=!SFX.voice;$('voice').textContent='🗣️ কথা: '+(SFX.voice?'চালু':'বন্ধ');try{if(!SFX.voice&&'speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}};
+try{frame(performance.now());window.booted=1}catch(e){showError(e)}
+requestAnimationFrame(loop);
