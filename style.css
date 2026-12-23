@@ -11,3 +11,12 @@ button{font:700 15px 'Hind Siliguri',sans-serif;color:#fff;background:#073b2ecc;
 #joy i{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fffc}
 #btns{position:fixed;right:16px;bottom:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #btns button{width:72px;height:72px;border-radius:50%}
+html,body,canvas{width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{position:fixed}canvas{display:block}
+#top{width:184px}#menu{right:200px;overflow:auto}
+.ov{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#062f24f2;text-align:center;padding:20px}
+.ov[hidden]{display:none}
+#rot{display:none;z-index:10}
+@media (orientation:portrait) and (pointer:coarse){body.playing #rot{display:flex}}
+#rot i{font-size:72px;font-style:normal;animation:turn 1.8s ease-in-out infinite}
+@keyframes turn{40%,80%{transform:rotate(-90deg)}}

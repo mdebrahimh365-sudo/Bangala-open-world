@@ -1,29 +1,40 @@
 const $=id=>document.getElementById(id);
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(ren.domElement);
-const cam=new THREE.PerspectiveCamera(65,1,.1,400);
-const resize=()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize=resize;resize();
+const cam=new THREE.PerspectiveCamera(65,1,.3,400);
+const resize=()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};['resize','orientationchange','fullscreenchange','webkitfullscreenchange'].forEach(n=>(n[0]=='f'||n[0]=='w'?document:window).addEventListener(n,()=>{resize();setTimeout(resize,300)}));resize();
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+async function go(){const el=document.documentElement;try{if(!fsEl())await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}try{await screen.orientation.lock('landscape')}catch(e){}}
+$('play').onclick=()=>{SFX.init();go();$('start').hidden=true;document.body.classList.add('playing')};
+$('auto').onclick=go;$('fs').onclick=()=>fsEl()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):go();
+addEventListener('touchend',()=>SFX.init());oncontextmenu=e=>e.preventDefault();
 const hemi=new THREE.HemisphereLight(0xffffff,0x556644,.8),sun=new THREE.DirectionalLight(0xfff1d6,.8);sun.position.set(30,60,40);scene.add(hemi,sun);
 const rain=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:3000},(_,i)=>(Math.random()-.5)*(i%3==1?30:50)),3)),new THREE.PointsMaterial({color:0xbbddff,size:.12}));scene.add(rain);
-function setTime(n){const [sky,h,s]={Day:[0x9fd4f5,.8,.8],Sunset:[0xf59a62,.6,.6],Night:[0x0b1430,.3,.15],Rain:[0x7d8a96,.6,.25]}[n];scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(sky,60,220);hemi.intensity=h;sun.intensity=s;sun.color.set(n=='Sunset'?0xff8844:0xfff1d6);rain.visible=n=='Rain'}
+function setTime(n){const [sky,h,s]={Day:[0x9fd4f5,.8,.8],Sunset:[0xf59a62,.6,.6],Night:[0x0b1430,.3,.15],Rain:[0x7d8a96,.6,.25]}[n];scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(sky,60,220);hemi.intensity=h;sun.intensity=s;sun.color.set(n=='Sunset'?0xff8844:0xfff1d6);rain.visible=n=='Rain';lamp.emissiveIntensity=n=='Night'||n=='Rain'?1:0}
 setTime('Day');
 const me=human(0x0a7d4f);me.position.set(-10,0,14);
 const coins=[[-18,2],[8,2],[8,-35],[30,68],[16,30],[-24,35],[-18,-.5,36],[8,-51]].map(([x,z,y])=>{const c=cyl(.5,.5,.1,gold,x,(y??(z==68?.6:z==2&&x==8?1.2:z==-51?1.5:0))+1,z);c.rotation.x=1.571;return c});
+let ride=myRide;const parked=[myRide];
 let money=500,hp=100,yaw=0,pitch=.3,mode=0,drive=false,speed=0,vy=0,sprint=false,mx=0,my=0,stepT=0,liftTo=null,last=performance.now();
 const keys={};onkeydown=e=>{keys[e.code]=1;if(e.code=='KeyE')action();if(e.code=='Space')jump()};onkeyup=e=>keys[e.code]=0;
 addEventListener('pointerdown',()=>SFX.init());
 let jid=null;const joy=$('joy'),knob=joy.firstChild;
 function stick(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const l=Math.max(1,Math.hypot(x,y));mx=x/l;my=y/l;knob.style.transform=`translate(${mx*35}px,${my*35}px)`}
-joy.onpointerdown=e=>{jid=e.pointerId;joy.setPointerCapture(jid);stick(e)};joy.onpointermove=e=>{if(e.pointerId==jid)stick(e)};joy.onpointerup=joy.onpointercancel=()=>{jid=null;mx=my=0;knob.style.transform=''};
-let look=null;ren.domElement.onpointerdown=e=>look=[e.pointerId,e.clientX,e.clientY];ren.domElement.onpointermove=e=>{if(!look||look[0]!=e.pointerId)return;const k=$('sen').value*.001;yaw-=(e.clientX-look[1])*k;pitch=Math.max(-.3,Math.min(1.2,pitch+(e.clientY-look[2])*k));look=[e.pointerId,e.clientX,e.clientY]};ren.domElement.onpointerup=()=>look=null;
+joy.onpointerdown=e=>{if(jid!==null)return;jid=e.pointerId;joy.setPointerCapture(jid);stick(e)};joy.onpointermove=e=>{if(e.pointerId==jid)stick(e)};joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=()=>{jid=null;mx=my=0;knob.style.transform=''};
+let look=null;ren.domElement.onpointerdown=e=>{if(look)return;ren.domElement.setPointerCapture(e.pointerId);look=[e.pointerId,e.clientX,e.clientY]};ren.domElement.onpointermove=e=>{if(!look||look[0]!=e.pointerId)return;const k=$('sen').value*.001;yaw-=(e.clientX-look[1])*k;pitch=Math.max(-.3,Math.min(1.2,pitch+(e.clientY-look[2])*k));look=[e.pointerId,e.clientX,e.clientY]};ren.domElement.onpointerup=ren.domElement.onpointercancel=ren.domElement.onlostpointercapture=e=>{if(look&&look[0]==e.pointerId)look=null};
 const onTop=()=>me.position.y>30,nearLift=()=>Math.hypot(me.position.x+18,me.position.z+1)<2.2;
-function action(){if(liftTo!==null)return;if(drive){drive=false;speed=0;myRide.driver.visible=false;me.visible=true;me.position.copy(myRide.position);me.position.x+=Math.cos(myRide.rotation.y)*1.8;me.position.z-=Math.sin(myRide.rotation.y)*1.8}
+function action(){if(liftTo!==null)return;
+if(drive){const a=ride.rotation.y,q=ride.position;
+for(const [u,f] of [[1.9,0],[-1.9,0],[0,-4.5],[0,4.5],[3,0],[-3,0]]){const x=q.x+Math.cos(a)*u+Math.sin(a)*f,z=q.z-Math.sin(a)*u+Math.cos(a)*f,y=floorAt(x,z,q.y);
+if(z<69&&z>-64&&Math.abs(x)<108&&!blocked(x,z,y,.35)&&!blocked((x+q.x)/2,(z+q.z)/2,y,.1)){drive=false;speed=gas=brake=0;ride.driver.visible=false;me.visible=true;me.position.set(x,y,z);vy=0;return}}}
 else if(nearLift())liftTo=onTop()?.1:36.2;
-else if(me.position.distanceTo(myRide.position)<3.5){drive=true;me.visible=false;myRide.driver.visible=true;yaw=myRide.rotation.y+Math.PI}}
+else{const v=[...parked,...traffic.map(o=>o.v)].find(v=>v.position.distanceTo(me.position)<4.5);if(!v)return;
+const i=traffic.findIndex(o=>o.v===v);if(i>=0){traffic.splice(i,1);parked.push(v)}
+ride=v;drive=true;sprint=false;me.visible=false;v.driver.visible=true;yaw=v.rotation.y+Math.PI}}
 let grounded=true;function jump(){if(!drive&&grounded)vy=6}
 let gas=0,brake=0;
 $('b1').onpointerdown=()=>{if(drive)gas=1;else jump()};$('b2').onpointerdown=()=>{if(drive)brake=1;else sprint=true};
 $('b1').onpointerup=$('b1').onpointercancel=()=>gas=0;$('b2').onpointerup=$('b2').onpointercancel=()=>{brake=0;sprint=false};
-$('b3').onclick=action;$('b4').onclick=()=>SFX.horn();
+$('b3').onpointerdown=action;$('b4').onpointerdown=()=>SFX.horn();
 $('set').onclick=()=>$('menu').hidden=!$('menu').hidden;$('cam').onclick=()=>mode=(mode+1)%4;$('snd').onclick=()=>{SFX.on=!SFX.on;$('snd').textContent=SFX.on?'🔊':'🔇'};
 $('q').onchange=e=>{ren.setPixelRatio(Math.min(devicePixelRatio,+e.target.value));resize()};$('vol').oninput=e=>SFX.vol=+e.target.value;$('time').onchange=e=>setTime(e.target.value);
 const floorAt=(x,z,y)=>FLOORS.reduce((h,f)=>x>f.x0&&x<f.x1&&z>f.z0&&z<f.z1&&f.h<=y+.65?Math.max(h,f.h):h,0);
@@ -34,9 +45,9 @@ function minimap(p){mc.fillStyle='#3f7a2e';mc.fillRect(0,0,120,120);const d=(x,z
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
 const ix=mx+(keys.KeyD||0)-(keys.KeyA||0),iz=my+(keys.KeyS||0)-(keys.KeyW||0);
 if(drive){const g=gas||keys.KeyW||my<-.4,b=brake||keys.KeyS||my>.4;speed+=((g?12:b?-4:0)-speed)*dt*(b?3:1);
-myRide.rotation.y-=ix*dt*1.8*Math.max(-1,Math.min(1,speed/5));const px=myRide.position.x,pz=myRide.position.z,dx=Math.sin(myRide.rotation.y)*speed*dt,dz=Math.cos(myRide.rotation.y)*speed*dt;
-move(myRide,dx,dz,1.2);if(Math.hypot(myRide.position.x-px,myRide.position.z-pz)<Math.hypot(dx,dz)*.5)speed*=.8;
-myRide.position.y=floorAt(myRide.position.x,myRide.position.z,myRide.position.y);me.position.copy(myRide.position);if(look===null)yaw+=Math.atan2(Math.sin(myRide.rotation.y+Math.PI-yaw),Math.cos(myRide.rotation.y+Math.PI-yaw))*dt*2}
+ride.rotation.y-=ix*dt*1.8*Math.max(-1,Math.min(1,speed/5));const px=ride.position.x,pz=ride.position.z,dx=Math.sin(ride.rotation.y)*speed*dt,dz=Math.cos(ride.rotation.y)*speed*dt;
+move(ride,dx,dz,1.2);if(Math.hypot(ride.position.x-px,ride.position.z-pz)<Math.hypot(dx,dz)*.5)speed*=.8;
+if(ride.position.z>69){ride.position.z=69;speed=0}ride.position.y=floorAt(ride.position.x,ride.position.z,ride.position.y);me.position.copy(ride.position);if(look===null)yaw+=Math.atan2(Math.sin(ride.rotation.y+Math.PI-yaw),Math.cos(ride.rotation.y+Math.PI-yaw))*dt*2}
 else if(liftTo!==null){const d=liftTo-lift.position.y;lift.position.y+=Math.sign(d)*Math.min(Math.abs(d),7*dt);me.position.set(-18,lift.position.y+.1,-1);if(Math.abs(d)<.01){me.position.z=1.5;liftTo=null}}
 else{const l=Math.hypot(ix,iz),v=(sprint||keys.ShiftLeft?8:4)*dt;
 if(l>.1){const dx=(ix*Math.cos(yaw)+iz*Math.sin(yaw))/Math.max(1,l),dz=(iz*Math.cos(yaw)-ix*Math.sin(yaw))/Math.max(1,l);move(me,dx*v,dz*v,.3);me.rotation.y=Math.atan2(dx,dz);stepT-=dt;if(stepT<0&&grounded){SFX.step();stepT=sprint?.28:.45}}

@@ -9,8 +9,14 @@ function floor(x,z,w,d,h,m){box(w,h,d,m,x,h/2,z);FLOORS.push({x0:x-w/2,x1:x+w/2,
 const white=M(0xeef0f2,{metalness:.3,roughness:.4,side:2}),grey=M(0xc4c6c6),dark=M(0x1c2a3a,{metalness:.6,roughness:.2}),blue=M(0x1747c4,{metalness:.5,roughness:.15,flatShading:true}),red=M(0xa31621),gold=M(0xe0b13a,{metalness:.7,roughness:.3}),black=M(0x151515);
 const glass=new THREE.MeshPhysicalMaterial({color:0x7fd0ff,transparent:true,opacity:.25,roughness:.05,metalness:.1,side:2,depthWrite:false});
 add(new THREE.PlaneGeometry(240,170),TEX.grass,0,0,-15).rotation.x=-Math.PI/2;
-box(220,.04,9,TEX.road,0,.02,20);box(9,.05,130,TEX.road,40,.025,0);
-for(let x=-105;x<110;x+=8)box(3,.02,.25,white,x,.06,20);
+function off(o,n){o.material.polygonOffset=true;o.material.polygonOffsetFactor=-n;o.material.polygonOffsetUnits=-n;return o}
+const paint=M(0xf4f4f4),lamp=M(0xffeeaa,{emissive:0xffcc55,emissiveIntensity:0});
+off(box(220,.04,9,TEX.road,0,.02,20),1);off(box(9,.05,130,TEX.road,40,.025,0),2);
+[[-35,140],[75,60]].forEach(([x,w])=>[14.6,25.4].forEach(z=>box(w,.08,1.8,grey,x,.04,z)));
+for(let i=-3;i<=3;i++)off(box(3,.02,.6,paint,-5,.05,20+i*1.2),3);
+for(let x=-95;x<90;x+=20){cyl(.08,.1,5,grey,x,2.5,13.2);ball(.22,lamp,x,5.1,13.2)}
+const posts=(x,z,h,d)=>[-d,d].forEach(s=>cyl(.1,.1,h,grey,x+s,h/2,z));
+for(let x=-105;x<110;x+=8)off(box(3,.02,.25,paint,x,.06,20),3);
 function board(t,x,y,z,w=8){box(w,w/6.4,.2,sign(t),x,y,z)}
 [['কলেজ রোড →',30,14],['সদর রোড',-45,14],['বেতুয়া লঞ্চ ঘাট ↓',46,50]].forEach(([t,x,z])=>{cyl(.1,.1,3,grey,x,1.5,z);board(t,x,3.4,z,5)});
 // Jakob Tower (-18,0)
@@ -46,14 +52,14 @@ for(let z=-5;z<=5;z+=2.5)[-.8,16.8].forEach(x=>box(.1,3,1,dark,x,5,z));
 cyl(4.6,4.6,1,white,8,10.2,-1);add(new THREE.SphereGeometry(4.5,16,8,0,6.3,0,1.75),blue,8,11.5,-1);cyl(.08,.08,2,gold,8,16.6,-1);
 [3.5,12.5].forEach(x=>[-3,2].forEach(z=>wall(x,z,.6,.6,7.8,white,1.2)));
 box(3,4.5,.2,M(0x0d6b4f),8,3.4,-6.65);add(new THREE.TorusGeometry(1.5,.15,8,20,3.14),gold,8,5.6,-6.5);
-board('চরফ্যাশন কেন্দ্রীয় খাসমহল জামে মসজিদ',8,11.6,7.4,10);
+board('চরফ্যাশন কেন্দ্রীয় খাসমহল জামে মসজিদ',8,10.5,7.4,10);
 // Stadium behind mosque
-add(new THREE.PlaneGeometry(34,21),TEX.pitch,8,.08,-35).rotation.x=-Math.PI/2;
+off(add(new THREE.PlaneGeometry(34,21),TEX.pitch,8,.08,-35),2).rotation.x=-Math.PI/2;
 [-9,25].forEach(x=>{[-3,3].forEach(d=>wall(x,-35+d,.2,.2,2.4,white));box(.2,.2,6,white,x,2.4,-35)});
 for(let i=0;i<4;i++){floor(8,-47-i*1.4,34,1.4,.5*(i+1),grey);if(i<3)[-4,20].forEach(x=>floor(x,-23+i*1.4,10,1.4,.5*(i+1),grey))}
 for(let i=0;i<10;i++){box(3.4,.15,6,i%2?white:blue,-7.3+i*3.4,5,-49.5);cyl(.08,.08,5,grey,-7.3+i*3.4,2.5,-52.4)}
 [-12,28].forEach(x=>wall(x,-36,.4,34,2.5,white));wall(8,-53,40,.4,2.5,white);
-wall(-6,-19,12,.4,2.5,white);wall(22,-19,12,.4,2.5,white);board('চরফ্যাশন স্টেডিয়াম',8,4,-19);
+wall(-6,-19,12,.4,2.5,white);wall(22,-19,12,.4,2.5,white);board('চরফ্যাশন স্টেডিয়াম',8,4,-19);box(16,.2,.2,grey,8,4,-19.2);
 [0,16].forEach(x=>cyl(.15,.15,4,grey,x,2,-19));
 // Bazar, college
 function shop(x,z,name,c){const m=M(c);floor(x,z,8,7,.15,TEX.tile);wall(x-4,z,.3,7,4,m);wall(x+4,z,.3,7,4,m);wall(x,z+3.5,8,.3,4,m);box(8.6,.3,7.6,red,x,4.1,z);box(5,1,1,M(0x7a5230),x,.6,z+2);board(name,x,4.8,z-3.7)}
@@ -62,18 +68,20 @@ shop(58,0,'চরফ্যাশন সরকারি কলেজ',0xc96f52);
 // Fashion Square & children's park
 cyl(6,6,.5,white,-12,.25,37);cyl(5.4,5.4,.1,M(0x2aa7d8),-12,.52,37);cyl(.4,.7,3,white,-12,2,37);
 const jet=add(new THREE.ConeGeometry(1.4,2,16,1,true),glass,-12,4,37);ANIM.push(t=>jet.scale.y=1+Math.sin(t*8)*.15);COL.push({x0:-17,x1:-7,z0:32,z1:42,y0:0,y1:1});
-board('ফ্যাশন স্কয়ার',-12,6,42);
+board('ফ্যাশন স্কয়ার',-12,6,42);posts(-12,41.8,6,3.6);
 const wheel=new THREE.Group();wheel.position.set(-35,8,40);scene.add(wheel);add(new THREE.TorusGeometry(6,.2,8,40),red,0,0,0,wheel);
 const cabs=[];for(let i=0;i<8;i++){box(12,.1,.1,grey,0,0,0,wheel).rotation.z=i*Math.PI/8;cabs.push(box(1,1,1,gold,0,0,0))}
 ANIM.push(t=>{wheel.rotation.z=t*.3;cabs.forEach((c,i)=>{const a=t*.3+i*Math.PI/4;c.position.set(-35+6*Math.cos(a),7.4+6*Math.sin(a),40)})});
 [-1,1].forEach(s=>cyl(.2,.2,9,grey,-35+s*2,4,40).rotation.z=s*.45);
 const swing=new THREE.Group();swing.position.set(-24,3.5,40);scene.add(swing);box(.08,3,.08,black,-.6,-1.5,0,swing);box(.08,3,.08,black,.6,-1.5,0,swing);box(1.5,.15,.6,red,0,-3,0,swing);ANIM.push(t=>swing.rotation.x=Math.sin(t*2)*.5);
-board('শেখ রাসেল শিশু পার্ক',-30,3,29);
+board('শেখ রাসেল শিশু পার্ক',-30,3,29);posts(-30,28.8,3,3.6);posts(-24,40,3.5,.9);
 // Betua Launch Ghat
 const wg=new THREE.PlaneGeometry(240,50,60,14);wg.rotateX(-Math.PI/2);add(wg,M(0x3c8fa8,{metalness:.4,roughness:.25,flatShading:true}),0,.2,95);
 ANIM.push(t=>{const p=wg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,Math.sin(p.getX(i)*.3+t*2)*.2+Math.cos(p.getZ(i)*.4+t)*.15);p.needsUpdate=true});
-floor(30,68,60,5,.6,grey);floor(30,74,3,8,.6,M(0x8a6a44));board('বেতুয়া লঞ্চ ঘাট ও প্রশান্তি পার্ক',30,4,66,12);
+floor(30,68,60,5,.6,grey);floor(30,74,3,8,.6,M(0x8a6a44));board('বেতুয়া লঞ্চ ঘাট ও প্রশান্তি পার্ক',30,4,66,12);posts(30,65.8,4,5.5);
 COL.push({x0:-120,x1:28.5,z0:71,z1:130,y0:-1,y1:9},{x0:31.5,x1:120,z0:71,z1:130,y0:-1,y1:9});
 [12,48].forEach(x=>{const g=new THREE.Group();g.position.set(x,.6,79);scene.add(g);box(16,1.6,6,white,0,0,0,g);[1.8,3.8].forEach(y=>{box(13,1.4,5,dark,0,y-.3,0,g);box(14,.3,5.6,blue,0,y+.6,0,g)});ANIM.push(t=>g.position.y=.6+Math.sin(t+x)*.15)});
 [-10,0,66].forEach(x=>{const b=ball(1,M(0x70431f),x,.4,76);b.scale.set(3,.6,1)});
 for(let i=0;i<40;i++){const x=-100+i*5.2,z=i%2?-62:56;cyl(.2,.35,5,M(0x6b4a2b),x,2.5,z,scene,6);ball(2,M(0x2c7a34),x,6,z)}
+// village tin houses
+[[66,-22],[76,-30],[88,-20],[70,-44],[-62,-18],[-76,-28],[-90,-14],[-68,-44]].forEach(([x,z])=>{wall(x,z,5,4,2.6,M(0x9fb0b8,{metalness:.5}));const roof=add(new THREE.ConeGeometry(3.9,1.6,4),M(0x8c3b2e),x,3.4,z);roof.rotation.y=.785;roof.scale.z=.82;box(1,1.8,.1,M(0x4a2f1d),x,.9,z+2.03)});
