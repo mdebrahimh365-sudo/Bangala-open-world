@@ -2,15 +2,15 @@
 function showError(e){let b=document.getElementById('err');if(!b){b=document.createElement('pre');b.id='err';b.style.cssText='position:fixed;left:8px;right:8px;top:90px;max-height:50%;overflow:auto;z-index:99;background:#b00020;color:#fff;padding:10px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b)}b.textContent+=String(e&&e.stack||e)+'\n'}
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName){if(t.tagName=='SCRIPT')showError('ফাইল লোড হয়নি: '+t.src)}else showError(e.message+' @ '+String(e.filename).split('/').pop()+':'+e.lineno)},true);
 addEventListener('unhandledrejection',e=>showError(e.reason));
-setTimeout(()=>{if(!window.booted)showError('v6: ৬ সেকেন্ডেও প্রথম ফ্রেম আঁকা হয়নি। THREE: '+(window.THREE?'ok':'নেই'))},6000);
-</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>চরফ্যাশন</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#062f24"><link rel="stylesheet" href="style.css?v=6"></head><body>
-<div id="hud" class="p"><b id="money">৳ 500</b><span id="hp">❤ 100</span><small>v6</small><span id="star"></span><span id="loc">সদর রোড</span></div>
+setTimeout(()=>{if(!window.booted)showError('v7: ৬ সেকেন্ডেও প্রথম ফ্রেম আঁকা হয়নি। THREE: '+(window.THREE?'ok':'নেই'))},6000);
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>চরফ্যাশন</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#062f24"><link rel="stylesheet" href="style.css?v=7"></head><body>
+<div id="hud" class="p"><b id="money">৳ 500</b><span id="hp">❤ 100</span><small>v7</small><span id="star"></span><span id="loc">সদর রোড</span></div>
 <div id="top"><button id="fs">⛶</button><button id="set">⚙️</button><button id="cam">🎥</button><button id="snd">🔊</button><canvas id="map" width="120" height="120"></canvas></div>
 <div id="menu" class="p" hidden><button id="voice">🗣️ কথা: চালু</button>গ্রাফিক্স<select id="q"><option value="1">Low</option><option value="1.5">Med</option><option value="2" selected>High</option></select>শব্দ<input id="vol" type="range" max="1" step=".1" value=".7">ক্যামেরা গতি<input id="sen" type="range" min="1" max="10" value="5">আবহাওয়া<select id="time"><option>Day</option><option>Sunset</option><option>Night</option><option>Rain</option></select></div>
 <div id="start" class="ov"><h1>চরফ্যাশন</h1><button id="play">খেলা শুরু করুন / PLAY</button></div>
 <div id="rot" class="ov"><i>📱</i><b>মোবাইলটি আড়াআড়ি (Landscape) করুন</b><button id="auto">Auto-Fullscreen</button></div>
 <div id="big" hidden><canvas></canvas><button id="x">✕</button><button id="ft" hidden>Fast Travel</button></div><b id="toast"></b>
-<div id="joy"><i></i></div>
-<div id="btns"><button id="b1">Jump</button><button id="b2">Sprint</button><button id="b3">Enter</button><button id="b4" hidden>Horn</button><button id="b5">👊</button></div>
+<div id="controls"><div id="joy"><i></i></div>
+<div id="btns"><button id="b1">Jump</button><button id="b2">Sprint</button><button id="b3">Enter</button><button id="b4" hidden>Horn</button><button id="b5">👊</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
-<script src="textures.js?v=6"></script><script src="audio.js?v=6"></script><script src="map.js?v=6"></script><script src="player_vehicles.js?v=6"></script><script src="main.js?v=6"></script></body></html>
+<script src="textures.js?v=7"></script><script src="audio.js?v=7"></script><script src="map.js?v=7"></script><script src="player_vehicles.js?v=7"></script><script src="main.js?v=7"></script></body></html>
