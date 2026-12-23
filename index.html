@@ -1,81 +1,8 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>চরফ্যাশন ওপেন ওয়ার্ল্ড</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<canvas id="game"></canvas>
-
-<div id="hud" class="hidden">
-  <div id="stats" class="glass">
-    <div id="wallet">৳ <span id="money">500</span></div>
-    <div class="bar"><div id="health-fill"></div></div>
-  </div>
-  <div id="location" class="glass">চরফ্যাশন সদর রোড</div>
-  <div id="quick">
-    <button id="btn-settings" class="glass" aria-label="সেটিংস">⚙️</button>
-    <button id="btn-camera" class="glass" aria-label="ক্যামেরা">🎥</button>
-    <button id="btn-sound" class="glass" aria-label="শব্দ">🔊</button>
-  </div>
-  <canvas id="minimap" width="300" height="300"></canvas>
-  <div id="mission" class="glass hidden"></div>
-  <div id="prompt" class="glass hidden"></div>
-  <div id="toast" class="glass hidden"></div>
-
-  <div id="joystick"><div id="stick"></div></div>
-
-  <div id="walk-controls" class="pad">
-    <button id="btn-interact" class="ctl alt">প্রবেশ</button>
-    <button id="btn-sprint" class="ctl">দৌড়</button>
-    <button id="btn-jump" class="ctl big">লাফ</button>
-  </div>
-  <div id="drive-controls" class="pad hidden">
-    <button id="btn-exit" class="ctl alt">নামুন</button>
-    <button id="btn-horn" class="ctl">হর্ন</button>
-    <button id="btn-brake" class="ctl stop">ব্রেক</button>
-    <button id="btn-gas" class="ctl big">গ্যাস</button>
-  </div>
-</div>
-
-<div id="settings" class="modal hidden">
-  <div class="card glass">
-    <h2>সেটিংস</h2>
-    <label>গ্রাফিক্স
-      <select id="set-quality"><option value="2">HD</option><option value="1.5" selected>মাঝারি</option><option value="1">হালকা</option></select>
-    </label>
-    <label>সময় ও আবহাওয়া
-      <select id="set-time"><option value="auto">স্বয়ংক্রিয়</option><option value="day">দিন</option><option value="sunset">সূর্যাস্ত</option><option value="night">রাত</option><option value="rain">বৃষ্টি</option></select>
-    </label>
-    <label>ভলিউম <input id="set-volume" type="range" min="0" max="1" step="0.05" value="0.7"></label>
-    <button id="btn-close" class="primary">খেলায় ফিরুন</button>
-  </div>
-</div>
-
-<div id="shop" class="modal hidden">
-  <div class="card glass">
-    <h2 id="shop-title"></h2>
-    <div id="shop-items"></div>
-    <button id="btn-shop-close" class="primary">বের হোন</button>
-  </div>
-</div>
-
-<div id="start">
-  <h1>চরফ্যাশন</h1>
-  <p>ভোলার শহরে হাঁটুন, গাড়ি চালান, যাত্রী পৌঁছে দিন</p>
-  <button id="btn-start" class="primary" disabled>লোড হচ্ছে…</button>
-</div>
-<div id="rotate">📱 ফোনটি আড়াআড়ি ঘোরান</div>
-
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>চরফ্যাশন</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<div id="hud" class="p"><b id="money">৳ 500</b><span id="hp">❤ 100</span><span id="loc">সদর রোড</span></div>
+<div id="top"><button id="set">⚙️</button><button id="cam">🎥</button><button id="snd">🔊</button><canvas id="map" width="120" height="120"></canvas></div>
+<div id="menu" class="p" hidden>গ্রাফিক্স<select id="q"><option value="1">Low</option><option value="1.5">Med</option><option value="2" selected>High</option></select>শব্দ<input id="vol" type="range" max="1" step=".1" value=".7">ক্যামেরা গতি<input id="sen" type="range" min="1" max="10" value="5">আবহাওয়া<select id="time"><option>Day</option><option>Sunset</option><option>Night</option><option>Rain</option></select></div>
+<div id="joy"><i></i></div>
+<div id="btns"><button id="b1">Jump</button><button id="b2">Sprint</button><button id="b3">Enter</button><button id="b4" hidden>Horn</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="textures.js"></script>
-<script src="audio.js"></script>
-<script src="map.js"></script>
-<script src="player.js"></script>
-<script src="vehicles.js"></script>
-<script src="main.js"></script>
-</body>
-</html>
+<script src="textures.js"></script><script src="audio.js"></script><script src="map.js"></script><script src="player_vehicles.js"></script><script src="main.js"></script></body></html>
