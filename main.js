@@ -24,7 +24,7 @@ function stick(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-60
 joy.onpointerdown=e=>{if(jid!==null)return;jid=e.pointerId;joy.setPointerCapture(jid);stick(e)};joy.onpointermove=e=>{if(e.pointerId==jid)stick(e)};joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=()=>{jid=null;mx=my=0;knob.style.transform=''};
 let look=null;ren.domElement.onpointerdown=e=>{if(look)return;ren.domElement.setPointerCapture(e.pointerId);look=[e.pointerId,e.clientX,e.clientY]};ren.domElement.onpointermove=e=>{if(!look||look[0]!=e.pointerId)return;const k=$('sen').value*.001;yaw-=(e.clientX-look[1])*k;pitch=Math.max(-.3,Math.min(1.2,pitch+(e.clientY-look[2])*k));look=[e.pointerId,e.clientX,e.clientY]};ren.domElement.onpointerup=ren.domElement.onpointercancel=ren.domElement.onlostpointercapture=e=>{if(look&&look[0]==e.pointerId)look=null};
 const nearLift=()=>Math.hypot(me.position.x+18,me.position.z+2.6)<1.8;
-function action(){if(liftTo!==null)return;
+function action(){if(liftTo!==null)return;if(onRide)return rideOff();const near=!drive&&nearRide();if(near)return rideOn(near);
 if(drive){const a=ride.rotation.y,q=ride.position;
 for(const [u,f] of [[1.9,0],[-1.9,0],[0,-4.5],[0,4.5],[3,0],[-3,0]]){const x=q.x+Math.cos(a)*u+Math.sin(a)*f,z=q.z-Math.sin(a)*u+Math.cos(a)*f,y=floorAt(x,z,q.y);
 if(z<69&&z>-175&&Math.abs(x)<200&&!blocked(x,z,y,.35)&&!blocked((x+q.x)/2,(z+q.z)/2,y,.1)){drive=false;speed=gas=brake=0;SFX.door();ride.driver.visible=false;me.visible=true;me.position.set(x,y,z);vy=0;return}}}
@@ -32,7 +32,7 @@ else if(nearLift()){lift.position.y=me.position.y;$('floors').hidden=false}
 else{const v=[...parked,...traffic.map(o=>o.v)].find(v=>v.position.distanceTo(me.position)<4.5);if(!v)return;
 const i=traffic.findIndex(o=>o.v===v);if(i>=0){traffic.splice(i,1);parked.push(v)}
 ride=v;drive=true;SFX.door();say(me,'ride');sprint=false;me.visible=false;v.driver.visible=true;yaw=v.rotation.y+Math.PI}}
-let grounded=true;function jump(){if(!drive&&grounded){vy=6;SFX.jump()}}
+let grounded=true;function jump(){if(!drive&&!onRide&&grounded){vy=6;SFX.jump()}}
 let gas=0,brake=0;
 $('b1').onpointerdown=()=>{if(drive)gas=1;else jump()};$('b2').onpointerdown=()=>{if(drive)brake=1;else sprint=true};
 $('b1').onpointerup=$('b1').onpointercancel=()=>gas=0;$('b2').onpointerup=$('b2').onpointercancel=()=>{brake=0;sprint=false};
@@ -47,7 +47,7 @@ function minimap(p){mc.fillStyle='#3f7a2e';mc.fillRect(0,0,120,120);const d=(x,z
 function loop(now){requestAnimationFrame(loop);try{if(screenW()!=vw||screenH()!=vh)resize();frame(now)}catch(e){showError(e)}}
 function frame(now){const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;if(paused)return;
 const ix=mx+(keys.KeyD||0)-(keys.KeyA||0),iz=my+(keys.KeyS||0)-(keys.KeyW||0);
-if(drive){const g=gas||keys.KeyW||my<-.4,b=brake||keys.KeyS||my>.4;speed+=((g?12:b?-4:0)-speed)*dt*(b?3:1);
+if(onRide){}else if(drive){const g=gas||keys.KeyW||my<-.4,b=brake||keys.KeyS||my>.4;speed+=((g?ride.top||12:b?-4:0)-speed)*dt*(b?3:1);
 ride.rotation.y-=ix*dt*1.8*Math.max(-1,Math.min(1,speed/5));const px=ride.position.x,pz=ride.position.z,dx=Math.sin(ride.rotation.y)*speed*dt,dz=Math.cos(ride.rotation.y)*speed*dt;
 move(ride,dx,dz,1.2);if(Math.hypot(ride.position.x-px,ride.position.z-pz)<Math.hypot(dx,dz)*.5)speed*=.8;
 if(ride.position.z>69){ride.position.z=69;speed=0}ride.position.y=floorAt(ride.position.x,ride.position.z,ride.position.y);me.position.copy(ride.position);if(look===null)yaw+=Math.atan2(Math.sin(ride.rotation.y+Math.PI-yaw),Math.cos(ride.rotation.y+Math.PI-yaw))*dt*2}
@@ -61,8 +61,8 @@ traffic.forEach(o=>{const p=o.v.position,ahead=(me.position.x-p.x)*o.dir,near=Ma
 if(!(near&&ahead>0&&ahead<6))p.x+=o.dir*o.speed*dt;else if(Math.random()<dt)SFX.horn(.08);
 if(near&&!drive&&Math.abs(ahead)<2.5){hp=Math.max(10,hp-15);me.position.z+=me.position.z>p.z?2:-2;SFX.horn()}if(p.x*o.dir>195)p.x=-195*o.dir});
 combat(dt,t);
-coins.forEach(c=>{c.rotation.z+=dt*3;if(c.visible&&c.position.distanceTo(me.position.clone().setY(me.position.y+1))<1.8){c.visible=false;money+=50;SFX.coin();setTimeout(()=>c.visible=true,60000)}});
-hp=Math.min(100,hp+dt);ANIM.forEach(f=>f(t));
+coins.forEach(c=>{c.rotation.z+=dt*3;if(c.visible&&c.position.distanceTo(me.position.clone().setY(me.position.y+1))<1.8){c.visible=false;gain(50,10);SFX.coin();setTimeout(()=>c.visible=true,60000)}});
+hp=Math.min(100,hp+dt);ANIM.forEach(f=>f(t));if(onRide)onRide.f(dt,t);
 const p=me.position;
 if(rain.visible){rain.position.set(p.x,p.y+10-(t*25)%15,p.z)}
 const inside=(p.x>-5&&p.x<25&&p.z>-13&&p.z<7)||(Math.abs(p.x+18)<6&&p.z>-4&&p.z<3);
@@ -71,8 +71,8 @@ if(mode==2){cam.position.set(p.x,p.y+(drive?1.8:1.85),p.z);cam.lookAt(p.x-Math.s
 else{const a=mode==3?1.45:inside?.15:pitch;cam.position.set(p.x+Math.sin(yaw)*Math.cos(a)*dist,p.y+1.6+Math.sin(a)*dist,p.z+Math.cos(yaw)*Math.cos(a)*dist);cam.lookAt(p.x,p.y+1.2,p.z)}
 const loc=Math.hypot(p.x+18,p.z)<10?'জ্যাকব টাওয়ার':p.x>-7&&p.x<27&&p.z>-15&&p.z<12?'খাসমহল জামে মসজিদ':p.z<-18&&Math.abs(p.x-8)<22?'চরফ্যাশন স্টেডিয়াম':p.z>55?'বেতুয়া লঞ্চ ঘাট':Math.abs(p.x-40)<12?'কলেজ রোড':p.z>28&&p.x<0?'ফ্যাশন স্কয়ার':'সদর রোড';
 $('loc').textContent=(PINS.find(q=>Math.hypot(q[1]-p.x,q[2]-p.z)<14)||[loc])[0];$('money').textContent='৳ '+Math.floor(money);$('hp').textContent='❤ '+Math.round(hp);fuelTick(dt);
-$('b1').textContent=drive?'Gas':'Jump';$('b2').textContent=drive?'Brake':'Sprint';$('b3').textContent=drive?'Exit':nearLift()?'Lift':'Enter';$('b4').hidden=!drive;$('b5').hidden=drive;
-SFX.update(drive?Math.abs(speed):0,p.z,{kind:drive?ride.kind:'',weather:$('time').value,wanted});minimap(p);sun.position.set(p.x+22,p.y+38,p.z+26);sun.target.position.copy(p);ren.render(scene,cam);talk(dt)}
+$('b1').textContent=drive?'Gas':'Jump';$('b2').textContent=drive?'Brake':'Sprint';$('b3').textContent=onRide?'নামুন':!drive&&nearRide()?'চড়ুন':drive?'Exit':nearLift()?'Lift':'Enter';$('b4').hidden=!drive;$('b5').hidden=drive;
+SFX.update(drive?Math.abs(speed):0,p.z,{kind:drive?ride.kind:'',weather:$('time').value,wanted});gameTick(dt,t);minimap(p);sun.position.set(p.x+22,p.y+38,p.z+26);sun.target.position.copy(p);ren.render(scene,cam);talk(dt)}
 
 // shadows and tone
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.3;
@@ -114,7 +114,7 @@ g.save();g.translate(W/2+me.position.x*sc,H/2+(me.position.z+40)*sc);g.rotate(-(
 const closeMap=()=>{big.hidden=true;paused=false};
 $('map').onpointerdown=()=>{paused=true;big.hidden=false;mx=my=gas=brake=0;sprint=false;SFX.update(0,0);drawMap()};$('x').onclick=closeMap;
 bc.onpointerdown=e=>{let x=(e.clientX-vw/2)/sc,z=(e.clientY-vh/2)/sc-40;const pin=PINS.find(q=>Math.hypot(q[1]-x,q[2]-z)<9);if(pin)[,x,z]=pin;way=[x,z];$('ft').hidden=false;drawMap()};
-$('ft').onclick=()=>{if(wanted)return toast('পুলিশ পিছু নিয়েছে!');const [x,z]=way;if(Math.abs(x)>195||z<-170||z>69||blocked(x,z,floorAt(x,z,1),1))return toast('এখানে যাওয়া যাবে না');if(drive)action();if(drive)return;me.position.set(x,floorAt(x,z,1),z);way=null;$('ft').hidden=true;closeMap()};
+$('ft').onclick=()=>{if(wanted||onRide)return toast('এখন যাওয়া যাবে না');const [x,z]=way;if(Math.abs(x)>195||z<-170||z>69||blocked(x,z,floorAt(x,z,1),1))return toast('এখানে যাওয়া যাবে না');if(drive)action();if(drive)return;me.position.set(x,floorAt(x,z,1),z);way=null;$('ft').hidden=true;closeMap()};
 addEventListener('resize',()=>{if(paused)drawMap()});
 
 // Bengali dialogue
@@ -136,5 +136,70 @@ function goFloor(k){liftTo=LV[k];$('floors').hidden=true}
 ['G',2,4,6,8,10,12,14,'Top','✕'].forEach((n,k)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>k<9?goFloor(k):$('floors').hidden=true;$('floors').append(b)});
 let fuel=100;function fuelTick(dt){if(!drive)return;fuel=Math.max(0,fuel-Math.abs(speed)*dt*.1);if(!fuel)speed=Math.max(-3,Math.min(3,speed));
 if(Math.hypot(ride.position.x+31,ride.position.z+79)<8&&Math.abs(speed)<1&&fuel<100&&money>0){fuel=Math.min(100,fuel+25*dt);money=Math.max(0,money-10*dt)}$('hp').textContent+=' ⛽'+Math.round(fuel)}
+// v10: rides
+let onRide=null;
+const sit=()=>{me.limbs.forEach((l,i)=>{l.rotation.x=i<2?-1.5:-.5;l.low.rotation.x=i<2?1.5:-.5});me.body.rotation.y=0;me.rotation.x=0};
+box(1.4,.2,1.4,red,-44,2.9,30);[-.6,.6].forEach(d=>cyl(.08,.08,3,grey,-44+d,1.5,29.4));box(5.5,.12,1,blue,-40.9,1.65,30).rotation.z=-.51;
+const merry=new THREE.Group();merry.position.set(-18,0,47);scene.add(merry);cyl(2.6,2.6,.3,red,0,.25,0,merry);cyl(.15,.15,3,gold,0,1.7,0,merry);add(new THREE.ConeGeometry(2.8,1,12),blue,0,3.6,0,merry);
+for(let i=0;i<4;i++){const x=Math.cos(i*1.57)*1.8,z=Math.sin(i*1.57)*1.8;cyl(.05,.05,2.6,grey,x,1.6,z,merry);ball(.35,white,x,.8,z,merry)}
+ANIM.push(t=>merry.rotation.y=t*1.2);
+function boat(x,z){const g=new THREE.Group();g.position.set(x,.35,z);scene.add(g);ball(1,M(0x70431f),0,0,0,g).scale.set(.85,.4,2);box(1.3,.1,.4,gold,0,.35,0,g);return g}
+const sail=(b,ex,ok)=>({x:ex[0],z:ex[2],ex,f(dt){const go=(keys.KeyW||0)-(keys.KeyS||0)-my;b.rotation.y-=(mx+(keys.KeyD||0)-(keys.KeyA||0))*dt*1.5;
+const x=b.position.x+Math.sin(b.rotation.y)*go*5*dt,z=b.position.z+Math.cos(b.rotation.y)*go*5*dt;if(ok(x,z)){b.position.x=x;b.position.z=z}me.position.set(b.position.x,.2,b.position.z);me.rotation.y=b.rotation.y;sit()}});
+const RIDES=[{x:-35,z:43,ex:[-35,0,43],start(){this.c=cabs.reduce((a,c)=>c.position.y<a.position.y?c:a);this.t=this.n=0},f(dt){const q=this.c.position;me.position.set(q.x,q.y-.4,q.z);sit();this.t+=dt;if(this.t>.45){this.t=0;SFX.tone([523,659,784,1047][this.n++%4],.35,.09)}}},
+{x:-24,z:41,ex:[-24,0,43],start(){this.a=.3;this.v=0},f(dt){this.v+=(-6*Math.sin(this.a)-(my*1.8*Math.sign(this.v||1))-this.v*.08)*dt;this.a=Math.max(-1.2,Math.min(1.2,this.a+this.v*dt));swing.rotation.x=this.a;me.position.set(-24,3.1-3*Math.cos(this.a)-.6,40-3*Math.sin(this.a));me.rotation.y=0;sit()}},
+{x:-44,z:28,ex:[-37,0,30],start(){this.t=0},f(dt){const t=this.t+=dt;if(t<1.5){me.position.set(-44,t*2,29);me.rotation.y=0;walk(me,t*9,.6)}else if(t<2.8){const k=(t-1.5)/1.3;me.position.set(-43.3+k*k*4.8,3-k*k*2.7,30);me.rotation.y=1.57;sit()}else rideOff()}},
+{x:-18,z:50,ex:[-18,0,50.5],f(dt,t){me.position.set(-18+1.8*Math.cos(t*1.2),.35,47-1.8*Math.sin(t*1.2));me.rotation.y=t*1.2+3.14;sit()}},
+sail(boat(-55,45),[-55,0,51],(x,z)=>Math.hypot(x+55,z-42)<6.5),sail(boat(34,76),[31,.6,73],(x,z)=>z>74&&z<115&&Math.abs(x)<200)];
+const nearRide=()=>me.position.y<1.5&&RIDES.find(r=>Math.hypot(r.x-me.position.x,r.z-me.position.z)<3.5);
+function rideOn(r){if(wanted)return toast('আগে পুলিশ থেকে পালান');onRide=r;vy=0;if(r.start)r.start();SFX.door()}
+function rideOff(){me.position.set(...onRide.ex);me.rotation.x=0;onRide=null;SFX.door()}
+// save and levels
+const KEY='charfasson_v10';let S0={};try{S0=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+if(S0.money!=null)money=S0.money;let xp=S0.xp||0,day=S0.day;const own=S0.own||{hawaii:1},wear=S0.wear||{o:'hawaii',s:true},badges=S0.badges||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({money:Math.floor(money),xp,day,own,wear,badges}))}catch(e){}}
+setInterval(save,3000);addEventListener('pagehide',save);
+const lv=()=>1+Math.floor(xp/200);
+function gain(m,x){const L=lv();money+=m;xp+=x;if(lv()>L)toast('🎉 লেভেল '+lv());save()}
+// phone, shop, style
+function closePop(){$('phone').hidden=true;paused=false}
+function pop(title,items){const el=$('phone');el.textContent='';const h=document.createElement('b');h.textContent=title;el.append(h);
+items.concat([['✕ বন্ধ']]).forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{closePop();if(f)f()};el.append(b)});el.hidden=false;paused=true;mx=my=gas=brake=0;sprint=false;SFX.update(0,0)}
+function buy(id,price){if(own[id])return true;if(money<price){toast('টাকা কম!');return false}money-=price;own[id]=1;save();return true}
+const tag=(id,name,price)=>name+(own[id]?' ✓':' ৳'+price),spawned={};
+const CARS=[['vip','VIP ইজিবাইক',800,'auto',0x8e24aa,15],['sport','150cc স্পোর্টস বাইক',2000,'bike',0xff1744,22],['turbo','টার্বো CNG',1500,'cng',0x00c853,18],['police','পুলিশ কার',5000,'cng',0x10204a,20]];
+function spawnCar([id,,price,type,col,top]){if(drive||onRide)return toast('আগে নামুন');const p=me.position,s=[[3,0],[-3,0],[0,3],[0,-3]].map(([a,b])=>[p.x+a,p.z+b]).find(([x,z])=>p.y<.4&&z<69&&!blocked(x,z,0,1.2));
+if(!s)return toast('খোলা জায়গায় যান');if(!buy(id,price))return;let v=spawned[id];if(!v){v=spawned[id]=vehicle(type,col);v.top=top;v.driver.visible=false;shade(v);parked.push(v)}v.position.set(s[0],0,s[1])}
+const OUTFITS=[['hawaii','হাওয়াইয়ান শার্ট',0],['tshirt','টি-শার্ট',300,0x2980b9],['punjabi','পাঞ্জাবি',600,0xf4f1e8],['jacket','জ্যাকেট',1000,0x1c1c24]];
+const hawaiiMat=me.body.children[0].material;let shirtMat=hawaiiMat;
+const tunic=add(TUNIC,hawaiiMat,0,.42,0,me.body);tunic.scale.z=.7;const zip=box(.02,.5,.02,gold,0,1.25,.18,me.body);
+function dress(){const o=OUTFITS.find(o=>o[0]==wear.o)||OUTFITS[0],next=o[3]?mat(o[3]):hawaiiMat;me.traverse(c=>{if(c.material===shirtMat)c.material=next});shirtMat=next;tunic.visible=o[0]=='punjabi';zip.visible=o[0]=='jacket';me.shades.visible=wear.s;shade(me);save()}
+dress();
+function style(){pop('👕 স্টাইল',OUTFITS.map(([id,n,p])=>[tag(id,n,p),()=>{if(buy(id,p)){wear.o=id;dress()}}]).concat([[tag('shades','সানগ্লাস',200),()=>{if(buy('shades',200)){wear.s=!wear.s;dress()}}]]))}
+// missions
+let job=null;const pick=a=>a[Math.random()*a.length|0];
+const beacon=add(new THREE.CylinderGeometry(1.5,1.5,18,16,1,true),new THREE.MeshBasicMaterial({color:0xffe000,transparent:true,opacity:.35,depthWrite:false,side:2}),0,9,0);beacon.visible=false;
+const fare=createHuman(0xf1c40f,false,'');fare.visible=false;shade(fare);
+function mark(){const [x,z]=job.pts[job.i];way=[x,z];beacon.position.set(x,9,z);beacon.visible=true;fare.visible=!!job.fare&&!job.i;fare.position.set(x+1.2,0,z)}
+function startJob(name,pts,time,pay,foot=0,extra){job={name,pts,time,pay,foot,i:0,...extra};mark();toast(name+' শুরু!')}
+function endJob(){job=way=null;beacon.visible=fare.visible=false;$('job').textContent=''}
+const TOUR=[['টাওয়ার টপ ডেক',-18,0,8,36],['খাসমহল মসজিদ',10,-3,12,0],['স্টেডিয়াম',8,-35,12,0],['প্রশান্তি পার্ক',14,66,8,0],['লঞ্চ ঘাট',30,68,5,0]];
+$('ph').onclick=()=>pop(`📱 লেভেল ${lv()} · ৳${Math.floor(money)}`,[
+['🚕 যাত্রী ৳১৫০-৩০০',()=>startJob('যাত্রী',[pick([[-12,29],[49,-22],[63,21]]),pick([[30,63],[6,-70]])],70,150+Math.random()*150|0,0,{fare:1})],
+['🍛 ফুড ডেলিভারি ৳২০০+',()=>startJob('ফুড',[[16,23],pick([[-45,10],[65,-63],[-12,29],[49,-22]])],60,200,1,{bonus:2})],
+['🏁 রেস ৳৫০০',()=>startJob('রেস',[[40,0],[40,-60],[40,-96],[40,-30],[40,18],[44,48],[30,63]],50,500)],
+['🗺️ ভ্রমণ '+Object.keys(badges).length+'/5',()=>toast('বাকি: '+(TOUR.filter(s=>!badges[s[0]]).map(s=>s[0]).join(', ')||'নেই 🏅'))],
+['🚗 শো-রুম',()=>pop('🚗 শো-রুম',CARS.map(c=>[tag(c[0],c[1],c[2]),()=>spawnCar(c)]))],['👕 স্টাইল',style],['🛑 মিশন বাতিল',endJob]]);
+[1,2,3,4,5,6,7].forEach(k=>coins.push(cyl(.5,.5,.1,gold,-20.5,LV[k]+1,4)));[[22,1,7.2],[-4,-21,1.5],[20,-21,1.5],[-42,30,0],[-55,53,0],[6,-84,0],[72,-22,0]].forEach(([x,z,y])=>coins.push(cyl(.5,.5,.1,gold,x,y+1,z)));
+coins.slice(-14).forEach(c=>{c.rotation.x=1.571;shade(c)});
+function gameTick(dt){const p=me.position;
+TOUR.forEach(([n,x,z,r,y])=>{if(!badges[n]&&p.y>=y&&Math.hypot(x-p.x,z-p.z)<r){badges[n]=1;const all=Object.keys(badges).length==5;gain(all?1200:200,50);toast('🏅 '+n+(all?' · সব ঘোরা শেষ!':''));SFX.coin()}});
+$('lvl').textContent='⭐'+lv()+' ('+xp%200+'/200)';if(!job)return;
+job.time-=dt;if(job.time<0){toast('সময় শেষ!');return endJob()}
+const [x,z]=job.pts[job.i],dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
+if(d<5&&p.y<2&&(drive||job.i<job.foot)){SFX.coin();if(++job.i<job.pts.length)return mark();const pay=job.pay+Math.round(job.time*(job.bonus||0));gain(pay,100);toast('✅ +৳'+pay);return endJob()}
+const a=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));
+$('job').innerHTML=`<i style="display:inline-block;transform:rotate(${a}rad)">⬆</i> ${job.name} ${d|0}m ⏱${job.time|0}${d<5&&!drive?' · গাড়িতে উঠুন':''}`}
+$('play').addEventListener('click',()=>{const today=new Date().toDateString();if(day!=today){day=today;gain(200,0);pop('🎁 দৈনিক বোনাস: ৳২০০ পেলেন!',[])}});
 try{frame(performance.now());window.booted=1}catch(e){showError(e)}
 requestAnimationFrame(loop);

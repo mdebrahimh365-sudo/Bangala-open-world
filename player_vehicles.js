@@ -13,7 +13,7 @@ cyl(.062,.085,.16,skin,0,1.58,0,body,10);head.position.y=1.76;body.add(head);hea
 blob(.155,skin,0,0,0,head,.93,1.13,.98);blob(.09,skin,0,-.085,.045,head,1.1,.75,1);
 [-1,1].forEach(a=>{blob(.035,skin,a*.148,0,0,d,.5,1.1,.8);blob(.022,white,a*.052,.022,.138,d,1.3,.8,.5);ball(.009,black,a*.052,.022,.152,d);box(.06,.012,.02,black,a*.053,.058,.145,d)});
 box(.028,.07,.04,skin,0,-.012,.155,d).rotation.x=-.3;box(.06,.014,.012,mat(0x8a3b36),0,-.075,.14,d);
-if(kind=='player'){[-1,1].forEach(a=>box(.082,.048,.02,black,a*.055,.024,.165,head));box(.04,.01,.01,black,0,.038,.17,head)}
+if(kind=='player'){const S=g.shades=new THREE.Group();head.add(S);[-1,1].forEach(a=>box(.082,.048,.02,black,a*.055,.024,.165,S));box(.04,.01,.01,black,0,.038,.17,S)}
 if(pj){cyl(.135,.155,.09,white,0,.14,-.01,head,14);add(TUNIC,s,0,.42,0,body).scale.z=.7}
 else if(kind=='police'){cyl(.17,.155,.09,mat(0x10204a),0,.14,0,head,14);box(.2,.02,.11,black,0,.1,.15,head);ball(.025,gold,0,.14,.17,head);ball(.03,gold,-.12,1.37,.17,body)}
 else{add(CAP,black,0,.012,-.012,head).rotation.x=-.35;const h=n%3;if(woman){blob(.1,black,0,-.02,-.17,head,1,1,.9);blob(.13,black,0,-.06,-.07,head,1.25,1.3,.7)}else if(h==1)blob(.1,black,.05,.14,.02,head,1.3,.55,1.3);else if(h==2)[-1,0,1].forEach(a=>ball(.06,black,a*.075,.14,.06-Math.abs(a)*.03,head))}
