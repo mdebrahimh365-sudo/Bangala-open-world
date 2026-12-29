@@ -25,7 +25,9 @@ else{[-1,1].forEach(a=>box(.1,.045,.03,kind=='player'?white:s,a*.06,1.53,.11,bod
 if(kind=='apron')box(.3,.62,.03,white,0,.93,.18,body);
 g.limbs=[limb(g,pants,-.105,.9,.093,1),limb(g,pants,.105,.9,.093,1),limb(body,s,.295,1.42,.066),limb(body,s,-.295,1.42,.066)];g.limbs[2].rotation.z=.08;g.limbs[3].rotation.z=-.08;
 g.body=body;g.detail=d;scene.add(g);return g}
-const human=createHuman;
+const human=(...a)=>{const h=createHuman(...a),b=h.body,t=b.children[0];t.scale.x*=1.14;t.scale.z=.76;
+h.limbs.forEach(l=>l.traverse(m=>{if(m.isMesh){m.scale.x*=1.22;m.scale.z*=1.22}}));b.children.forEach(m=>{if(m.isMesh&&Math.abs(m.position.y-1.58)<.01)m.scale.set(1.25,1,1.25)});
+[-1,1].forEach(s=>ball(.095,t.material,s*.21,1.41,0,b).scale.set(1.15,.85,.95));return h};
 function walk(h,t,a){h.limbs.forEach((l,i)=>{const v=Math.sin(t+(i%2)*Math.PI)*a;l.rotation.x=v;l.low.rotation.x=i<2?Math.max(0,v)*1.5+Math.max(0,Math.cos(t+(i%2)*Math.PI))*a*.4:-.2-a*.8});h.body.rotation.y=Math.sin(t)*a*.18;h.body.rotation.z=Math.sin(t)*a*.05;const drop=Math.min(...[0,1].map(i=>{const L=h.limbs[i],v=L.rotation.x;return .9-.43*Math.cos(v)-.47*Math.cos(v+L.low.rotation.x)}));h.limbs[0].position.y=h.limbs[1].position.y=.9-drop;h.body.position.y=-drop;h.body.scale.z=a?1:1+Math.sin(performance.now()/550+h.position.x)*.018}
 // two-bone IK: s=1 arm, s=-1 leg
 function reach(j,a,b,dx,dy,dz,s){const r=Math.hypot(dx,dy),D=Math.min(a+b-.001,Math.max(Math.abs(a-b)+.001,Math.hypot(r,dz))),al=Math.acos((a*a+D*D-b*b)/(2*a*D)),be=Math.PI-Math.acos((a*a+b*b-D*D)/(2*a*b));j.rotation.x=Math.atan2(-dz,r)+s*al;j.rotation.z=Math.atan2(dx,-dy);j.low.rotation.x=-s*be}
@@ -56,3 +58,4 @@ const extra=[-6,4,14].map(x=>{const b=vehicle('bus',0xd35400);b.position.set(x,0
 const crew=(c,x,y,z,ry,sit)=>{const h=human(c,false,'');LN.add(h);h.position.set(x,y-(sit?.4:0),z);h.rotation.y=ry;if(sit)h.limbs.forEach((l,i)=>{l.rotation.x=i<2?-1.5:-.4;l.low.rotation.x=i<2?1.5:-.6});return h};
 [[-2.2,1.5],[-1.4,3.1],[1.5,3.1],[2.2,4.7],[-1.8,6.3],[1.8,7.9]].forEach(([x,z],i)=>crew(cols[i%6],x,1.2,z,0,true));
 const walkers=[-3.4,3.4].map(x=>crew(0x16a085,x,1.2,0,0));crew(0xd35400,0,4.2,9.7,3.14);
+const captain=crew(0xf5f5f5,0,7.2,8.3,0);cyl(.17,.18,.11,M(0x10204a),0,1.94,0,captain);box(.22,.03,.14,black,0,1.89,.17,captain);

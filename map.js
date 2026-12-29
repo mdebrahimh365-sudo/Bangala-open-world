@@ -98,7 +98,7 @@ board('শেখ রাসেল শিশু পার্ক',-30,3,29);posts(-
 // Betua Launch Ghat
 const wg=new THREE.PlaneGeometry(440,110,80,28);wg.rotateX(-Math.PI/2);add(wg,M(0x3c8fa8,{metalness:.4,roughness:.25,flatShading:true}),0,.2,125);
 ANIM.push(t=>{const p=wg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,Math.sin(p.getX(i)*.3+t*2)*.2+Math.cos(p.getZ(i)*.4+t)*.15);p.needsUpdate=true});
-floor(30,68,60,5,.6,grey);floor(30,74,3,8,.6,M(0x8a6a44));board('বেতুয়া লঞ্চ ঘাট ও প্রশান্তি পার্ক',30,4,66,12);posts(30,65.8,4,5.5);
+floor(30,68,60,5,.6,grey);floor(30,74,3,8,.6,M(0x8a6a44));board('বেতুয়া লঞ্চ ঘাট ও প্রশান্তি পার্ক',22,3,66,5);posts(22,65.8,3,2.2);
 COL.push({x0:-220,x1:28.5,z0:71,z1:160,y0:-1,y1:9},{x0:31.5,x1:220,z0:71,z1:160,y0:-1,y1:9});
 const LN=new THREE.Group(),LC=[],LF=[];LN.position.set(30,0,82);LN.rotation.y=Math.PI/2;scene.add(LN);
 {const wood=M(0x8a5a2b),glow=M(0xffe0a0,{emissive:0xffb347,emissiveIntensity:1.2}),deck=M(0x9c7a55),bed=M(0x2e6f9e),
@@ -121,9 +121,12 @@ C(0,9,3,.6,4.2,1,wood);cyl(.18,.22,.35,gold,-.8,5.4,9,LN);[-1,0,1].forEach(x=>ba
 C(0,10,5,.1,7.2,.9,white);[-2.5,2.5].forEach(x=>C(x,8,.1,4,7.2,.9,white));B(5,1.3,.04,glass,0,8.75,10);B(5.4,.15,4.6,blue,0,9.5,8);[-2.5,2.5].forEach(x=>[6,10].forEach(z=>B(.12,2.3,.12,white,x,8.35,z)));
 C(0,9.4,2.4,.5,7.2,.9,dark);B(.8,.05,.35,glow,-.6,8.12,9.35);cyl(.25,.25,.05,M(0x0b3,{emissive:0x22ff66}),.6,8.13,9.35,LN);B(.08,.5,.08,gold,1,8.3,9.2);
 const n=new THREE.MeshBasicMaterial({map:sign('এমভি তাশরিফ-৪')});[-1,1].forEach(s=>B(.08,1,7,n,s*4.06,.55,0));cyl(.5,.6,2,red,-2,8.2,-8,LN);
+const tint=new THREE.MeshStandardMaterial({color:0x0b2233,metalness:.6,roughness:.15,transparent:true,opacity:.88,side:2}),green=M(0x0a7d4f);
+[1.2,4.2].forEach(y=>{const panel=(w,d,x,z)=>{B(w,1.1,d,white,x,y+.55,z);B(w*(w<1?.5:1),1.05,d*(d<1?.5:1),tint,x,y+1.62,z);B(w,.75,d,white,x,y+2.52,z);B(w+.04,.18,d+.04,y<2?green:red,x,y+.12,z)};
+[-4.05,4.05].forEach(x=>{(y<2?[[-6,10],[6,10]]:[[0,22]]).forEach(([z,d])=>panel(.16,d,x,z));for(let z=-11;z<=11;z+=2.2)if(y>2||Math.abs(z)>1.2)B(.22,3,.22,white,x,y+1.5,z)});[-11.05,11.05].forEach(z=>panel(8.2,.16,0,z))});
 bake(LN)}
 const helmW=new THREE.Group();helmW.position.set(0,8.2,8.95);LN.add(helmW);add(new THREE.TorusGeometry(.4,.05,6,18),M(0x8a5a2b),0,0,0,helmW);[0,1,2].forEach(i=>box(.85,.05,.05,gold,0,0,0,helmW).rotation.z=i*1.05);
-floor(30,156,3,8,.6,M(0x8a6a44));floor(35,172.5,50,25,.6,M(0xd8c08a));board('কুকরি-মুকরি চর ঘাট',36,3.5,162,9);
+floor(30,156,3,8,.6,M(0x8a6a44));floor(35,172.5,50,25,.6,M(0xd8c08a));board('কুকরি-মুকরি চর ঘাট',42,3,163,5);
 [[14,168],[22,180],[42,176],[52,166],[56,181]].forEach(([x,z])=>{cyl(.15,.3,6,M(0x8a6a44),x,3.6,z);for(let i=0;i<6;i++){const l=ball(1,M(0x2c7a34),x+Math.cos(i)*1.3,6.6,z+Math.sin(i)*1.3);l.scale.set(1.6,.15,.45);l.rotation.y=-i}});
 COL.push({x0:28.5,x1:31.5,z0:78.3,z1:151.7,y0:-1,y1:9},{x0:-220,x1:10,z0:160,z1:200,y0:-1,y1:9},{x0:60,x1:220,z0:160,z1:200,y0:-1,y1:9},{x0:10,x1:60,z0:185,z1:200,y0:-1,y1:9});
 [-10,0,66].forEach(x=>{const b=ball(1,M(0x70431f),x,.4,76);b.scale.set(3,.6,1)});

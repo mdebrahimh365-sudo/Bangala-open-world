@@ -52,3 +52,6 @@ body:not(.playing) #controls,body:not(.playing) #hud,body:not(.playing) #top{vis
 body.photo #zoom,body.photo #ev,body:not(.playing) #ev{display:none!important}
 #flash{position:fixed;inset:0;z-index:2;background:#dbe8ff;opacity:0;pointer-events:none}#flash.go{animation:zap .7s}@keyframes zap{5%,30%{opacity:.7}15%{opacity:.1}}
 #emote{position:fixed;left:calc(50% + 90px);bottom:20px;z-index:50;font-size:22px}body.photo #emote,body:not(.playing) #emote{display:none!important}
+#top{display:grid;grid-template-columns:repeat(6,40px);gap:6px;width:auto;justify-items:center}#top button{width:40px;height:40px;padding:0;margin:0}#map{grid-column:1/-1;justify-self:end;margin:4px 0 0}
+#menu{left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:min(320px,90vw);max-height:92vh;overflow:auto;z-index:100;gap:6px}
+.cx,#x,#phone .cx,#menu .cx{position:sticky;top:0;justify-self:end;grid-column:1/-1;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;background:#e10600;color:#fff;font-size:24px;font-weight:700;border:2px solid #fff;z-index:2}#x{position:absolute;top:12px;right:max(12px,env(safe-area-inset-right,0px))}
