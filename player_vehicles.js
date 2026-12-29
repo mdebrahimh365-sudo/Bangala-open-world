@@ -1,3 +1,4 @@
+const CP={};function carPaint(c){if(!CP[c]){CP[c]=new THREE.MeshPhysicalMaterial({color:c,metalness:.65,roughness:.3,clearcoat:1,clearcoatRoughness:.08});if(CP[c].color.convertSRGBToLinear)CP[c].color.convertSRGBToLinear()}return CP[c]}
 const skin=M(0xb97a50);
 const MC={},mat=c=>c.isTexture?M(0xffffff,{map:c}):MC[c]||(MC[c]=M(c));
 const GC={},sph=r=>GC[r]||(GC[r]=new THREE.SphereGeometry(r,14,10));
@@ -24,7 +25,7 @@ g.limbs=[limb(g,pants,-.105,.9,.093,1),limb(g,pants,.105,.9,.093,1),limb(body,s,
 g.body=body;g.detail=d;scene.add(g);return g}
 const human=createHuman;
 function walk(h,t,a){h.limbs.forEach((l,i)=>{const v=Math.sin(t+(i%2)*Math.PI)*a;l.rotation.x=v;l.low.rotation.x=i<2?Math.max(0,v)*1.5+Math.max(0,Math.cos(t+(i%2)*Math.PI))*a*.4:-.2-a*.8});h.body.rotation.y=Math.sin(t)*a*.18;h.body.rotation.z=Math.sin(t)*a*.05;h.body.position.y=Math.abs(Math.cos(t))*a*.05}
-function vehicle(type,color){const g=new THREE.Group(),m=M(color,{metalness:.4,roughness:.35});scene.add(g);
+function vehicle(type,color){const g=new THREE.Group(),m=carPaint(color);scene.add(g);
 if(type=='micro'||type=='car'){const c=type=='car',L=c?3.6:4.2;box(1.8,c?.55:.8,L,m,0,.75,0,g);box(1.7,c?.55:1,c?1.7:3.2,glass,0,c?1.3:1.65,-.3,g);box(1.72,.1,c?1.4:3.3,m,0,c?1.6:2.2,-.3,g);
 if(c)box(1.7,.08,.4,black,0,1.2,-1.65,g);else box(1.82,.2,L,gold,0,.85,0,g);[-1,1].forEach(s=>[-1,1].forEach(e=>cyl(.4,.4,.25,black,s*.9,.4,e*(L/2-.6),g,14).rotation.z=1.571));
 const d=human(0x3b6ea5);g.add(d);d.position.set(.35,-.05,c?0:.9);d.scale.setScalar(.72);[0,1].forEach(i=>{d.limbs[i].rotation.x=-1.5;d.limbs[i].low.rotation.x=1.4});g.driver=d;g.kind=type;bake(g);return g}

@@ -7,3 +7,17 @@ pitch:tex((g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#2f9a3c':'#38a845';g.f
 const sign=(text,bg='#0a6b3b',fg='#fff')=>tex((g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font='bold 40px "Hind Siliguri",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2,w-16)},1,512,80);
 TEX.paddy=tex(noise('#86b83a','#cfdc5e'),5);
 TEX.hawaii=tex((g,w)=>{g.fillStyle='#e8554e';g.fillRect(0,0,w,w);for(let i=0;i<70;i++){const x=Math.random()*w,y=Math.random()*w;g.fillStyle=i%3?'#ffd166':'#2ec4b6';for(let k=0;k<5;k++){g.beginPath();g.arc(x+Math.cos(k*1.26)*7,y+Math.sin(k*1.26)*7,6,0,7);g.fill()}}},1);
+// value-noise surfaces
+function vnoise(g,w,a){[8,32,128].forEach((n,i)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');for(let p=0;p<n*n;p++){const v=Math.random()*255|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(p%n,p/n|0,1,1)}g.globalAlpha=a/(i+1);g.drawImage(c,0,0,w,w)});g.globalAlpha=1}
+function cracks(g,w,n){g.strokeStyle='rgba(20,20,20,.55)';g.lineWidth=1;for(let i=0;i<n;i++){let x=Math.random()*w,y=Math.random()*w;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++)g.lineTo(x+=Math.random()*24-12,y+=Math.random()*24-12);g.stroke()}}
+const surf=(base,rep,draw,a=.3)=>tex((g,w)=>{g.fillStyle=base;g.fillRect(0,0,w,w);vnoise(g,w,a);draw(g,w)},rep);
+TEX.road=surf('#404246',4,(g,w)=>{g.fillStyle='rgba(0,0,0,.18)';g.fillRect(55,0,30,w);g.fillRect(170,0,30,w);cracks(g,w,7)});
+TEX.concrete=surf('#eceae4',2,(g,w)=>cracks(g,w,4),.2);
+TEX.tin=surf('#ddd',3,(g,w)=>{for(let x=0;x<w;x+=16){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,0,5,w);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x+8,0,3,w)}},.2);
+TEX.brick=surf('#e4dcd2',3,(g,w)=>{g.fillStyle='#777';for(let y=0;y<w;y+=32){g.fillRect(0,y,w,3);for(let x=(y/32%2)*32;x<w;x+=64)g.fillRect(x,y,3,32)}},.2);
+TEX.cc=surf('#c9c7c0',1,(g,w)=>{g.strokeStyle='#555';g.lineWidth=6;for(let x=0;x<w;x+=64)for(let y=0;y<w;y+=64)g.strokeRect(x,y,64,64)});
+TEX.wet=tex((g,w)=>{g.fillStyle='#e8e8e8';g.fillRect(0,0,w,w);g.fillStyle='#262626';for(let i=0;i<9;i++){g.beginPath();g.ellipse(Math.random()*w,Math.random()*w,8+Math.random()*24,5+Math.random()*12,i,0,7);g.fill()}},3);
+TEX.wet.encoding=THREE.LinearEncoding;
+function normalMap(t,k){const s=t.image,w=s.width,h=s.height,c=document.createElement('canvas');c.width=w;c.height=h;const d=s.getContext('2d').getImageData(0,0,w,h).data,g=c.getContext('2d'),o=g.createImageData(w,h),H=(x,y)=>d[(((y+h)%h)*w+(x+w)%w)*4]/255;
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=(H(x-1,y)-H(x+1,y))*k,b=(H(x,y+1)-H(x,y-1))*k,l=Math.hypot(a,b,1),i=(y*w+x)*4;o.data[i]=(a/l+1)*127;o.data[i+1]=(b/l+1)*127;o.data[i+2]=(1/l+1)*127;o.data[i+3]=255}
+g.putImageData(o,0,0);const n=new THREE.CanvasTexture(c);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.set(t.repeat.x,t.repeat.y);TEXS.push(n);return n}
