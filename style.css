@@ -33,3 +33,22 @@ body{position:fixed}canvas{display:block}
 #top{width:230px}#menu{right:240px}#job{top:8px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap}#job:empty{display:none}#phone{left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(440px,92vw);max-height:94vh;overflow:auto;z-index:100;text-align:center}#phone b{grid-column:1/-1}#phone[hidden]{display:none}
 #load{z-index:150}progress{width:70%;height:14px;accent-color:#ffd23f}#top{width:276px}#menu{right:286px}#pbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:10px;white-space:nowrap}#pbar[hidden]{display:none}body.photo #hud,body.photo #top,body.photo #menu,body.photo #job,body.photo #joy,body.photo #btns,body.photo .bubble{display:none!important}
 #speed{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:repeating-conic-gradient(#fff4 0 .4deg,transparent .4deg 6deg);-webkit-mask:radial-gradient(transparent 45%,#000 85%);mask:radial-gradient(transparent 45%,#000 85%)}body.photo #speed{display:none}
+#speedo{right:150px;bottom:180px;width:112px}#speedo svg{display:block;width:100%}#speedo[hidden],body.photo #speedo{display:none}
+#start{background:linear-gradient(#000a,transparent 35%,transparent 65%,#000b);justify-content:space-between;padding:8vh 20px}#start h1{font-size:42px;letter-spacing:3px;text-shadow:0 4px 14px #000}#play{font-size:20px;padding:12px 28px}
+body:not(.playing) #controls,body:not(.playing) #hud,body:not(.playing) #top{visibility:hidden}
+.fl{position:fixed;left:50%;z-index:100;pointer-events:none;font-size:26px;color:#ffd23f;text-shadow:0 2px 5px #000;white-space:nowrap;animation:fl 1.4s ease-out forwards}@keyframes fl{0%{transform:translate(-50%,20px) scale(.6);opacity:0}20%{transform:translate(-50%,0) scale(1.15);opacity:1}100%{transform:translate(-50%,-40px) scale(1);opacity:0}}
+#end{font-size:28px;font-weight:700;background:#300a;color:#ffdede}#phone b{white-space:pre-line}#radio{display:block;margin:0 auto 4px}
+
+#b3.bite{background:#ffd23f;color:#000;animation:bite .25s infinite alternate}@keyframes bite{to{transform:scale(1.18)}}
+.banner{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:100;width:max-content;max-width:90vw;padding:12px 22px;border-radius:6px;background:#062f24e6;color:#ffd23f;font:700 20px 'Hind Siliguri',sans-serif;text-align:center;pointer-events:none}
+#cine[hidden]{display:none}#cine i{position:fixed;left:0;right:0;top:0;height:11vh;background:#000;z-index:40;animation:bar .5s ease-out}#cine i+i{top:auto;bottom:0}@keyframes bar{from{height:0}}
+#sub{position:fixed;left:50%;bottom:13vh;transform:translateX(-50%);z-index:100;width:max-content;max-width:90vw;text-align:center;color:#fff;font:700 19px 'Hind Siliguri',sans-serif;text-shadow:0 2px 6px #000}
+#skip{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(11vh + 8px);z-index:100}
+.notify{position:fixed;right:10px;top:22%;z-index:100;max-width:260px;padding:10px 14px;border-radius:14px;background:#062f24f2;color:#fff;border-left:4px solid #ffd23f;font:500 14px 'Hind Siliguri',sans-serif;pointer-events:none;animation:note .4s ease-out}@keyframes note{from{transform:translateX(120%)}}
+.fade{position:fixed;inset:0;z-index:90;background:#000;pointer-events:none;animation:fade 1.2s forwards}@keyframes fade{to{opacity:0}}
+#hud,#top,#menu,#joy,#btns,#job,#floors,#speedo,#zoom,#ev{z-index:50}.ov,#big,#toast,#phone{z-index:100}#load{z-index:200}
+#joy{left:calc(24px + env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}#btns{right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px))}#hud{left:calc(8px + env(safe-area-inset-left,0px))}#top{right:calc(8px + env(safe-area-inset-right,0px))}#menu{right:calc(200px + env(safe-area-inset-right,0px))}
+#phone b{white-space:pre-line;max-width:100%}#zoom{position:fixed;left:50%;bottom:20px;transform:translateX(-50%)}#ev{position:fixed;left:50%;top:48px;transform:translateX(-50%);max-width:60vw;border:2px solid #ffd23f}
+body.photo #zoom,body.photo #ev,body:not(.playing) #ev{display:none!important}
+#flash{position:fixed;inset:0;z-index:2;background:#dbe8ff;opacity:0;pointer-events:none}#flash.go{animation:zap .7s}@keyframes zap{5%,30%{opacity:.7}15%{opacity:.1}}
+#emote{position:fixed;left:calc(50% + 90px);bottom:20px;z-index:50;font-size:22px}body.photo #emote,body:not(.playing) #emote{display:none!important}

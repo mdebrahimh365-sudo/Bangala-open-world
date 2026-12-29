@@ -21,3 +21,14 @@ TEX.wet.encoding=THREE.LinearEncoding;
 function normalMap(t,k){const s=t.image,w=s.width,h=s.height,c=document.createElement('canvas');c.width=w;c.height=h;const d=s.getContext('2d').getImageData(0,0,w,h).data,g=c.getContext('2d'),o=g.createImageData(w,h),H=(x,y)=>d[(((y+h)%h)*w+(x+w)%w)*4]/255;
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=(H(x-1,y)-H(x+1,y))*k,b=(H(x,y+1)-H(x,y-1))*k,l=Math.hypot(a,b,1),i=(y*w+x)*4;o.data[i]=(a/l+1)*127;o.data[i+1]=(b/l+1)*127;o.data[i+2]=(1/l+1)*127;o.data[i+3]=255}
 g.putImageData(o,0,0);const n=new THREE.CanvasTexture(c);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.set(t.repeat.x,t.repeat.y);TEXS.push(n);return n}
+// fabric, skin, hair relief
+const bump=(k,draw,a=.5,rep=4)=>normalMap(surf('#888',rep,draw,a),k);
+TEX.weaveN=bump(1.2,(g,w)=>{g.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<w;i+=4){g.fillRect(i,0,1,w);g.fillRect(0,i,w,1)}g.fillStyle='#222';g.fillRect(64,0,2,w)});
+TEX.denimN=bump(1.8,(g,w)=>{g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;for(let i=-w;i<w;i+=6){g.beginPath();g.moveTo(i,0);g.lineTo(i+w,w);g.stroke()}});
+TEX.skinN=bump(.6,()=>{},.6,2);
+TEX.hairN=bump(2.5,(g,w)=>{for(let i=0;i<w;i+=3){g.fillStyle=`rgba(0,0,0,${Math.random()*.7})`;g.fillRect(i,0,2,w)}},.2,2);
+// v14 architecture surfaces
+TEX.plaster=surf('#ece8df',1,(g,w)=>{for(let i=0;i<26;i++){const x=Math.random()*w,h=30+Math.random()*120,q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(70,60,45,.3)');q.addColorStop(1,'rgba(70,60,45,0)');g.fillStyle=q;g.fillRect(x,0,2+Math.random()*6,h)}cracks(g,w,3)},.18);
+TEX.tile=surf('#eef0ee',3,(g,w)=>{g.strokeStyle='rgba(120,130,140,.4)';for(let i=0;i<9;i++){g.beginPath();g.moveTo(Math.random()*w,0);g.bezierCurveTo(Math.random()*w,80,Math.random()*w,170,Math.random()*w,w);g.stroke()}g.strokeStyle='#999';for(let i=0;i<=w;i+=128){g.strokeRect(i,0,128,w);g.strokeRect(0,i,w,128)}},.12);
+TEX.wood=surf('#a8743f',1,(g,w)=>{g.fillStyle='rgba(50,25,5,.3)';for(let y=0;y<w;y+=7)g.fillRect(0,y,w,1+Math.random()*3)});
+TEX.rough=surf('#bbb',2,()=>{},.6);TEX.rough.encoding=THREE.LinearEncoding;
