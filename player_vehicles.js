@@ -56,6 +56,6 @@ for(let i=0;i<5;i++)npc(58+i*6,-22,2,0);[[-45,10],[-30,35],[-40,33],[6,-74],[60,
 const extra=[-6,4,14].map(x=>{const b=vehicle('bus',0xd35400);b.position.set(x,0,-78);b.driver.visible=false;return b});
 
 const crew=(c,x,y,z,ry,sit)=>{const h=human(c,false,'');LN.add(h);h.position.set(x,y-(sit?.4:0),z);h.rotation.y=ry;if(sit)h.limbs.forEach((l,i)=>{l.rotation.x=i<2?-1.5:-.4;l.low.rotation.x=i<2?1.5:-.6});return h};
-[[-2.2,1.5],[-1.4,3.1],[1.5,3.1],[2.2,4.7],[-1.8,6.3],[1.8,7.9]].forEach(([x,z],i)=>crew(cols[i%6],x,1.2,z,0,true));
+const sitters=[[-2.2,1.5],[-1.4,3.1],[1.5,3.1],[2.2,4.7],[-1.8,6.3],[1.8,7.9]].map(([x,z],i)=>crew(cols[i%6],x,1.2,z,0,true));
 const walkers=[-3.4,3.4].map(x=>crew(0x16a085,x,1.2,0,0));crew(0xd35400,0,4.2,9.7,3.14);
 const captain=crew(0xf5f5f5,0,7.2,8.3,0);cyl(.17,.18,.11,M(0x10204a),0,1.94,0,captain);box(.22,.03,.14,black,0,1.89,.17,captain);
