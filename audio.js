@@ -19,7 +19,7 @@ jump(){this.tone(220,.18,.25,'sine',0,440)},
 door(){this.burst(700,.12,.7);this.tone(110,.12,.4,'square',.1,70)},
 update(speed,z,s={}){const c=this.c;if(!c)return;const t=c.currentTime,set=(p,v)=>p.setTargetAtTime(v,t,.1),on=this.on&&s.weather,w=s.weather;
 set(this.out.gain,this.on?this.vol:0);
-const E={auto:[240,40,'sine',0,3000,.12],cng:[75,8,'sawtooth',14,800,.22],bike:[100,18,'sawtooth',28,1600,.18],bus:[55,6,'sawtooth',9,600,.35]}[s.kind];
+const E={auto:[240,40,'sine',0,3000,.12],cng:[75,8,'sawtooth',14,800,.22],bike:[100,18,'sawtooth',28,1600,.18],bus:[55,6,'sawtooth',9,600,.35]}[{micro:'bus',car:'bike'}[s.kind]||s.kind];
 if(E){const f=E[0]+speed*E[1];this.o1.type=this.o2.type=E[2];set(this.o1.frequency,f);set(this.o2.frequency,f*2.02);this.lfo.frequency.value=E[3]||1;set(this.lp.frequency,E[4])}
 const v=E?E[5]*(.6+speed/20):0;set(this.eg.gain,v);set(this.ld.gain,E&&E[3]?v*.6:0);
 set(this.river.gain,on&&z>35?Math.min(.5,(z-35)/60)*(1+Math.sin(t*1.3)*.4):0);set(this.breeze.gain,on&&w=='Day'?.05:0);set(this.rain.gain,on&&w=='Rain'?.35:0);

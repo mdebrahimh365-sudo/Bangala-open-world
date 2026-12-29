@@ -25,12 +25,15 @@ g.body=body;g.detail=d;scene.add(g);return g}
 const human=createHuman;
 function walk(h,t,a){h.limbs.forEach((l,i)=>{const v=Math.sin(t+(i%2)*Math.PI)*a;l.rotation.x=v;l.low.rotation.x=i<2?Math.max(0,v)*1.5+Math.max(0,Math.cos(t+(i%2)*Math.PI))*a*.4:-.2-a*.8});h.body.rotation.y=Math.sin(t)*a*.18;h.body.rotation.z=Math.sin(t)*a*.05;h.body.position.y=Math.abs(Math.cos(t))*a*.05}
 function vehicle(type,color){const g=new THREE.Group(),m=M(color,{metalness:.4,roughness:.35});scene.add(g);
+if(type=='micro'||type=='car'){const c=type=='car',L=c?3.6:4.2;box(1.8,c?.55:.8,L,m,0,.75,0,g);box(1.7,c?.55:1,c?1.7:3.2,glass,0,c?1.3:1.65,-.3,g);box(1.72,.1,c?1.4:3.3,m,0,c?1.6:2.2,-.3,g);
+if(c)box(1.7,.08,.4,black,0,1.2,-1.65,g);else box(1.82,.2,L,gold,0,.85,0,g);[-1,1].forEach(s=>[-1,1].forEach(e=>cyl(.4,.4,.25,black,s*.9,.4,e*(L/2-.6),g,14).rotation.z=1.571));
+const d=human(0x3b6ea5);g.add(d);d.position.set(.35,-.05,c?0:.9);d.scale.setScalar(.72);[0,1].forEach(i=>{d.limbs[i].rotation.x=-1.5;d.limbs[i].low.rotation.x=1.4});g.driver=d;g.kind=type;bake(g);return g}
 const bus=type=='bus',bike=type=='bike',L=bus?7:bike?1.8:2.8,W=bus?2.6:bike?.3:1.6;
 box(W,bike?.4:.8,L,m,0,.8,0,g);
 if(!bike){box(W,.2,L,m,0,bus?3:2.3,0,g);[-1,1].forEach(s=>[-1,1].forEach(e=>box(.1,bus?2:1.3,.1,m,s*(W/2-.05),bus?2:1.65,e*(L/2-.05),g)));if(bus)box(W+.02,.9,L-.6,glass,0,2,0,g)}
 (bike?[[0,1],[0,-1]]:[[-1,1],[1,1],[-1,-1],[1,-1]]).forEach(([s,e])=>cyl(.4,.4,.25,black,s*W/2,.4,e*(L/2-.4),g,14).rotation.z=1.571);
 const d=human(0x3b6ea5);g.add(d);d.position.set(0,bus?.3:0,bike?-.1:L/2-1);d.scale.setScalar(.9);d.limbs[0].rotation.x=d.limbs[1].rotation.x=-1.4;d.limbs[2].rotation.x=d.limbs[3].rotation.x=-1.1;d.limbs[0].low.rotation.x=d.limbs[1].low.rotation.x=1.4;d.limbs[2].low.rotation.x=d.limbs[3].low.rotation.x=-.3;add(new THREE.TorusGeometry(.22,.03,6,12),black,0,1.35,L/2-.5,g);d.position.y-=.1;
-g.driver=d;g.kind=type;return g}
+g.driver=d;g.kind=type;bake(g);return g}
 const traffic=[['auto',0x138a3e],['cng',0x1f9d55],['bike',0xc0392b],['bus',0xe0a11b],['auto',0x2b59c3],['cng',0x0f7a4a]].map(([t,c],i)=>{const v=vehicle(t,c),dir=i%2?1:-1;v.position.set(-90+i*32,0,20+dir*2.2);v.rotation.y=dir*Math.PI/2;return{v,dir,speed:5+i%3*2}});
 const myRide=vehicle('auto',0xd63031);myRide.position.set(-4,0,14);myRide.rotation.y=1.571;myRide.driver.visible=false;
 const npcs=[];const cols=[0xffffff,0xd35400,0x8e44ad,0x16a085,0xc0392b,0xf1c40f];

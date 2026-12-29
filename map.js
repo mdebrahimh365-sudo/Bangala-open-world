@@ -1,9 +1,10 @@
 const scene=new THREE.Scene(),COL=[],FLOORS=[],ANIM=[],NEON=[],SHOPS=[];
-const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,...o});
-function add(geo,mat,x,y,z,p=scene){const m=new THREE.Mesh(geo,mat.isTexture?M(0xffffff,{map:mat}):mat);m.position.set(x,y,z);p.add(m);return m}
-const box=(w,h,d,m,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
-const cyl=(a,b,h,m,x,y,z,p,s=20)=>add(new THREE.CylinderGeometry(a,b,h,s),m,x,y,z,p);
-const ball=(r,m,x,y,z,p)=>add(new THREE.SphereGeometry(r,16,12),m,x,y,z,p);
+const MCACHE={},GE={},geo=(k,f)=>GE[k]||(GE[k]=f());
+const M=(c,o)=>{if(!o&&MCACHE[c])return MCACHE[c];const m=new THREE.MeshStandardMaterial({color:c,roughness:.75,...o});if(m.color&&m.color.convertSRGBToLinear)m.color.convertSRGBToLinear();if(!o)MCACHE[c]=m;return m};
+function add(geo,mat,x,y,z,p=scene){const m=new THREE.Mesh(geo,mat.isTexture?mat.mm||(mat.mm=M(0xffffff,{map:mat})):mat);m.position.set(x,y,z);p.add(m);return m}
+const box=(w,h,d,m,x,y,z,p)=>add(geo([1,w,h,d],()=>new THREE.BoxGeometry(w,h,d)),m,x,y,z,p);
+const cyl=(a,b,h,m,x,y,z,p,s=12)=>add(geo([2,a,b,h,s],()=>new THREE.CylinderGeometry(a,b,h,s)),m,x,y,z,p);
+const ball=(r,m,x,y,z,p)=>add(geo([3,r],()=>new THREE.SphereGeometry(r,10,8)),m,x,y,z,p);
 function wall(x,z,w,d,h,m,y=0){box(w,h,d,m,x,y+h/2,z);COL.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0:y,y1:y+h})}
 function floor(x,z,w,d,h,m){box(w,h,d,m,x,h/2,z);FLOORS.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h})}
 const white=M(0xeef0f2,{metalness:.3,roughness:.4,side:2}),grey=M(0xc4c6c6),dark=M(0x1c2a3a,{metalness:.6,roughness:.2}),blue=M(0x1747c4,{metalness:.5,roughness:.15,flatShading:true}),red=M(0xa31621),gold=M(0xe0b13a,{metalness:.7,roughness:.3}),black=M(0x151515);
@@ -119,3 +120,9 @@ function tree(x,z){cyl(.15,.25,7,M(0x6b4a2b),x,3.5,z,scene,6);add(new THREE.Cone
 function house(x,z){wall(x,z,5,4,2.6,M(0x9fb0b8,{metalness:.5}));const t=add(new THREE.ConeGeometry(3.9,1.6,4),M(0x8c3b2e),x,3.4,z);t.rotation.y=.785;t.scale.z=.82;box(1,1.8,.1,M(0x4a2f1d),x,.9,z+2.03);BLOCKS.push([x,z,5,4,'#a55'])}
 const spots=[];for(let i=0;i<36;i++)spots.push([-190+(i%12)*30,-118-(i/12|0)*18]);[-125,-155,-185].forEach(x=>[-18,-45,-72].forEach(z=>spots.push([x,z])));
 spots.forEach(([x,z],i)=>{if(i%3==0){house(x,z);house(x+7,z-3)}else if(i%3==1){off(add(new THREE.PlaneGeometry(20,13),TEX.paddy,x,.05,z),1).rotation.x=-1.571;BLOCKS.push([x,z,20,13,'#ad4'])}else{pond(x,z,5);BLOCKS.push([x,z,10,10,'#3c8fa8'])}tree(x-11,z+4);tree(x+11,z-6)});
+// static merge: one draw call per material per area
+function bake(root,skip){try{const G={};[...root.children].forEach(m=>{if(!m.isMesh||m.geometry===wg||skip&&skip.has(m)||m.material.transparent||m.scale.x*m.scale.y*m.scale.z<0)return;const p=m.position,k=m.material.uuid+(root===scene?'|'+Math.floor(p.x/70)+'|'+Math.floor(p.z/70):'');(G[k]||(G[k]=[])).push(m)});
+Object.values(G).forEach(list=>{if(list.length<2)return;const parts=list.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();m.updateMatrix();g.applyMatrix4(m.matrix);return g}),out=new THREE.BufferGeometry(),count=g=>g.attributes.position.array.length/3;
+[['position',3],['normal',3],['uv',2]].forEach(([n,z])=>{const a=new Float32Array(parts.reduce((s,g)=>s+count(g)*z,0));let o=0;parts.forEach(g=>{if(g.attributes[n])a.set(g.attributes[n].array,o);o+=count(g)*z});out.setAttribute(n,new THREE.BufferAttribute(a,z))});
+const mesh=new THREE.Mesh(out,list[0].material);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);list.forEach(m=>root.remove(m))})}catch(e){console.warn(e)}}
+wall(30,11,2.4,1.6,2.6,M(0x0d6b4f));box(1,1.6,.1,dark,30,1,11.85);board('চরফ্যাশন ব্যাংক ATM',30,3,11.9,4);

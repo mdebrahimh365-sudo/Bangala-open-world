@@ -1,4 +1,5 @@
-function tex(draw,r=1,w=256,h=256){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(r,r);t.anisotropy=4;return t}
+const TEXS=[];
+function tex(draw,r=1,w=256,h=256){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(r,r);t.encoding=THREE.sRGBEncoding;TEXS.push(t);return t}
 const noise=(base,dot)=>(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);g.fillStyle=dot;for(let i=0;i<2500;i++)g.fillRect(Math.random()*w,Math.random()*h,2,2)};
 const TEX={grass:tex(noise('#4f8f3a','#3f7a2e'),40),road:tex(noise('#3b3d40','#4b4e52'),4),
 tile:tex((g,w)=>{g.fillStyle='#ddd8cc';g.fillRect(0,0,w,w);g.strokeStyle='#aaa';for(let i=0;i<=w;i+=32){g.strokeRect(i,0,32,w);g.strokeRect(0,i,w,32)}},3),
