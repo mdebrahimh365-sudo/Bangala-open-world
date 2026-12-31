@@ -219,6 +219,7 @@ if(!CS)job.time-=dt;if(job.time<0){toast('সময় শেষ!');return endJo
 const [x,z]=job.pts[job.i],dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
 const Y=job.pts[job.i][2];if(d<(Y?2.5:5)&&(Y?Math.abs(p.y-Y)<1:p.y<2)&&(drive||job.i<job.foot||job.thief)&&(!job.thief||thief.down>0)){SFX.coin();if(++job.i<job.pts.length)return mark();const pay=job.pay+Math.round(job.time*(job.bonus||0));gain(pay,100);stats.jobs++;juice(.2,80);if(job.story!=null){job.fresh=job.story>=(stats.ch||0);stats.ch=Math.max(stats.ch||0,job.story+1);if(job.thief)wanted=0;if(job.story==4)badges["VIP ট্রফি"]=1}toast('✅ +৳'+pay);const {story:st,fresh}=job;endJob();if(st!=null)victory(st,fresh);return}
 const a=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));
+$('job').classList.toggle('trip',!!job.dn);if(job.dn){$('job').innerHTML=`যাত্রী নামবে: ${job.dn} • ${d|0} মি.<progress max="1" value="${Math.max(0,1-d/job.len)}"></progress>`;return}
 $('job').innerHTML=`<i style="display:inline-block;transform:rotate(${a}rad)">⬆</i> ${job.name} ${d|0}m ⏱${job.time|0}${d<5&&!drive?' · গাড়িতে উঠুন':''}`}
 $('play').addEventListener('click',()=>{const today=new Date().toDateString();if(day!=today){day=today;gain(200,0);notify('🎁 দৈনিক বোনাস: ৳২০০ পেলেন!')}});
 // v11
@@ -453,7 +454,7 @@ function back(){if(CS)$('skip').onclick();else if(!big.hidden)closeMap();else if
 const arm=()=>{if(!armed&&!titled){armed=1;history.pushState({g:1},'')}};$('play').addEventListener('click',arm);addEventListener('pointerdown',arm,true);
 addEventListener('popstate',()=>{if(armed){armed=0;back()}});addEventListener('keydown',e=>{if(e.key=='Escape'&&!titled)back()});
 window.Capacitor?.Plugins?.App?.addListener('backButton',()=>titled?window.Capacitor.Plugins.App.exitApp():back());
-el('button','about','ℹ️ About / Privacy Policy',$('menu')).onclick=()=>{$('menu').hidden=true;pop('চরফ্যাশন ওপেন ওয়ার্ল্ড v27\n\nPrivacy Policy: The game has no account, ads or analytics, and does not ask for your location. Progress, settings and nickname are stored on this device; clearing app data deletes them. In Online mode, your nickname, chat messages, character position and IP address are shared with players in your room, and the PeerJS connection and relay servers receive connection data. If you turn the mic on, your voice is sent live to the players in your room; the game does not record it. PeerJS loads from unpkg. Three.js and fonts load from jsDelivr, cdnjs and Google Fonts, which receive normal web request data such as your IP address. Spoken lines use your device’s text-to-speech engine, which may process text online. Contact: the developer email on the store listing.\n\nCredits: Three.js (MIT), Hind Siliguri (OFL).',[])};
+el('button','about','ℹ️ About / Privacy Policy',$('menu')).onclick=()=>{$('menu').hidden=true;pop('চরফ্যাশন ওপেন ওয়ার্ল্ড v29\n\nPrivacy Policy: The game has no account, ads or analytics, and does not ask for your location. Progress, settings and nickname are stored on this device; clearing app data deletes them. In Online mode, your nickname, chat messages, character position and IP address are shared with players in your room, and the PeerJS connection and relay servers receive connection data. If you turn the mic on, your voice is sent live to the players in your room; the game does not record it. PeerJS loads from unpkg. Three.js and fonts load from jsDelivr, cdnjs and Google Fonts, which receive normal web request data such as your IP address. Spoken lines use your device’s text-to-speech engine, which may process text online. Contact: the developer email on the store listing.\n\nCredits: Three.js (MIT), Hind Siliguri (OFL).',[])};
 el('button','safe','🛟 গ্রাফিক্স রিসেট / Safe Mode',$('menu')).onclick=()=>{gfx=$('q').value='low';saver=true;scale=1;try{localStorage.setItem('charfasson_gfx',JSON.stringify({gfx,saver}))}catch(e){}applyGfx();toast('Safe Mode চালু')};
 // v19
 let swim=false,dance=0,kickV=[0,0,0],bizT=0,fightT=0,smokeT=0,si2=0,pal=null;stats.till=stats.till||0;
@@ -693,7 +694,7 @@ if(fuel>prevFuel+.001&&Date.now()>chimeAt){chimeAt=Date.now()+(fuel>=100?0:900);
 if(drive){const v=ride;if(!v.ind){const L={bus:3.6,bike:.95,car:1.85,micro:2.15}[v.kind]||1.45,x=v.kind=='bike'?.3:.75;v.ind=[1,-1].map(s=>[L,-L].map(z=>spr(0xffa000,.65,s*x,.85,z,v)))}
 const steer=mx+(keys.KeyD||0)-(keys.KeyA||0),blink=Math.abs(steer)>.6&&Math.abs(speed)>1&&t%.6<.35;v.ind.forEach((side,i)=>side.forEach(s=>s.visible=blink&&(i?steer>0:steer<0)))}
 [...parked,...traffic.map(o=>o.v)].forEach(v=>{if(v.ind&&(!drive||v!==ride))v.ind.flat().forEach(s=>s.visible=false)})}
-// v27 map: pan, zoom, GPS route
+// v29 map: pan, zoom, GPS route
 let mcx=0,mcz=5,mzoom=1,pinch=0,track26=0,beat26=0,beatAt=0,netAt=0;const ptrs=new Map();
 const RD=(x,z)=>[{r:'a',x:Math.max(-195,Math.min(195,x)),z:20},{r:'b',x:40,z:Math.max(-169,Math.min(65,z))},{r:'c',x:Math.max(-195,Math.min(140,x)),z:-100}].sort((p,q)=>Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z))[0];
 function routeTo(f,t){if((f[1]>100)!=(t[1]>100)){const n=f[1]>100;return [...routeTo(f,n?[30,158]:[30,68]),...routeTo(n?[30,68]:[30,158],t)]}
@@ -731,3 +732,35 @@ const pulse=sailing&&track26<3&&night()?.35+.65*Math.max(0,1-(1-(beatAt-t)/.3)):
 bake(scene,new Set([...cabs,...coins,beacon,bob,gem,fb,flag,pinBeam,...signs]));applyGfx();load(80);
 try{frame(performance.now());window.booted=1}catch(e){showError(e)}
 requestAnimationFrame(loop);
+
+// v29: fare bargaining + street events
+{ren.shadowMap.type=THREE.PCFSoftShadowMap;PAL.Day[0]=0x3d97ea;PAL.Day[1]=0xd4ecff;PAL.Day[4]*=.3;PAL.Day[3]=1.12;fx();
+const npc=(col,kind)=>{const n=human(col,false,kind);shade(n);n.visible=false;return n};
+const pax=npc(0x2a9d8f),goon=npc(0x222222),cop=npc(0x1d3461,'police'),van=vehicle('cng',0x1b2a6b);van.visible=false;
+const pin=add(new THREE.ConeGeometry(.3,.6,8),new THREE.MeshBasicMaterial({color:0xffd23f}),0,2.8,0,pax);pin.rotation.x=Math.PI;
+const SPOTS=[[-30,25.6],[62,14.4],[-80,14.4],[45,46],[105,25.6],[35,-40]],DEST=[['জ্যাকব টাওয়ার',-18,17],['বেতুয়া ঘাট',40,62],['চরফ্যাশন বাজার',68,21],['থানা',-68,17]];
+const bus=PINS.find(q=>q[0].includes('বাস'));
+let P='off',G='off',pt=3,gt=45,run=0,last=0,fare=0,to=null;
+const pick1=a=>a[Math.random()*a.length|0],near=(o,d)=>o.position.distanceTo(ride.position)<d;
+const move=(o,x,z,v,dt)=>{const q=o.position,dx=x-q.x,dz=z-q.z,l=Math.hypot(dx,dz);if(l>.3){const k=Math.min(l,v*dt)/l;q.x+=dx*k;q.z+=dz*k;o.rotation.y=Math.atan2(dx,dz)}return l};
+const go=price=>{P='ride';pax.visible=false;const d=Math.hypot(to[1]-ride.position.x,to[2]-ride.position.z);startJob('যাত্রী',[[to[1],to[2]]],45+d/3,price,0,{dn:to[0],len:d})};
+const leave=line=>{P='off';pt=20;pax.visible=false;toast(line)};
+const siren=()=>{for(let i=0;i<12;i++)setTimeout(()=>SFX.tone(i%2?900:650,.3,.18),i*320)};
+const flee=()=>{G='chase';run=7;toast('চাঁদাবাজ: ওই দাঁড়া! পালাস কই?')};
+const police=()=>{G='police';run=7;siren();cop.visible=van.visible=true;van.position.set(goon.position.x-20,0,goon.position.z);cop.position.copy(van.position);toast('📞 ৯৯৯: পুলিশ আসছে!')};
+const pay=()=>{if(money<400){toast('টাকা নাই!');return flee()}money-=400;save();G='leave';run=4;toast('চাঁদাবাজ: ভালো থাকেন মামা!')};
+ANIM.push(t=>{const dt=Math.min(.05,t-last);last=t;pt-=dt;gt-=dt;run-=dt;
+if(P=='ask')leave('যাত্রী: থাক মামা, অন্যটা দেখি।');
+if(G=='ask')flee();
+if(P=='off'&&pt<0&&!job){const sp=pick1(SPOTS);pax.position.set(sp[0],0,sp[1]);pax.visible=true;P='wait';to=pick1(DEST.filter(d=>Math.hypot(d[1]-sp[0],d[2]-sp[1])>35))}
+if(P=='wait'){pin.position.y=2.8+Math.sin(t*4)*.2;
+if(job){P='off';pt=20;pax.visible=false}else if(drive&&!CS&&!wanted&&G=='off'&&['cng','auto','bike'].includes(ride.kind)&&near(pax,6)&&Math.abs(speed)<8){P='ask';speed=0;fare=Math.round(60+pax.position.distanceTo(new THREE.Vector3(to[1],0,to[2]))*.45);const more=Math.round(fare*1.22);
+pop(`যাত্রী: মামা, ${to[0]} যাবেন? ৳ ${fare} দিব!`,[[`রাজি (৳ ${fare})`,()=>go(fare)],[`৳ ${more} দাবি`,()=>Math.random()<.7?go(more):leave('যাত্রী: এত ভাড়া! হেলিকপ্টার নাকি মামা?')],['নিন না / Skip',()=>leave('যাত্রী: আচ্ছা, যান!')]])}}
+if(P=='ride'&&!job){P='off';pt=15}
+const p=ride.position,zone=(Math.abs(p.z-20)<6&&p.x>8&&p.x<100)||(Math.abs(p.x-40)<6&&p.z>28&&p.z<65)||(bus&&Math.hypot(p.x-bus[1],p.z-bus[2])<18);
+if(G=='off'&&gt<0&&drive&&!CS&&!wanted&&zone&&Math.abs(speed)>2&&Math.random()<dt*.15){G='come';run=8;const a=ride.rotation.y,k=speed<0?-9:9;goon.position.set(p.x+Math.sin(a)*k+2,0,p.z+Math.cos(a)*k);goon.visible=true}
+if(G=='come'){move(goon,p.x,p.z,4,dt);if(drive&&near(goon,6)){G='ask';speed=0;SFX.hit();pop('চাঁদাবাজ: এই এলাকায় গাড়ি চালাইলে ৳ 400 দিতে হবে!',[['দিয়ে দিন (৳ 400)',pay],['পুলিশে ফোন (999)',police],['দিব না (পালাও / লড়াই)',flee]])}else if(run<0||!drive)G='end'}
+if(G=='chase'){move(goon,p.x,p.z,6,dt);if(run<0||!near(goon,45)){G='end';toast('বাঁচা গেল!')}}
+if(G=='leave'){goon.position.z+=dt*(goon.position.z<20?-2:2);if(run<0)G='end'}
+if(G=='police'){move(van,goon.position.x-3,goon.position.z,11,dt);if(run<5){cop.position.y=0;move(cop,goon.position.x,goon.position.z,6,dt);goon.position.x+=7*dt;goon.rotation.y=1.57}else cop.position.copy(van.position);if(run<0){G='end';gain(100,30);toast('👮 চাঁদাবাজ পালাইছে! নাগরিক বোনাস +৳100')}}
+if(G=='end'){G='off';gt=90;goon.visible=cop.visible=van.visible=false}});}

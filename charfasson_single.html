@@ -3,7 +3,7 @@ function load(p){const b=document.getElementById('bar');if(!b)return;b.value=p;d
 function showError(e){let b=document.getElementById('err');if(!b){b=document.createElement('pre');b.id='err';b.style.cssText='position:fixed;left:8px;right:8px;top:90px;max-height:50%;overflow:auto;z-index:200;background:#b00020;color:#fff;padding:10px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b)}b.textContent+=String(e&&e.stack||e)+'\n'}
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName){if(t.tagName=='SCRIPT'&&!t.dataset.opt)showError('ফাইল লোড হয়নি: '+t.src)}else showError(e.message+' @ '+String(e.filename).split('/').pop()+':'+e.lineno)},true);
 addEventListener('unhandledrejection',e=>showError(e.reason));
-setTimeout(()=>{if(!window.booted)showError('v27: ২০ সেকেন্ডেও প্রথম ফ্রেম আঁকা হয়নি। THREE: '+(window.THREE?'ok':'নেই'))},20000);
+setTimeout(()=>{if(!window.booted)showError('v29: ২০ সেকেন্ডেও প্রথম ফ্রেম আঁকা হয়নি। THREE: '+(window.THREE?'ok':'নেই'))},20000);
 </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>চরফ্যাশন</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#062f24"><style>*{margin:0;box-sizing:border-box;user-select:none;touch-action:none}
 body{overflow:hidden;font-family:'Hind Siliguri',sans-serif;color:#fff}
 .p{position:fixed;background:#073b2ecc;border-radius:12px;padding:8px 12px}
@@ -84,8 +84,12 @@ body.online #top{grid-template-columns:repeat(10,34px);gap:3px}body.online #top 
 #grade[data-t=Sunset]{background:linear-gradient(rgba(255,140,40,.55),rgba(90,40,160,.55))}
 #grade[data-t=Night]{background:linear-gradient(rgba(30,40,140,.55),rgba(255,170,80,.25))}
 #grade[data-t=Rain]{background:rgba(110,135,150,.55)}
-</style></head><body><div id="load" class="ov"><h1>চরফ্যাশন ওপেন ওয়ার্ল্ড v27</h1><progress id="bar" max="100" value="5"></progress><b id="pct">5%</b></div>
-<div id="hud" class="p"><b id="money">৳ 500</b><span id="hp">❤ 100</span><small>v27</small><span id="lvl"></span><span id="star"></span><span id="loc">সদর রোড</span></div>
+
+#job.trip{background:#fff!important;color:#10221a;border-radius:99px;padding:6px 18px;font-weight:700}
+#job.trip progress{display:block;width:100%;height:5px}
+#grade[data-t=Day]{opacity:.3}
+</style></head><body><div id="load" class="ov"><h1>চরফ্যাশন ওপেন ওয়ার্ল্ড v29</h1><progress id="bar" max="100" value="5"></progress><b id="pct">5%</b></div>
+<div id="hud" class="p"><b id="money">৳ 500</b><span id="hp">❤ 100</span><small>v29</small><span id="lvl"></span><span id="star"></span><span id="loc">সদর রোড</span></div>
 <div id="top"><button id="pic">📸</button><button id="ph">📱</button><button id="fs">⛶</button><button id="set">⚙️</button><button id="cam">🎥</button><button id="snd">🔊</button><canvas id="map" width="120" height="120"></canvas></div>
 <div id="menu" class="p" hidden><button id="ps">🔋</button><button id="voice">🗣️ কথা: চালু</button>গ্রাফিক্স<select id="q"><option value="auto">Auto (Smart)</option><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select>শব্দ<input id="vol" type="range" max="1" step=".05" value=".85">ক্যামেরা গতি<input id="sen" type="range" min="1" max="10" value="5">আবহাওয়া<select id="time"><option>Day</option><option>Sunset</option><option>Night</option><option>Rain</option></select></div>
 <div id="start" class="ov"><h1>CHARFASSON 3D</h1><button id="play">অফলাইন খেলুন (Offline)</button><button id="online">অনলাইন মাল্টিপ্লেয়ার (Online)</button></div>
@@ -140,6 +144,8 @@ TEX.rough=surf('#bbb',2,()=>{},.6);TEX.rough.encoding=THREE.LinearEncoding;
 TEX.fabric=tex((g,w)=>{g.fillStyle='#fff';g.fillRect(0,0,w,w);g.fillStyle='rgba(0,0,0,.14)';for(let i=0;i<w;i+=6){g.fillRect(i,0,2,w);g.fillRect(0,i,w,2)}},3);
 {const g=TEX.tile.image.getContext('2d');g.strokeStyle='rgba(110,110,130,.35)';for(let i=0;i<18;i++){let x=Math.random()*256,y=Math.random()*256;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++)g.lineTo(x+=Math.random()*30-10,y+=Math.random()*24-12);g.stroke()}TEX.tile.needsUpdate=true}
 function roughFrom(src,lo,hi){const c=document.createElement('canvas');c.width=src.image.width;c.height=src.image.height;const g=c.getContext('2d');g.drawImage(src.image,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const v=(lo+(hi-lo)*(a[i]+a[i+1]+a[i+2])/765)*255;a[i]=a[i+1]=a[i+2]=v}g.putImageData(d,0,0);const r=new THREE.CanvasTexture(c);r.wrapS=r.wrapT=THREE.RepeatWrapping;r.repeat.copy(src.repeat);TEXS.push(r);return r}
+
+{const g=TEX.pitch.image.getContext('2d');g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(256,160,238,144,0,0,7);g.stroke();TEX.pitch.needsUpdate=true}
 </script><script>load(20)</script><script>const SFX={vol:.85,on:true,voice:true,
 init(){try{if(!this.c){const c=this.c=new (window.AudioContext||window.webkitAudioContext)();this.out=c.createGain();this.out.connect(c.destination);this.out.gain.value=this.vol;
 const b=this.buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3+w*.12}
@@ -208,10 +214,10 @@ function step(x,z,w,d,h){slab(x,z,w,d,h,grey);COL.push({x0:x-w/2,x1:x+w/2,z0:z-d
 const TX=-18,LV=[0,1,2,3,4,5,6,7,8].map(k=>k*4.5+.2);
 function palm(x,y,z){cyl(.3,.22,.5,red,x,y+.25,z);cyl(.06,.09,1,M(0x6b4a2b),x,y+1,z);ball(.6,M(0x1f7a35),x,y+1.7,z).scale.y=.5}
 function rail(x,z,w,d,y){const a=w||.1,b=d||.1;box(a,.1,b,grey,x,y+1,z);box(w||.04,.8,d||.04,glass,x,y+.45,z);COL.push({x0:x-a/2,x1:x+a/2,z0:z-b/2,z1:z+b/2,y0:y,y1:y+1})}
-const fin=new THREE.Shape();fin.moveTo(6,0);fin.lineTo(11,0);fin.quadraticCurveTo(6.6,9,6.8,37);fin.lineTo(6,37);
+const fin=new THREE.Shape();fin.moveTo(6.2,0);fin.lineTo(11.4,0);fin.quadraticCurveTo(6.5,9,6.6,30);fin.quadraticCurveTo(6.7,35,8.4,37);fin.lineTo(6.2,37);
 const finG=new THREE.ExtrudeGeometry(fin,{depth:5,bevelEnabled:false});
-[1,-1].forEach(s=>{add(finG,white,TX,0,-3).scale.x=s;wall(TX+s*6,-.5,.4,7,36,grey)});
-wall(TX,-4,12,.4,36,grey);
+[1,-1].forEach(s=>{add(finG,white,TX,0,-3).scale.x=s;wall(TX+s*6,-.5,.4,7,36,white)});
+wall(TX,-4,12,.4,36,white);
 LV.forEach((H,k)=>{if(!k)slab(TX,-.5,12,7,H,TEX.tile);else{slab(TX-1.8,-1.5,8.4,5,H,TEX.tile);slab(TX,2,12,2,H,TEX.tile);
 FLOORS.push({x0:TX-3.8,x1:TX+3.8,z0:3,z1:5.1,h:H});const b=add(new THREE.CylinderGeometry(5,5,.2,20,1,false,-1.57,3.14),white,TX,H-.12,3);b.scale.z=.5;
 rail(TX,5.1,7.6,0,H);[-1,1].forEach(s=>{rail(TX+s*3.8,4.05,0,2.1,H);rail(TX+s*4.9,3,2.2,0,H)})}
@@ -220,16 +226,16 @@ if(k<8){slab(TX+4.2,-3.3,3.6,1.4,H+2.25,grey);for(let i=1;i<=6;i++){step(TX+3.4,
 const lift=new THREE.Group();lift.position.set(TX,LV[0],-2.6);scene.add(lift);
 box(2.6,.15,2.6,gold,0,0,0,lift);box(2.6,3,2.6,glass,0,1.5,0,lift);box(2.6,.15,2.6,white,0,3,0,lift);
 const TOP=LV[8];rail(TX+3.4,1,1.6,0,TOP);box(12,4,.1,glass,TX,TOP+2,-3.8);[-1,1].forEach(s=>box(.1,4,7,glass,TX+s*5.9,TOP+2,-.5));
-add(new THREE.SphereGeometry(7,32,12,0,6.3,0,1.57),glass,TX,TOP+4,-.5).scale.y=.6;cyl(.1,.1,3,white,TX,TOP+9.5,-.5);
+
 [-1,1].forEach(s=>{palm(TX+s*5,TOP,-3);box(.8,.5,.8,black,TX+s*4.6,TOP+.25,1.5)});cyl(.6,.6,.08,glass,TX-3.2,TOP+.9,1.5);
 box(8,1,.2,sign('জ্যাকব টাওয়ার / JAKOB TOWER','#f4f4f4','#a87b10'),TX,4,3.4);
 // Two-storey mosque (10,-3)
-floor(10,-3,32,21,1.2,grey);[[10.2,.4],[9.2,.8],[8.2,1.2]].forEach(([z,h])=>{floor(10,z,16,1.2,h,grey);box(8,.05,1.1,red,10,h+.03,z)});
+floor(10,-3,32,21,1.2,white);[[10.2,.4],[9.2,.8],[8.2,1.2]].forEach(([z,h])=>{floor(10,z,16,1.2,h,white);box(8,.05,1.1,red,10,h+.03,z)});
 box(29,.05,19,red,10,1.23,-3);
-wall(-5,-3,.5,20,13,grey,1.2);wall(25,-3,.5,20,13,grey,1.2);wall(10,-13,30,.5,13,grey,1.2);
-wall(.5,7,11,.5,13,grey,1.2);wall(19.5,7,11,.5,13,grey,1.2);wall(10,7,8,.5,5.6,grey,8.6);
+wall(-5,-3,.5,20,13,white,1.2);wall(25,-3,.5,20,13,white,1.2);wall(10,-13,30,.5,13,white,1.2);
+wall(.5,7,11,.5,13,white,1.2);wall(19.5,7,11,.5,13,white,1.2);wall(10,7,8,.5,5.6,white,8.6);
 slab(10,-9,30,8,7.2,red);slab(-2,1,6,12,7.2,red);slab(22,1,6,12,7.2,red);slab(10,5.5,18,3,7.2,red);
-for(let i=1;i<=15;i++){const z=4-(i-.5)*.6,h=1.2+i*.4;floor(2.5,z,2.4,.6,h,grey);COL.push({x0:1.3,x1:3.7,z0:z-.3,z1:z+.3,y0:0,y1:h})}
+for(let i=1;i<=15;i++){const z=4-(i-.5)*.6,h=1.2+i*.4;floor(2.5,z,2.4,.6,h,white);COL.push({x0:1.3,x1:3.7,z0:z-.3,z1:z+.3,y0:0,y1:h})}
 wall(11.5,-5,15,.15,1,white,7.2);wall(1,-.5,.15,9,1,white,7.2);wall(19,-.5,.15,9,1,white,7.2);wall(11.5,4,15,.15,1,white,7.2);
 [6,14].forEach(x=>[-2,-9].forEach(z=>wall(x,z,.7,.7,x?13:6,white,1.2)));
 box(5,5,.2,M(0x0d6b4f),10,3.7,-12.65);add(new THREE.TorusGeometry(2.5,.2,8,20,3.14),gold,10,6,-12.5);
@@ -238,14 +244,14 @@ const arch=new THREE.Shape();arch.moveTo(-3.6,0);arch.lineTo(-3.6,6);arch.quadra
 add(new THREE.ExtrudeGeometry(arch,{depth:.9,bevelEnabled:false}),white,10,1.2,6.8).scale.set(1.4,1.25,1);
 [-6.5,6.5].forEach(d=>box(1.3,12,.2,blue,10+d,7.4,7.35));
 for(let z=-10;z<=4;z+=3.5)[-5.3,25.3].forEach(x=>[4.5,10.5].forEach(y=>box(.1,3,1.4,dark,x,y,z)));
-cyl(8,8,1.6,white,10,15.6,-3);add(new THREE.SphereGeometry(7.8,20,10,0,6.3,0,1.75),blue,10,17.7,-3);cyl(.12,.12,3,gold,10,26.8,-3);
-[-4,24].forEach(x=>[-12,6].forEach(z=>{cyl(1,1,3,white,x,16.3,z);add(new THREE.LatheGeometry([[0,-.2],[1,-.1],[1.3,.4],[1,.95],[.4,1.3],[0,1.8]].map(a=>new THREE.Vector2(...a)),16),blue,x,18.3,z)}));
+cyl(8,8,1.6,white,10,15.6,-3);const cobalt=M(0x0047ab,{metalness:.65,roughness:.1});add(new THREE.SphereGeometry(7.8,32,16,0,6.3,0,1.75),cobalt,10,17.7,-3);cyl(.12,.12,3,gold,10,26.8,-3);
+[-4,24].forEach(x=>[-12,6].forEach(z=>{cyl(.6,.8,7,white,x,18.1,z);cyl(1,1,.3,white,x,20,z);add(new THREE.LatheGeometry([[0,-.2],[1,-.1],[1.3,.4],[1,.95],[.4,1.3],[0,1.8]].map(a=>new THREE.Vector2(...a)),16),cobalt,x,21.6,z)}));
 board('চরফ্যাশন কেন্দ্রীয় খাসমহল জামে মসজিদ',10,16,7.4,14);
 // Stadium behind mosque
 off(add(new THREE.PlaneGeometry(34,21),TEX.pitch,8,.08,-35),2).rotation.x=-Math.PI/2;
 [-9,25].forEach(x=>{[-3,3].forEach(d=>wall(x,-35+d,.2,.2,2.4,white));box(.2,.2,6,white,x,2.4,-35)});
-for(let i=0;i<4;i++){floor(8,-47-i*1.4,34,1.4,.5*(i+1),grey);if(i<3)[-4,20].forEach(x=>floor(x,-23+i*1.4,10,1.4,.5*(i+1),grey))}
-for(let i=0;i<10;i++){box(3.4,.15,6,i%2?white:blue,-7.3+i*3.4,5,-49.5);cyl(.08,.08,5,grey,-7.3+i*3.4,2.5,-52.4)}
+for(let i=0;i<4;i++){floor(8,-47-i*1.4,34,1.4,.5*(i+1),white);if(i<3)[-4,20].forEach(x=>floor(x,-23+i*1.4,10,1.4,.5*(i+1),white))}
+for(let i=0;i<10;i++){cyl(.08,.08,5,grey,-7.3+i*3.4,2.5,-52.4)}
 [-12,28].forEach(x=>wall(x,-36,.4,34,2.5,white));wall(8,-53,40,.4,2.5,white);
 wall(-6,-19,12,.4,2.5,white);wall(22,-19,12,.4,2.5,white);board('চরফ্যাশন স্টেডিয়াম',8,4,-19);box(16,.2,.2,grey,8,4,-19.2);
 [0,16].forEach(x=>cyl(.15,.15,4,grey,x,2,-19));
@@ -366,7 +372,7 @@ box(5,2.6,.1,wood,31.5,1.9,-11.8);box(2.8,1.5,.08,winB,31.5,2,-11.72);box(3,.45,
 box(7.6,.06,.12,cove,31,3.5,-11.75);[27.25,34.75].forEach(x=>box(.12,.06,11.4,cove,x,3.5,-6));palm(34.2,.12,-1.2);palm(34.2,.12,-10.5);
 box(10,.08,.1,cove,TX,4.25,-3.72);box(10,.08,.1,cove,TX,LV[8]+3.8,-3.7);
 
-// v27: instanced props
+// v29: instanced props
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function inst(g,mat,list,v=.3){const n=new THREE.InstancedMesh(g,mat,list.length),d=new THREE.Object3D(),k=new THREE.Color();list.forEach(([x,z],i)=>{d.position.set(x,0,z);d.scale.setScalar(1+rnd(-v,v)/2);d.rotation.y=v?rnd(0,6.28):0;d.updateMatrix();n.setMatrixAt(i,d.matrix);n.setColorAt(i,k.setScalar(v?rnd(.8,1.15):1))});n.frustumCulled=false;n.castShadow=v>0;n.receiveShadow=true;scene.add(n)}
 const up=(g,y,z=0)=>g.translate(0,y,z),C=(a,b,h,n=6)=>new THREE.CylinderGeometry(a,b,h,n),B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
@@ -383,12 +389,61 @@ const LP=[];for(let x=-195;x<195;x+=20)LP.push([x,13.2]);
 inst(up(C(.08,.1,5,8),2.5),grey,LP,0);inst(up(new THREE.SphereGeometry(.2,8,6),5.05),lamp,LP,0);
 inst(up(new THREE.LatheGeometry([[.45,0],[.34,.18],[.1,.3],[0,.32]].map(a=>new THREE.Vector2(...a)),10),5.1),M(0x30363d,{side:2}),LP,0);
 const BE=[[-30,34],[-42,34],[8,66],[18,66],[44,66]],wd=M(0x8a5a33,{});inst(up(B(2,.15,.6),.5),wd,BE,0);inst(up(B(2,.6,.1),.9,.3),wd,BE,0);
-// v27: cloth
+// v29: cloth
 const CU={value:0},CW={value:1};
 function flagCloth(w,h,o,x,y,z,p=scene,top=0){const mat=M(o.c||0xffffff,{side:2,map:o.map||null});mat.onBeforeCompile=q=>{q.uniforms.cT=CU;q.uniforms.cW=CW;q.vertexShader='uniform float cT,cW;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.z+=sin(uv.x*9.+uv.y*3.-cT*5.+position.x)*.2*cW*'+(top?'(1.-uv.y)':'uv.x')+';')};mat.customProgramCacheKey=()=>'cloth'+top;return add(new THREE.PlaneGeometry(w,h,14,5),mat,x,y,z,p)}
 const bdT=tex((g,w,h)=>{g.fillStyle='#006a4e';g.fillRect(0,0,w,h);g.fillStyle='#f42a41';g.beginPath();g.arc(w*.45,h/2,h/3,0,7);g.fill()},1,200,120);
-[[TX,LV[8]+7,0,scene],[72,13,-33,scene],[24,7,-20,scene],[0,10,-10.6,LN]].forEach(([x,y,z,p])=>{cyl(.06,.06,3.4,grey,x,y-.9,z,p);flagCloth(2.5,1.5,{map:bdT},x+1.3,y,z,p)});
+[[TX,LV[8]+15,-.5,scene],[72,13,-33,scene],[24,7,-20,scene],[0,10,-10.6,LN]].forEach(([x,y,z,p])=>{cyl(.06,.06,3.4,grey,x,y-.9,z,p);flagCloth(2.5,1.5,{map:bdT},x+1.3,y,z,p)});
 [16,26,53,63,73,83,93].forEach((x,i)=>flagCloth(7,1.3,{c:[0xd9483b,0x2a9d8f,0xe9a23b][i%3],map:TEX.fabric},x,3.2,24.9,scene,1).rotation.x=.9);
+
+// v29: gantries, striped median, zebra, bazar arch
+{const gan=(x,z,r,front,back)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=r;scene.add(g);[-6.2,6.2].forEach(a=>cyl(.18,.22,6.6,grey,a,3.3,0,g));[6.6,5.1].forEach(y=>box(12.6,.15,.15,grey,0,y,0,g));[[front,.12,0],[back,-.12,Math.PI]].forEach(([t,d,ry])=>add(new THREE.PlaneGeometry(8,1.25),M(0xffffff,{map:sign(t,'#0b7a3b')}),0,5.85,d,g).rotation.y=ry)};
+gan(-45,20,-Math.PI/2,'জ্যাকব টাওয়ার ↑','চরফ্যাশন থানা ↑');gan(27,20,-Math.PI/2,'বেতুয়া লঞ্চ ঘাট →','জ্যাকব টাওয়ার ↑');gan(58,20,-Math.PI/2,'চরফ্যাশন বাজার ↑','বেতুয়া লঞ্চ ঘাট ←');gan(40,38,0,'চরফ্যাশন বাজার →','বেতুয়া লঞ্চ ঘাট ↑');
+const Y=[],K=[],Y2=[],K2=[],G=[];let n=0;
+for(let x=-195;x<195;x+=1.2,n++){if(Math.abs(x-40)<10||Math.abs(x+5)<4||n%30>26)continue;(n%2?Y:K).push([x,20]);if(n%3==0)G.push([x,20])}
+for(let z=-165;z<62;z+=1.2,n++){if(Math.abs(z-20)<10||n%30>26)continue;(n%2?Y2:K2).push([40,z]);if(n%3==0)G.push([40,z])}
+const ym=M(0xffc400,{}),km=M(0x141414,{});[[Y,ym,1.2,.55],[K,km,1.2,.55],[Y2,ym,.55,1.2],[K2,km,.55,1.2]].forEach(([l,mt,w,d])=>inst(B(w,.22,d).translate(0,.11,0),mt,l,0));
+inst(new THREE.IcosahedronGeometry(.27,1).translate(0,.42,0),M(0x2f8f3a,{flatShading:true}),G,.3);
+for(let i=-3;i<=3;i++){[31,49].forEach(x=>off(box(2.6,.02,.6,paint,x,.065,20+i*1.2),3));[11,29].forEach(z=>off(box(.6,.02,2.6,paint,40+i*1.2,.07,z),3))}
+const red2=M(0xd62828),yel=M(0xffc400,{});[13.8,26.2].forEach(z=>{for(let i=0;i<6;i++)box(1,.8,1,i%2?yel:red2,10,.4+i*.8,z)});
+const a=new THREE.Shape();a.absarc(0,0,6.7,0,Math.PI,false);a.absarc(0,0,5.5,Math.PI,0,true);
+add(new THREE.ExtrudeGeometry(a,{depth:.5,bevelEnabled:false,curveSegments:24}).translate(0,0,-.25),red2,10,4.6,20).rotation.y=Math.PI/2;
+[[-.3,-1],[.3,1]].forEach(([d,k])=>add(new THREE.PlaneGeometry(10,1.56),M(0xffffff,{map:sign('চরফ্যাশন বাজার — স্বাগতম','#b5179e','#fff')}),10+d,9,20).rotation.y=k*Math.PI/2)}
+
+// v29: landmark detail
+{const many=(g,mat,list)=>{const n=new THREE.InstancedMesh(g,mat,list.length),d=new THREE.Object3D();list.forEach(([x,y,z,r=0],i)=>{d.position.set(x,y,z);d.rotation.y=r;d.updateMatrix();n.setMatrixAt(i,d.matrix)});n.frustumCulled=false;n.castShadow=true;scene.add(n)};
+const ribs=(x,y,z,r,sy,arc,mat,n)=>{const g=new THREE.Group(),q=new THREE.TorusGeometry(r,.11,5,28,arc);g.position.set(x,y,z);g.scale.y=sy;for(let i=0;i<n;i++)add(q,mat,0,0,0,g).rotation.set(0,i*6.283/n,1.5708-arc);scene.add(g)};
+const V=a=>a.map(p=>new THREE.Vector2(...p)),DY=LV[8]+5.6;
+const sky2=new THREE.MeshPhysicalMaterial({color:0x58b9f5,metalness:.55,roughness:.04,clearcoat:1,transparent:true,opacity:.86,side:2});sky2.color.convertSRGBToLinear();
+add(new THREE.SphereGeometry(7,40,20,0,6.3,0,1.9),sky2,TX,DY,-.5).scale.y=.8;ribs(TX,DY,-.5,7.05,.8,1.9,white,16);
+add(new THREE.LatheGeometry(V([[6.1,-1.2],[6.9,-.4],[7.3,0],[6.8,.25]]),40),white,TX,DY-1.7,-.5);
+cyl(.12,.45,3,white,TX,DY+6.8,-.5);cyl(.04,.08,3,grey,TX,DY+9.6,-.5);ball(.3,gold,TX,DY+8.3,-.5);
+const fp=fin.getPoints(30),fx=y=>{let w=7;fp.forEach(p=>{if(p.x>6.3&&Math.abs(p.y-y)<1.6)w=p.x});return w};
+for(let y=3;y<35;y+=2.25){const w=fx(y)-6.45;if(w>.15)[-1,1].forEach(q=>[2.05,-3.05].forEach(z=>box(w,1,.08,dark,TX+q*(6.3+w/2),y,z)));box(11.6,1.3,.08,dark,TX,y,-4.25)}
+const paving=new THREE.MeshStandardMaterial({map:TEX.tile,roughness:.6});
+off(add(new THREE.CircleGeometry(11.6,48).rotateX(-Math.PI/2),paving,TX,.07,0),2);
+const P=[],H=[];for(let i=0;i<64;i++){const q=i*6.283/64,x=Math.sin(q),z=Math.cos(q);if(z>.82)continue;P.push([TX+x*11.4,.5,z*11.4,q]);if(i%2)H.push([TX+x*10.4,.35,z*10.4])}
+many(B(.1,1,.1),white,P);many(B(1.14,.1,.08).translate(0,.45,0),white,P);
+add(new THREE.TorusGeometry(4.3,.2,8,40,Math.PI),gold,TX,2.4,5.5).scale.y=.5;[-4.3,4.3].forEach(d=>cyl(.16,.2,2.4,gold,TX+d,1.2,5.5));
+off(add(new THREE.PlaneGeometry(36,6).rotateX(-Math.PI/2),paving,10,.06,10.6),2);
+const cob=M(0x0047ab,{metalness:.65,roughness:.1});ribs(10,17.7,-3,7.86,1,1.6,white,20);
+[2.2,3.9,16.1,17.8].forEach(x=>{box(1,10,.14,cob,x,7,7.34);box(.12,10.6,.3,white,x+.65,7.2,7.4)});
+const J=[];for(let y=2.4;y<13;y+=.8)for(let i=0;i<6;i++)[-4.4+i*.8,20.4+i*.8].forEach(x=>J.push([x,y,7.3]));
+many(new THREE.RingGeometry(.27,.4,4),M(0xd9dee3,{side:2}),J);
+const PP=[];for(let x=-4.6;x<25;x+=1.2)PP.push([x,15.2,7],[x,15.2,-13]);many(B(.6,.8,.4),white,PP);
+[-5,.9,19.1,25].forEach(x=>box(.7,14,.5,white,x,8.2,7.3));
+for(let x=-4;x<=24;x+=1.6)if(x<5||x>15)H.push([x,.35,12.6]);
+many(new THREE.IcosahedronGeometry(.5,1),M(0x2f9438,{flatShading:true}),H);
+const PL2=[[-4,11],[3,11.4],[17,11.4],[24,11],[-30,6],[-30,-6]];inst(up(C(.14,.24,6),3),M(0x8a6a48,{}),PL2,.2);inst(up(frG.clone(),6.2),M(0x2f8a35,{side:2}),PL2,.25);
+const net=new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.45});
+[[-9.6,0],[25.6,0]].forEach(([x])=>add(new THREE.BoxGeometry(1.2,2.4,6,3,6,14),net,x,1.2,-35));
+const SB=[],SR=[],seat=(x,y,z,i)=>(i%8<4?SB:SR).push([x,y+.2,z]);
+for(let j=0;j<4;j++)for(let i=0;i<36;i++)seat(-8+i*.92,.5*(j+1),-47.3-j*1.4,i);
+[-1,1].forEach(q=>[0,1].forEach(j=>{const x=q<0?-10-j:26+j;floor(x,-35,1,20,.5*(j+1),white);for(let i=0;i<20;i++)seat(x,.5*(j+1),-44.5+i,i)}));
+many(B(.6,.4,.5),M(0x1556c0,{}),SB);many(B(.6,.4,.5),M(0xd32f2f,{}),SR);
+const roofG=new THREE.CylinderGeometry(5,5,3.4,12,1,true,1.02,1.1).rotateZ(Math.PI/2),rw=M(0xf5f7fa,{side:2}),rb=M(0x1565c0,{side:2,roughness:.3});
+for(let i=0;i<10;i++)add(roofG,i%2?rw:rb,-7.3+i*3.4,1,-50);
+[[-12,-19],[28,-19],[-12,-53],[28,-53]].forEach(([x,z])=>{cyl(.15,.3,17,grey,x,8.5,z);box(2.4,1.4,.3,dark,x,17.4,z);const L=[];for(let i=0;i<8;i++)[-.2,.2].forEach(d=>L.push([x-.75+(i%4)*.5,17.1+(i/4|0)*.6,z+d]));many(B(.36,.4,.1),lamp,L)})}
 </script><script>load(55)</script><script>const CP={};function carPaint(c){if(!CP[c]){CP[c]=new THREE.MeshPhysicalMaterial({color:c,metalness:.65,roughness:.3,clearcoat:1,clearcoatRoughness:.08});if(CP[c].color.convertSRGBToLinear)CP[c].color.convertSRGBToLinear()}return CP[c]}
 let skin;
 const HM=[],human3=(color,n,o)=>{const m=new THREE.MeshPhysicalMaterial({color,metalness:0,envMapIntensity:.3,normalMap:n,...o});if(m.color&&m.color.convertSRGBToLinear)m.color.convertSRGBToLinear();m.n=n;HM.push(m);return m};
@@ -671,6 +726,7 @@ if(!CS)job.time-=dt;if(job.time<0){toast('সময় শেষ!');return endJo
 const [x,z]=job.pts[job.i],dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
 const Y=job.pts[job.i][2];if(d<(Y?2.5:5)&&(Y?Math.abs(p.y-Y)<1:p.y<2)&&(drive||job.i<job.foot||job.thief)&&(!job.thief||thief.down>0)){SFX.coin();if(++job.i<job.pts.length)return mark();const pay=job.pay+Math.round(job.time*(job.bonus||0));gain(pay,100);stats.jobs++;juice(.2,80);if(job.story!=null){job.fresh=job.story>=(stats.ch||0);stats.ch=Math.max(stats.ch||0,job.story+1);if(job.thief)wanted=0;if(job.story==4)badges["VIP ট্রফি"]=1}toast('✅ +৳'+pay);const {story:st,fresh}=job;endJob();if(st!=null)victory(st,fresh);return}
 const a=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));
+$('job').classList.toggle('trip',!!job.dn);if(job.dn){$('job').innerHTML=`যাত্রী নামবে: ${job.dn} • ${d|0} মি.<progress max="1" value="${Math.max(0,1-d/job.len)}"></progress>`;return}
 $('job').innerHTML=`<i style="display:inline-block;transform:rotate(${a}rad)">⬆</i> ${job.name} ${d|0}m ⏱${job.time|0}${d<5&&!drive?' · গাড়িতে উঠুন':''}`}
 $('play').addEventListener('click',()=>{const today=new Date().toDateString();if(day!=today){day=today;gain(200,0);notify('🎁 দৈনিক বোনাস: ৳২০০ পেলেন!')}});
 // v11
@@ -905,7 +961,7 @@ function back(){if(CS)$('skip').onclick();else if(!big.hidden)closeMap();else if
 const arm=()=>{if(!armed&&!titled){armed=1;history.pushState({g:1},'')}};$('play').addEventListener('click',arm);addEventListener('pointerdown',arm,true);
 addEventListener('popstate',()=>{if(armed){armed=0;back()}});addEventListener('keydown',e=>{if(e.key=='Escape'&&!titled)back()});
 window.Capacitor?.Plugins?.App?.addListener('backButton',()=>titled?window.Capacitor.Plugins.App.exitApp():back());
-el('button','about','ℹ️ About / Privacy Policy',$('menu')).onclick=()=>{$('menu').hidden=true;pop('চরফ্যাশন ওপেন ওয়ার্ল্ড v27\n\nPrivacy Policy: The game has no account, ads or analytics, and does not ask for your location. Progress, settings and nickname are stored on this device; clearing app data deletes them. In Online mode, your nickname, chat messages, character position and IP address are shared with players in your room, and the PeerJS connection and relay servers receive connection data. If you turn the mic on, your voice is sent live to the players in your room; the game does not record it. PeerJS loads from unpkg. Three.js and fonts load from jsDelivr, cdnjs and Google Fonts, which receive normal web request data such as your IP address. Spoken lines use your device’s text-to-speech engine, which may process text online. Contact: the developer email on the store listing.\n\nCredits: Three.js (MIT), Hind Siliguri (OFL).',[])};
+el('button','about','ℹ️ About / Privacy Policy',$('menu')).onclick=()=>{$('menu').hidden=true;pop('চরফ্যাশন ওপেন ওয়ার্ল্ড v29\n\nPrivacy Policy: The game has no account, ads or analytics, and does not ask for your location. Progress, settings and nickname are stored on this device; clearing app data deletes them. In Online mode, your nickname, chat messages, character position and IP address are shared with players in your room, and the PeerJS connection and relay servers receive connection data. If you turn the mic on, your voice is sent live to the players in your room; the game does not record it. PeerJS loads from unpkg. Three.js and fonts load from jsDelivr, cdnjs and Google Fonts, which receive normal web request data such as your IP address. Spoken lines use your device’s text-to-speech engine, which may process text online. Contact: the developer email on the store listing.\n\nCredits: Three.js (MIT), Hind Siliguri (OFL).',[])};
 el('button','safe','🛟 গ্রাফিক্স রিসেট / Safe Mode',$('menu')).onclick=()=>{gfx=$('q').value='low';saver=true;scale=1;try{localStorage.setItem('charfasson_gfx',JSON.stringify({gfx,saver}))}catch(e){}applyGfx();toast('Safe Mode চালু')};
 // v19
 let swim=false,dance=0,kickV=[0,0,0],bizT=0,fightT=0,smokeT=0,si2=0,pal=null;stats.till=stats.till||0;
@@ -1145,7 +1201,7 @@ if(fuel>prevFuel+.001&&Date.now()>chimeAt){chimeAt=Date.now()+(fuel>=100?0:900);
 if(drive){const v=ride;if(!v.ind){const L={bus:3.6,bike:.95,car:1.85,micro:2.15}[v.kind]||1.45,x=v.kind=='bike'?.3:.75;v.ind=[1,-1].map(s=>[L,-L].map(z=>spr(0xffa000,.65,s*x,.85,z,v)))}
 const steer=mx+(keys.KeyD||0)-(keys.KeyA||0),blink=Math.abs(steer)>.6&&Math.abs(speed)>1&&t%.6<.35;v.ind.forEach((side,i)=>side.forEach(s=>s.visible=blink&&(i?steer>0:steer<0)))}
 [...parked,...traffic.map(o=>o.v)].forEach(v=>{if(v.ind&&(!drive||v!==ride))v.ind.flat().forEach(s=>s.visible=false)})}
-// v27 map: pan, zoom, GPS route
+// v29 map: pan, zoom, GPS route
 let mcx=0,mcz=5,mzoom=1,pinch=0,track26=0,beat26=0,beatAt=0,netAt=0;const ptrs=new Map();
 const RD=(x,z)=>[{r:'a',x:Math.max(-195,Math.min(195,x)),z:20},{r:'b',x:40,z:Math.max(-169,Math.min(65,z))},{r:'c',x:Math.max(-195,Math.min(140,x)),z:-100}].sort((p,q)=>Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z))[0];
 function routeTo(f,t){if((f[1]>100)!=(t[1]>100)){const n=f[1]>100;return [...routeTo(f,n?[30,158]:[30,68]),...routeTo(n?[30,68]:[30,158],t)]}
@@ -1183,4 +1239,36 @@ const pulse=sailing&&track26<3&&night()?.35+.65*Math.max(0,1-(1-(beatAt-t)/.3)):
 bake(scene,new Set([...cabs,...coins,beacon,bob,gem,fb,flag,pinBeam,...signs]));applyGfx();load(80);
 try{frame(performance.now());window.booted=1}catch(e){showError(e)}
 requestAnimationFrame(loop);
+
+// v29: fare bargaining + street events
+{ren.shadowMap.type=THREE.PCFSoftShadowMap;PAL.Day[0]=0x3d97ea;PAL.Day[1]=0xd4ecff;PAL.Day[4]*=.3;PAL.Day[3]=1.12;fx();
+const npc=(col,kind)=>{const n=human(col,false,kind);shade(n);n.visible=false;return n};
+const pax=npc(0x2a9d8f),goon=npc(0x222222),cop=npc(0x1d3461,'police'),van=vehicle('cng',0x1b2a6b);van.visible=false;
+const pin=add(new THREE.ConeGeometry(.3,.6,8),new THREE.MeshBasicMaterial({color:0xffd23f}),0,2.8,0,pax);pin.rotation.x=Math.PI;
+const SPOTS=[[-30,25.6],[62,14.4],[-80,14.4],[45,46],[105,25.6],[35,-40]],DEST=[['জ্যাকব টাওয়ার',-18,17],['বেতুয়া ঘাট',40,62],['চরফ্যাশন বাজার',68,21],['থানা',-68,17]];
+const bus=PINS.find(q=>q[0].includes('বাস'));
+let P='off',G='off',pt=3,gt=45,run=0,last=0,fare=0,to=null;
+const pick1=a=>a[Math.random()*a.length|0],near=(o,d)=>o.position.distanceTo(ride.position)<d;
+const move=(o,x,z,v,dt)=>{const q=o.position,dx=x-q.x,dz=z-q.z,l=Math.hypot(dx,dz);if(l>.3){const k=Math.min(l,v*dt)/l;q.x+=dx*k;q.z+=dz*k;o.rotation.y=Math.atan2(dx,dz)}return l};
+const go=price=>{P='ride';pax.visible=false;const d=Math.hypot(to[1]-ride.position.x,to[2]-ride.position.z);startJob('যাত্রী',[[to[1],to[2]]],45+d/3,price,0,{dn:to[0],len:d})};
+const leave=line=>{P='off';pt=20;pax.visible=false;toast(line)};
+const siren=()=>{for(let i=0;i<12;i++)setTimeout(()=>SFX.tone(i%2?900:650,.3,.18),i*320)};
+const flee=()=>{G='chase';run=7;toast('চাঁদাবাজ: ওই দাঁড়া! পালাস কই?')};
+const police=()=>{G='police';run=7;siren();cop.visible=van.visible=true;van.position.set(goon.position.x-20,0,goon.position.z);cop.position.copy(van.position);toast('📞 ৯৯৯: পুলিশ আসছে!')};
+const pay=()=>{if(money<400){toast('টাকা নাই!');return flee()}money-=400;save();G='leave';run=4;toast('চাঁদাবাজ: ভালো থাকেন মামা!')};
+ANIM.push(t=>{const dt=Math.min(.05,t-last);last=t;pt-=dt;gt-=dt;run-=dt;
+if(P=='ask')leave('যাত্রী: থাক মামা, অন্যটা দেখি।');
+if(G=='ask')flee();
+if(P=='off'&&pt<0&&!job){const sp=pick1(SPOTS);pax.position.set(sp[0],0,sp[1]);pax.visible=true;P='wait';to=pick1(DEST.filter(d=>Math.hypot(d[1]-sp[0],d[2]-sp[1])>35))}
+if(P=='wait'){pin.position.y=2.8+Math.sin(t*4)*.2;
+if(job){P='off';pt=20;pax.visible=false}else if(drive&&!CS&&!wanted&&G=='off'&&['cng','auto','bike'].includes(ride.kind)&&near(pax,6)&&Math.abs(speed)<8){P='ask';speed=0;fare=Math.round(60+pax.position.distanceTo(new THREE.Vector3(to[1],0,to[2]))*.45);const more=Math.round(fare*1.22);
+pop(`যাত্রী: মামা, ${to[0]} যাবেন? ৳ ${fare} দিব!`,[[`রাজি (৳ ${fare})`,()=>go(fare)],[`৳ ${more} দাবি`,()=>Math.random()<.7?go(more):leave('যাত্রী: এত ভাড়া! হেলিকপ্টার নাকি মামা?')],['নিন না / Skip',()=>leave('যাত্রী: আচ্ছা, যান!')]])}}
+if(P=='ride'&&!job){P='off';pt=15}
+const p=ride.position,zone=(Math.abs(p.z-20)<6&&p.x>8&&p.x<100)||(Math.abs(p.x-40)<6&&p.z>28&&p.z<65)||(bus&&Math.hypot(p.x-bus[1],p.z-bus[2])<18);
+if(G=='off'&&gt<0&&drive&&!CS&&!wanted&&zone&&Math.abs(speed)>2&&Math.random()<dt*.15){G='come';run=8;const a=ride.rotation.y,k=speed<0?-9:9;goon.position.set(p.x+Math.sin(a)*k+2,0,p.z+Math.cos(a)*k);goon.visible=true}
+if(G=='come'){move(goon,p.x,p.z,4,dt);if(drive&&near(goon,6)){G='ask';speed=0;SFX.hit();pop('চাঁদাবাজ: এই এলাকায় গাড়ি চালাইলে ৳ 400 দিতে হবে!',[['দিয়ে দিন (৳ 400)',pay],['পুলিশে ফোন (999)',police],['দিব না (পালাও / লড়াই)',flee]])}else if(run<0||!drive)G='end'}
+if(G=='chase'){move(goon,p.x,p.z,6,dt);if(run<0||!near(goon,45)){G='end';toast('বাঁচা গেল!')}}
+if(G=='leave'){goon.position.z+=dt*(goon.position.z<20?-2:2);if(run<0)G='end'}
+if(G=='police'){move(van,goon.position.x-3,goon.position.z,11,dt);if(run<5){cop.position.y=0;move(cop,goon.position.x,goon.position.z,6,dt);goon.position.x+=7*dt;goon.rotation.y=1.57}else cop.position.copy(van.position);if(run<0){G='end';gain(100,30);toast('👮 চাঁদাবাজ পালাইছে! নাগরিক বোনাস +৳100')}}
+if(G=='end'){G='off';gt=90;goon.visible=cop.visible=van.visible=false}});}
 </script></body></html>

@@ -36,3 +36,5 @@ TEX.rough=surf('#bbb',2,()=>{},.6);TEX.rough.encoding=THREE.LinearEncoding;
 TEX.fabric=tex((g,w)=>{g.fillStyle='#fff';g.fillRect(0,0,w,w);g.fillStyle='rgba(0,0,0,.14)';for(let i=0;i<w;i+=6){g.fillRect(i,0,2,w);g.fillRect(0,i,w,2)}},3);
 {const g=TEX.tile.image.getContext('2d');g.strokeStyle='rgba(110,110,130,.35)';for(let i=0;i<18;i++){let x=Math.random()*256,y=Math.random()*256;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++)g.lineTo(x+=Math.random()*30-10,y+=Math.random()*24-12);g.stroke()}TEX.tile.needsUpdate=true}
 function roughFrom(src,lo,hi){const c=document.createElement('canvas');c.width=src.image.width;c.height=src.image.height;const g=c.getContext('2d');g.drawImage(src.image,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const v=(lo+(hi-lo)*(a[i]+a[i+1]+a[i+2])/765)*255;a[i]=a[i+1]=a[i+2]=v}g.putImageData(d,0,0);const r=new THREE.CanvasTexture(c);r.wrapS=r.wrapT=THREE.RepeatWrapping;r.repeat.copy(src.repeat);TEXS.push(r);return r}
+
+{const g=TEX.pitch.image.getContext('2d');g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(256,160,238,144,0,0,7);g.stroke();TEX.pitch.needsUpdate=true}

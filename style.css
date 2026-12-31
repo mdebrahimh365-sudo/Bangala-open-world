@@ -78,3 +78,7 @@ body.online #top{grid-template-columns:repeat(10,34px);gap:3px}body.online #top 
 #grade[data-t=Sunset]{background:linear-gradient(rgba(255,140,40,.55),rgba(90,40,160,.55))}
 #grade[data-t=Night]{background:linear-gradient(rgba(30,40,140,.55),rgba(255,170,80,.25))}
 #grade[data-t=Rain]{background:rgba(110,135,150,.55)}
+
+#job.trip{background:#fff!important;color:#10221a;border-radius:99px;padding:6px 18px;font-weight:700}
+#job.trip progress{display:block;width:100%;height:5px}
+#grade[data-t=Day]{opacity:.3}
