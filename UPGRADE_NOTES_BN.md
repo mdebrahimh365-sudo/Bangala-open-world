@@ -1,0 +1,16 @@
+# Charfasson 3D – Graphics & Character Upgrade
+
+এই প্যাকেজটি আপনার দেওয়া মূল প্রজেক্টের উপর ভিত্তি করে আপডেট করা হয়েছে।
+
+## কী পরিবর্তন করা হয়েছে
+- `player_vehicles.js`: মানব চরিত্রের skin material আরও natural করা হয়েছে; face detail (ears, eyelids, brows, cheek/nose/lip details) যোগ করা হয়েছে; চলার সময় মাথা/উপরের শরীরের সূক্ষ্ম movement যোগ করা হয়েছে।
+- `charfasson_single.html`: একই character improvements standalone build-এও sync করা হয়েছে।
+- আগের renderer-এর ACES tone mapping, shadow system, procedural sky, Gerstner-style water motion, cube/environment reflection, planar/projective water reflection, PBR/normal/roughness maps এবং graphics quality settings অক্ষত রাখা হয়েছে।
+
+## যাচাই
+- `textures.js`, `audio.js`, `map.js`, `player_vehicles.js`, `main.js` — `node --check` সফল।
+- `charfasson_single.html`-এর ১৮টি inline script block — `node --check` সফল।
+- এটি static syntax validation; browser/device runtime playtest এখানে করা হয়নি।
+
+## গুরুত্বপূর্ণ সীমাবদ্ধতা
+চরিত্রগুলো এখনও procedural low-poly mesh ভিত্তিক। এই আপডেটে মুখ ও material detail উন্নত হয়েছে, কিন্তু photorealistic human model, facial rig, motion-captured animation বা full cloth physics যোগ হয়নি। সেগুলোর জন্য আলাদা high-quality 3D character assets/rigs এবং আরও ভারী animation pipeline প্রয়োজন।

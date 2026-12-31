@@ -461,7 +461,7 @@ inst(new THREE.SphereGeometry(16,14,8).scale(1,.32,1),M(0x4c8a3a,{}),HL,.5);
 </script><script>load(55)</script><script>const CP={};function carPaint(c){if(!CP[c]){CP[c]=new THREE.MeshPhysicalMaterial({color:c,metalness:.65,roughness:.3,clearcoat:1,clearcoatRoughness:.08});if(CP[c].color.convertSRGBToLinear)CP[c].color.convertSRGBToLinear()}return CP[c]}
 let skin;
 const HM=[],human3=(color,n,o)=>{const m=new THREE.MeshPhysicalMaterial({color,metalness:0,envMapIntensity:.3,normalMap:n,...o});if(m.color&&m.color.convertSRGBToLinear)m.color.convertSRGBToLinear();m.n=n;HM.push(m);return m};
-const SKINS=[0xb97a50,0xa96d45,0xc68b62,0x9a603c].map(c=>human3(c,TEX.skinN,{roughness:.7})),hairM=human3(0x17100c,TEX.hairN,{roughness:.42}),iris=human3(0x2a1608,null,{roughness:.04,envMapIntensity:1}),shadeM=human3(0x07090c,null,{roughness:.08,metalness:.6,clearcoat:1,envMapIntensity:1.2});
+const SKINS=[0xb97a50,0xa96d45,0xc68b62,0x9a603c].map(c=>human3(c,TEX.skinN,{roughness:.64,clearcoat:.08,clearcoatRoughness:.72,envMapIntensity:.42})),hairM=human3(0x17100c,TEX.hairN,{roughness:.42}),iris=human3(0x2a1608,null,{roughness:.04,envMapIntensity:1}),shadeM=human3(0x07090c,null,{roughness:.08,metalness:.6,clearcoat:1,envMapIntensity:1.2});
 const MC={},cloth=(c,map)=>human3(c,c==0x3d5a80||c==0x333a45?TEX.denimN:TEX.weaveN,{roughness:.92,...(map&&{map})}),mat=c=>c.isTexture?c.cm||(c.cm=cloth(0xffffff,c)):MC[c]||(MC[c]=cloth(c));
 const GC={},sph=r=>GC[r]||(GC[r]=new THREE.SphereGeometry(r,14,10));
 const lathe=a=>new THREE.LatheGeometry(a.map(([x,y])=>new THREE.Vector2(x,y)),14);
@@ -475,7 +475,17 @@ g.add(body);add(TORSO,s,0,.9,0,body).scale.z=.66;blob(.165,pants,0,.9,0,body,1.0
 cyl(.062,.085,.16,skin,0,1.58,0,body,10);head.position.y=1.76;body.add(head);head.add(d);
 blob(.155,skin,0,0,0,head,.93,1.13,.98);blob(.09,skin,0,-.085,.045,head,1.1,.75,1);
 [-1,1].forEach(a=>{blob(.035,skin,a*.148,0,0,d,.5,1.1,.8);blob(.022,white,a*.052,.022,.138,d,1.3,.8,.5);ball(.009,iris,a*.052,.022,.152,d);box(.06,.012,.02,black,a*.053,.058,.145,d)});
-box(.028,.07,.04,skin,0,-.012,.155,d).rotation.x=-.3;box(.06,.014,.012,mat(0x8a3b36),0,-.075,.14,d);
+box(.028,.07,.04,skin,0,-.012,.155,d).rotation.x=-.3;
+box(.062,.016,.012,mat(0x8a3b36),0,-.075,.14,d);
+/* subtle anatomical face details: ears, eyelids, brows and cheek structure */
+[-1,1].forEach(a=>{
+  blob(.028,skin,a*.158,-.012,.002,d,.72,1.25,.75);
+  box(.062,.012,.012,hairM,a*.052,.067,.143,d).rotation.z=a*-.10;
+  blob(.038,skin,a*.092,-.035,.105,d,1.15,.62,.45);
+  blob(.012,white,a*.052,.022,.157,d,1.1,.72,.35);
+});
+blob(.018,skin,0,-.055,.158,d,.8,.7,.55);
+box(.044,.009,.008,mat(0x713b35),0,-.084,.151,d);
 if(kind=='player'){const S=g.shades=new THREE.Group();head.add(S);[-1,1].forEach(a=>box(.082,.048,.02,shadeM,a*.055,.024,.165,S));box(.04,.01,.01,black,0,.038,.17,S)}
 if(pj){cyl(.135,.155,.09,white,0,.14,-.01,head,14);add(TUNIC,s,0,.42,0,body).scale.z=.7}
 else if(kind=='police'){cyl(.17,.155,.09,mat(0x10204a),0,.14,0,head,14);box(.2,.02,.11,black,0,.1,.15,head);ball(.025,gold,0,.14,.17,head);ball(.03,gold,-.12,1.37,.17,body)}
@@ -488,7 +498,7 @@ g.body=body;g.detail=d;scene.add(g);return g}
 const human=(...a)=>{const h=createHuman(...a),b=h.body,t=b.children[0];t.scale.x*=1.14;t.scale.z=.76;
 h.limbs.forEach(l=>l.traverse(m=>{if(m.isMesh){m.scale.x*=1.22;m.scale.z*=1.22}}));b.children.forEach(m=>{if(m.isMesh&&Math.abs(m.position.y-1.58)<.01)m.scale.set(1.25,1,1.25)});
 [-1,1].forEach(s=>ball(.095,t.material,s*.21,1.41,0,b).scale.set(1.15,.85,.95));return h};
-function walk(h,t,a){h.limbs.forEach((l,i)=>{const v=Math.sin(t+(i%2)*Math.PI)*a;l.rotation.x=v;l.low.rotation.x=i<2?Math.max(0,v)*1.5+Math.max(0,Math.cos(t+(i%2)*Math.PI))*a*.4:-.2-a*.8});h.body.rotation.y=Math.sin(t)*a*.18;h.body.rotation.z=Math.sin(t)*a*.05;const drop=Math.min(...[0,1].map(i=>{const L=h.limbs[i],v=L.rotation.x;return .9-.43*Math.cos(v)-.47*Math.cos(v+L.low.rotation.x)}));h.limbs[0].position.y=h.limbs[1].position.y=.9-drop;h.body.position.y=-drop;h.body.scale.z=a?1:1+Math.sin(performance.now()/550+h.position.x)*.018}
+function walk(h,t,a){h.limbs.forEach((l,i)=>{const v=Math.sin(t+(i%2)*Math.PI)*a;l.rotation.x=v;l.low.rotation.x=i<2?Math.max(0,v)*1.5+Math.max(0,Math.cos(t+(i%2)*Math.PI))*a*.4:-.2-a*.8});h.body.rotation.y=Math.sin(t)*a*.18;h.body.rotation.z=Math.sin(t)*a*.05;h.detail.rotation.y=Math.sin(t*.5)*a*.025;const drop=Math.min(...[0,1].map(i=>{const L=h.limbs[i],v=L.rotation.x;return .9-.43*Math.cos(v)-.47*Math.cos(v+L.low.rotation.x)}));h.limbs[0].position.y=h.limbs[1].position.y=.9-drop;h.body.position.y=-drop;h.body.scale.z=a?1:1+Math.sin(performance.now()/550+h.position.x)*.018}
 // two-bone IK: s=1 arm, s=-1 leg
 function reach(j,a,b,dx,dy,dz,s){const r=Math.hypot(dx,dy),D=Math.min(a+b-.001,Math.max(Math.abs(a-b)+.001,Math.hypot(r,dz))),al=Math.acos((a*a+D*D-b*b)/(2*a*D)),be=Math.PI-Math.acos((a*a+b*b-D*D)/(2*a*b));j.rotation.x=Math.atan2(-dz,r)+s*al;j.rotation.z=Math.atan2(dx,-dy);j.low.rotation.x=-s*be}
 function seat(g,d,x,hip,z,s,hx,hy,hz,fy,fz){g.add(d);const y=hip-.9*s;d.position.set(x,y,z);d.scale.setScalar(s);d.grip={x,hx,hy,hz,fy,fz};
