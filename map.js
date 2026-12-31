@@ -8,7 +8,9 @@ const box=(w,h,d,m,x,y,z,p)=>add(geo([1,w,h,d],()=>new THREE.BoxGeometry(w,h,d))
 const cyl=(a,b,h,m,x,y,z,p,s=12)=>add(geo([2,a,b,h,s],()=>new THREE.CylinderGeometry(a,b,h,s)),m,x,y,z,p);
 const ball=(r,m,x,y,z,p)=>add(geo([3,r],()=>new THREE.SphereGeometry(r,10,8)),m,x,y,z,p);
 function wall(x,z,w,d,h,m,y=0){box(w,h,d,m,x,y+h/2,z);COL.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0:y,y1:y+h})}
-function floor(x,z,w,d,h,m){box(w,h,d,m,x,h/2,z);FLOORS.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h})}
+function floor(x,z,w,d,h,m){box(w,h,d,m,x,h/2,z);FLOORS.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h,g:1})}
+function solid(x0,x1,z0,z1,h=4,v=0){COL.push({x0,x1,z0,z1,y0:0,y1:h,v,s:1})}
+function pillar(x,z,r,h){solid(x-r,x+r,z-r,z+r,h)}
 const white=M(0xeef0f2,{metalness:.3,roughness:.4,side:2}),grey=M(0xc4c6c6),dark=M(0x1c2a3a,{metalness:.6,roughness:.2}),blue=M(0x1747c4,{metalness:.5,roughness:.15,flatShading:true}),red=M(0xa31621),gold=M(0xe0b13a,{metalness:.7,roughness:.3}),black=M(0x151515);
 const glass=new THREE.MeshPhysicalMaterial({color:0x7fd0ff,transparent:true,opacity:.25,roughness:.05,metalness:.1,side:2,depthWrite:false});
 add(new THREE.PlaneGeometry(440,270),TEX.grass,0,0,-55).rotation.x=-Math.PI/2;
@@ -163,7 +165,7 @@ function house(x,z){const tin=M(0x9fb0b8),red=M(0x8c3b2e),brick=M(0xb5533c);box(
 box(5.8,.08,3.45,red,x,3.3,z+1.15).rotation.x=.45;box(5.8,.08,2.46,red,x,3.5,z-1.5).rotation.x=-.464;box(5.9,.14,.2,iron,x,4.08,z-.4);
 [-2.5,2.44].forEach(a=>add(gableG,tin,x+a,2.95,z-.4).rotation.y=1.571);[-2.3,0,2.3].forEach(a=>cyl(.08,.08,2.25,wood,x+a,1.47,z+2.45));box(5,.14,.14,wood,x,2.6,z+2.45);
 box(.9,1.8,.08,wood,x-1.1,1.25,z+1.33);box(1.1,.9,.08,winA,x+1.1,1.8,z+1.33);box(1.3,.08,.3,wood,x+1.1,2.3,z+1.45);
-for(let u=-3;u<=3;u+=.6)if(Math.abs(u+1.1)>.7)cyl(.05,.05,.9,wood,x+u,.45,z+4,scene,5);[[-2.5,1],[1.3,3.6]].forEach(([a,w])=>[.35,.7].forEach(y=>box(w,.05,.05,wood,x+a,y,z+4)));BLOCKS.push([x,z,6,5.4,'#a55'])}
+for(let u=-3;u<=3;u+=.6)if(Math.abs(u+1.1)>.7)cyl(.05,.05,.9,wood,x+u,.45,z+4,scene,5);[[-2.5,1],[1.3,3.6]].forEach(([a,w])=>[.35,.7].forEach(y=>box(w,.05,.05,wood,x+a,y,z+4)));solid(x-3,x-2,z+3.9,z+4.1,.9);solid(x-.5,x+3.1,z+3.9,z+4.1,.9);solid(x-3,x+3,z-2.7,z+2.7,3,1);BLOCKS.push([x,z,6,5.4,'#a55'])}
 [[-62,-18],[-76,-28],[-104,-14],[-68,-44]].forEach(a=>house(...a));
 const spots=[];for(let i=0;i<36;i++)spots.push([-190+(i%12)*30,-118-(i/12|0)*18]);[-125,-155,-185].forEach(x=>[-18,-45,-72].forEach(z=>spots.push([x,z])));
 spots.forEach(([x,z],i)=>{if(i%3==0){house(x,z);house(x+7,z-3)}else if(i%3==1){off(add(new THREE.PlaneGeometry(20,13),TEX.paddy,x,.05,z),1).rotation.x=-1.571;BLOCKS.push([x,z,20,13,'#ad4'])}else{pond(x,z,5);BLOCKS.push([x,z,10,10,'#3c8fa8'])}tree(x-11,z+4);tree(x+11,z-6)});
@@ -211,7 +213,7 @@ const bdT=tex((g,w,h)=>{g.fillStyle='#006a4e';g.fillRect(0,0,w,h);g.fillStyle='#
 [16,26,53,63,73,83,93].forEach((x,i)=>flagCloth(7,1.3,{c:[0xd9483b,0x2a9d8f,0xe9a23b][i%3],map:TEX.fabric},x,3.2,24.9,scene,1).rotation.x=.9);
 
 // v30: gantries, striped median, zebra, bazar arch
-{const gan=(x,z,r,front,back)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=r;scene.add(g);[-6.2,6.2].forEach(a=>cyl(.18,.22,6.6,grey,a,3.3,0,g));[6.6,5.1].forEach(y=>box(12.6,.15,.15,grey,0,y,0,g));[[front,.12,0],[back,-.12,Math.PI]].forEach(([t,d,ry])=>add(new THREE.PlaneGeometry(8,1.25),M(0xffffff,{map:sign(t,'#0b7a3b')}),0,5.85,d,g).rotation.y=ry)};
+{const gan=(x,z,r,front,back)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=r;scene.add(g);[-6.2,6.2].forEach(a=>pillar(x+a*Math.cos(r),z-a*Math.sin(r),.25,6.6));[-6.2,6.2].forEach(a=>cyl(.18,.22,6.6,grey,a,3.3,0,g));[6.6,5.1].forEach(y=>box(12.6,.15,.15,grey,0,y,0,g));[[front,.12,0],[back,-.12,Math.PI]].forEach(([t,d,ry])=>add(new THREE.PlaneGeometry(8,1.25),M(0xffffff,{map:sign(t,'#0b7a3b')}),0,5.85,d,g).rotation.y=ry)};
 gan(-45,20,-Math.PI/2,'জ্যাকব টাওয়ার ↑','চরফ্যাশন থানা ↑');gan(27,20,-Math.PI/2,'বেতুয়া লঞ্চ ঘাট →','জ্যাকব টাওয়ার ↑');gan(58,20,-Math.PI/2,'চরফ্যাশন বাজার ↑','বেতুয়া লঞ্চ ঘাট ←');gan(40,38,0,'চরফ্যাশন বাজার →','বেতুয়া লঞ্চ ঘাট ↑');
 const Y=[],K=[],Y2=[],K2=[],G=[];let n=0;
 for(let x=-195;x<195;x+=1.2,n++){if(Math.abs(x-40)<10||Math.abs(x+5)<4||n%30>26)continue;(n%2?Y:K).push([x,20]);if(n%3==0)G.push([x,20])}
@@ -259,6 +261,15 @@ const roofG=new THREE.CylinderGeometry(5,5,3.4,12,1,true,1.02,1.1).rotateZ(Math.
 for(let i=0;i<10;i++)add(roofG,i%2?rw:rb,-7.3+i*3.4,1,-50);
 [[-12,-19],[28,-19],[-12,-53],[28,-53]].forEach(([x,z])=>{cyl(.15,.3,17,grey,x,8.5,z);box(2.4,1.4,.3,dark,x,17.4,z);const L=[];for(let i=0;i<8;i++)[-.2,.2].forEach(d=>L.push([x-.75+(i%4)*.5,17.1+(i/4|0)*.6,z+d]));many(B(.36,.4,.1),lamp,L)})}
 
+// solid props, fences and vehicle-only doorway guards
+TR.forEach(([x,z])=>pillar(x,z,.25,5));PL.forEach(([x,z])=>pillar(x,z,.22,5));BN.forEach(([x,z])=>pillar(x,z,.15,4));LP.forEach(([x,z])=>pillar(x,z,.15,5));
+BE.forEach(([x,z])=>solid(x-1,x+1,z-.3,z+.4,1));
+[-1,1].forEach(q=>solid(Math.min(TX+q*6.2,TX+q*10.8),Math.max(TX+q*6.2,TX+q*10.8),-3,2));
+for(let i=0;i<64;i++){const q=i*6.283/64,x=Math.sin(q),z=Math.cos(q);if(z<=.82)pillar(TX+x*11.4,z*11.4,.45,1.1)}
+[13.8,26.2].forEach(z=>pillar(10,z,.5,4.8));[-4.3,4.3].forEach(d=>pillar(TX+d,5.5,.2,2.4));
+for(let i=0;i<6;i++)pillar(-52+i*2.8,3.8,.35,5);[-37,-33].forEach(x=>pillar(x,40,.3,7));
+SHOPS.forEach(([x,z])=>{solid(x-2.5,x+2.5,z+1.1,z+2.1,1.1);solid(x-4.15,x+4.15,z-3.5,z+3.65,4,1)});
+solid(26.85,35.15,-12,0,4,1);solid(-6,26,-13.5,10.8,4,1);
 // v30: chunked vegetation, rocks, hills, ad banners
 const VEG=[];
 {const hit=(x,z)=>z>67||Math.abs(z-20)<8||Math.abs(x-40)<7||Math.abs(z+93)<6||(x>-32&&x<32&&z>-56&&z<14)||(x>-46&&x<0&&z>28&&z<52)||Math.hypot(x+55,z-42)<11||COL.some(b=>x>b.x0-1.2&&x<b.x1+1.2&&z>b.z0-1.2&&z<b.z1+1.2)||FLOORS.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||BLOCKS.some(([a,b,w,d])=>Math.abs(x-a)<w/2+1&&Math.abs(z-b)<d/2+1);
