@@ -192,7 +192,10 @@ box(10,.08,.1,cove,TX,4.25,-3.72);box(10,.08,.1,cove,TX,LV[8]+3.8,-3.7);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function inst(g,mat,list,v=.3){const n=new THREE.InstancedMesh(g,mat,list.length),d=new THREE.Object3D(),k=new THREE.Color();list.forEach(([x,z],i)=>{d.position.set(x,0,z);d.scale.setScalar(1+rnd(-v,v)/2);d.rotation.y=v?rnd(0,6.28):0;d.updateMatrix();n.setMatrixAt(i,d.matrix);n.setColorAt(i,k.setScalar(v?rnd(.8,1.15):1))});n.frustumCulled=false;n.castShadow=v>0;n.receiveShadow=true;scene.add(n)}
 const up=(g,y,z=0)=>g.translate(0,y,z),C=(a,b,h,n=6)=>new THREE.CylinderGeometry(a,b,h,n),B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
-inst(up(C(.15,.25,7),3.5),M(0x6b4a2b,{}),TR);inst(up(new THREE.IcosahedronGeometry(2.1,1).scale(1,.65,1),7.2),M(0x2c7a34,{flatShading:true}),TR);
+{const P=[],N=[],Cl=[],add1=(g,hex)=>{g=g.index?g.toNonIndexed():g;const c=new THREE.Color(hex).convertSRGBToLinear(),p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));Cl.push(c.r,c.g,c.b)}};
+add1(C(.14,.3,5.6).translate(0,2.8,0),0x6b4a2b);[0,2.1,4.2].forEach((a,i)=>add1(C(.05,.12,2.6).translate(0,1.3,0).rotateZ(.75).rotateY(a).translate(0,3.9+i*.5,0),0x5d3f24));
+[[0,7.9,0,1.3,0x3f9a3c],[1.6,6.5,0,1.2,0x2c7a34],[-.9,6.9,1.4,1.15,0x35893a],[-.9,6.6,-1.4,1.2,0x256b2e],[.5,7,-.9,1,0x46a043],[.3,5.9,.9,.9,0x1f5e29],[-1.7,5.9,0,.85,0x2c7a34]].forEach(([x,y,z,r,c])=>add1(new THREE.IcosahedronGeometry(r,1).scale(1,.68,1).translate(x,y,z),c));
+const tg=new THREE.BufferGeometry();[['position',P],['normal',N],['color',Cl]].forEach(([k,a])=>tg.setAttribute(k,new THREE.Float32BufferAttribute(a,3)));const tm=M(0xffffff,{vertexColors:true,flatShading:true});tm.userData.leaf=1;inst(tg,tm,TR)}
 const fr=new THREE.Shape();for(let i=0;i<=16;i++){const a=i*Math.PI/8,r=i%2?.4:2.6;fr[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
 const frG=new THREE.ShapeGeometry(fr).rotateX(-Math.PI/2),fp=frG.attributes.position;for(let i=0;i<fp.count;i++)fp.setY(i,-.12*(fp.getX(i)**2+fp.getZ(i)**2));frG.computeVertexNormals();
 const PL=[],BN=[],CC=[],GR=[];for(let x=-198;x<200;x+=11)if(Math.abs(x-30)>16&&Math.abs(x+55)>10){PL.push([x+rnd(-2,2),67.5+rnd(-.8,.8)]);BN.push([x+5+rnd(-1.5,1.5),65.5+rnd(-.9,.9)])}

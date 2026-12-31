@@ -59,8 +59,8 @@ const d=human(0x3b6ea5);if(bike)seat(g,d,0,1.1,-.25,.9,.28,1.3,.2,.5,.1);else if
 g.driver=d;g.kind=type;bake(g);return rig(g)}
 const traffic=[['auto',0x138a3e],['cng',0x1f9d55],['bike',0xc0392b],['bus',0xe0a11b],['auto',0x2b59c3],['cng',0x0f7a4a]].map(([t,c],i)=>{const v=vehicle(t,c),dir=i%2?1:-1;v.position.set(-90+i*32,0,20+dir*2.2);v.rotation.y=dir*Math.PI/2;return{v,dir,speed:5+i%3*2}});
 const myRide=vehicle('auto',0xd63031);myRide.position.set(-4,0,14);myRide.rotation.y=1.571;myRide.driver.visible=false;
-const npcs=[];const cols=[0xffffff,0xd35400,0x8e44ad,0x16a085,0xc0392b,0xf1c40f];
-function npc(x,z,r,y,pj,c){const kind=r==0&&y==.15?'apron':!pj&&x>45&&z<-15?'uniform':!pj&&npcs.length%3==1?'saree':'';const h=human(kind=='uniform'?0xffffff:c??cols[npcs.length%6],pj,kind);npcs.push({h,x,z,r,y,p:npcs.length*1.7})}
+const npcs=[];const cols=[0xffffff,0xd35400,0x8e44ad,0x16a085,0xc0392b,0xf1c40f,0x2c3e70,0x7f8c5a,0xe58fa8,0x6d4c41,0x1abcde];
+function npc(x,z,r,y,pj,c){const kind=r==0&&y==.15?'apron':!pj&&x>45&&z<-15?'uniform':!pj&&npcs.length%3==1?'saree':'';const h=human(kind=='uniform'?0xffffff:c??cols[npcs.length%cols.length],pj,kind);npcs.push({h,x,z,r,y,p:npcs.length*1.7})}
 for(let i=0;i<6;i++)npc(1+i*3,12+i%2,2,0,true,i%2?0xffffff:0xdfe8d8);
 for(let i=0;i<12;i++)npc(-60+i*10,i%2?26:14,4,0);
 npc(-19,1.5,1,.1);npc(-21,1.5,.8,36.2);npc(-20,-1,.8,36.2);npc(8,-35,7,.1);npc(12,-38,5,.1);npc(30,68,8,.6);
