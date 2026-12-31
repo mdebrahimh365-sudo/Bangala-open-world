@@ -301,23 +301,29 @@ SU.top.value.set(top);SU.hor.value.set(hor);SU.sunC.value.set(sc);SU.cover.value
 if(!scene.fog||!scene.fog.isFogExp2){const old=fx.c||hor;scene.fog=new THREE.FogExp2(old,den)}fx.c=hor;ren.toneMappingExposure=exp;if(envRT)hemi.intensity=tm=='Night'?.25:.45;
 const n=level==3?2048:1024;sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28});sun.shadow.camera.updateProjectionMatrix&&sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
 HM.forEach(m=>{m.normalMap=level?m.n:null;m.needsUpdate=true});bloomOn=level>1;if(bloomOn&&!composer)makeBloom();rain.geometry.setDrawRange&&rain.geometry.setDrawRange(0,[600,1600,2600,3600][level])}
-const _fixedGeometry=new WeakSet();
-let _lastSceneChildCount=-1;
+// v32: sanitize BufferGeometry attributes before every render.
+// Three.js r128 can crash when a geometry contains an explicit null attribute.
 function repairSceneGeometry(){
- if(_lastSceneChildCount===scene.children.length)return;
- _lastSceneChildCount=scene.children.length;
  scene.traverse(o=>{
   const g=o&&o.geometry;
-  if(!g||!g.isBufferGeometry||_fixedGeometry.has(g))return;
-  _fixedGeometry.add(g);
-  const a=g.attributes||{};
-  Object.keys(a).forEach(k=>{if(!a[k])g.deleteAttribute(k)});
+  if(!g||!g.isBufferGeometry)return;
+  const attrs=g.attributes||{};
+  for(const name of Object.keys(attrs)){
+   const attr=attrs[name];
+   if(!attr||(!attr.isBufferAttribute&&!attr.isInterleavedBufferAttribute)){
+    g.deleteAttribute(name);
+   }
+  }
   const pos=g.getAttribute('position');
   if(!pos)return;
-  if(!g.getAttribute('normal')&&o.isMesh){try{g.computeVertexNormals()}catch(e){}}
-  if(!g.getAttribute('uv')&&(o.isMesh||o.isPoints)){
-   const uv=new Float32Array(pos.count*2);
-   g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  if(o.isMesh&&!g.getAttribute('normal')){
+   try{g.computeVertexNormals()}catch(e){}
+  }
+  if((o.isMesh||o.isPoints)&&!g.getAttribute('uv')){
+   try{
+    const uv=new Float32Array(pos.count*2);
+    g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+   }catch(e){}
   }
  });
 }
