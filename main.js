@@ -243,26 +243,31 @@ if(fps<(saver?24:40)){ren.shadowMap.autoUpdate=false;setScale(scale-.15)}else if
 const PAL={Day:[0x2f7fd6,0xbfdcf0,0xfff1d6,1,.0062,[22,38,26]],Sunset:[0x3b4a8c,0xffa766,0xff8844,1.05,.0085,[40,15,22]],Night:[0x050a1f,0x1c2c55,0x8899ff,.95,.0095,[-20,30,18]],Rain:[0x56636f,0x98a4ad,0xdde6ee,.95,.013,[15,40,20]]};
 const col=h=>({value:new THREE.Color(h)}),dir={value:new THREE.Vector3(22,38,26).normalize()};
 const SU={top:col(0x2f7fd6),hor:col(0xbfdcf0),sunC:col(0xfff1d6),dir};
+Object.assign(SU,{time:{value:0},cover:{value:.45},night:{value:0}});
 const sky=new THREE.Mesh(new THREE.SphereGeometry(120,24,12),new THREE.ShaderMaterial({uniforms:SU,side:THREE.BackSide,depthWrite:false,fog:false,
 vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-fragmentShader:'uniform vec3 top,hor,sunC,dir;varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix(hor,top,pow(max(n.y,0.),.5));float s=max(dot(n,dir),0.);c+=sunC*(pow(s,600.)+.22*pow(s,8.));gl_FragColor=vec4(c,1.);}'}));
+fragmentShader:'uniform vec3 top,hor,sunC,dir;uniform float time,cover,night;varying vec3 d;float H(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1.,0.)),f.x),mix(H(i+vec2(0.,1.)),H(i+vec2(1.,1.)),f.x),f.y);}void main(){vec3 n=normalize(d);vec3 c=mix(hor,top,pow(max(n.y,0.),.5));float s=max(dot(n,dir),0.);c+=sunC*(pow(s,600.)+.22*pow(s,8.));vec2 q=n.xz/(max(n.y,0.)+.18)*1.7+vec2(time*.012,time*.005);float v=N(q)*.53+N(q*2.1)*.27+N(q*4.3)*.13+N(q*8.7)*.07;float cl=smoothstep(.95-cover*.8,1.2-cover*.8,v)*smoothstep(0.,.16,n.y);vec3 cc=mix(hor,vec3(1.),.65)*(1.-night*.8)*(1.-smoothstep(.6,.9,cover)*.45)*(.8+.3*N(q*3.))+sunC*pow(s,5.)*.25;c+=night*(1.-cl)*step(.985,H(floor(n.xz*260.)+floor(n.y*260.)))*smoothstep(.05,.35,n.y)*.8;c+=night*smoothstep(.9992,.9995,s)*vec3(.9,.93,1.);c=mix(c,cc,cl*.9);gl_FragColor=vec4(c,1.);}'}));
 sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);
 const WU={time:{value:0},deep:col(0x0f4f5c),sky:SU.hor,sunC:SU.sunC,dir,fogColor:col(0xbfdcf0),fogDensity:{value:.006},fogNear:{value:1},fogFar:{value:200}};
 const WV=[[1,.2,34,.1],[.6,1,22,.07],[-.7,.7,15,.05],[.2,-1,12,.03]].map(([x,z,L,A])=>{const l=Math.hypot(x,z),k=6.283/L;return{x:x/l,z:z/l,k,A,s:Math.sqrt(9.8*k)}});
-Object.assign(WU,{hq:{value:1},env:{value:null},refl:{value:0}});
+Object.assign(WU,{hq:{value:1},env:{value:null},refl:{value:0},amp:{value:1},wind:{value:new THREE.Vector2(1,.3)},rain:{value:0},plan:{value:0},pmap:{value:null},pmat:{value:new THREE.Matrix4()},bw:{value:[0,1,2].map(()=>new THREE.Vector4())}});
 const shore=z=>{const q=Math.max(0,Math.min(1,(z-70)/10));return q*q*(3-2*q)};
-function waveH(x,z,T){let px=x,pz=z,y=0;const n=WU.hq.value?4:2,a=shore(z);for(let j=0;j<3;j++){let dx=0,dz=0;y=0;for(let i=0;i<n;i++){const w=WV[i],f=w.k*(w.x*px+w.z*pz)-w.s*T;dx+=.7*w.A*a*w.x*Math.cos(f);dz+=.7*w.A*a*w.z*Math.cos(f);y+=w.A*a*Math.sin(f)}px=x-dx;pz=z-dz}return y}
+function waveH(x,z,T){let px=x,pz=z,y=0;const n=WU.hq.value?4:2,a=shore(z)*WU.amp.value;for(let j=0;j<3;j++){let dx=0,dz=0;y=0;for(let i=0;i<n;i++){const w=WV[i],f=w.k*(w.x*px+w.z*pz)-w.s*T;dx+=.7*w.A*a*w.x*Math.cos(f);dz+=.7*w.A*a*w.z*Math.cos(f);y+=w.A*a*Math.sin(f)}px=x-dx;pz=z-dz}return y}
 const gw=WV.map((w,i)=>`W(vec2(${w.x.toFixed(4)},${w.z.toFixed(4)}),${w.k.toFixed(4)},${w.A.toFixed(3)},${w.s.toFixed(4)},${i<2?'1.':'hq'});`).join('');
-const waterMat=pond=>new THREE.ShaderMaterial({uniforms:{...WU,pond:{value:pond}},fog:true,vertexShader:`uniform float time,hq,pond;varying vec3 w,N;varying vec2 u;
+const waterMat=pond=>new THREE.ShaderMaterial({uniforms:{...WU,pond:{value:pond}},fog:true,vertexShader:`uniform float time,hq,pond,amp;uniform mat4 pmat;varying vec4 pr;varying vec3 w,N;varying vec2 u;
 #include <fog_pars_vertex>
 vec3 p,o;float a;
-void W(vec2 d,float k,float A,float s,float on){float f=k*dot(d,o.xz)-s*time,H=A*a*on;p.xz+=.7*H*d*cos(f);p.y+=H*sin(f);N.xz-=d*k*H*cos(f);N.y-=.7*k*H*sin(f);}
-void main(){u=uv;o=p=(modelMatrix*vec4(position,1.)).xyz;N=vec3(0.,1.,0.);a=mix(smoothstep(70.,80.,o.z),.15,pond);${gw}w=p;vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
+void W(vec2 d,float k,float A,float s,float on){float f=k*dot(d,o.xz)-s*time,H=A*a*on*amp;p.xz+=.7*H*d*cos(f);p.y+=H*sin(f);N.xz-=d*k*H*cos(f);N.y-=.7*k*H*sin(f);}
+void main(){u=uv;o=p=(modelMatrix*vec4(position,1.)).xyz;N=vec3(0.,1.,0.);a=mix(smoothstep(70.,80.,o.z),.15,pond);${gw}w=p;pr=pmat*vec4(p,1.);vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
-}`,fragmentShader:`uniform float time,pond,refl;uniform vec3 deep,sky,sunC,dir;uniform samplerCube env;varying vec3 w,N;varying vec2 u;
+}`,fragmentShader:`uniform float time,pond,refl,rain,plan;uniform sampler2D pmap;uniform vec2 wind;uniform vec4 bw[3];varying vec4 pr;uniform vec3 deep,sky,sunC,dir;uniform samplerCube env;varying vec3 w,N;varying vec2 u;
 #include <fog_pars_fragment>
-void main(){vec3 n=normalize(N+vec3(cos(w.x*1.3+time*1.7)*.07+cos((w.x+w.z)*2.9-time*2.3)*.04,0.,cos(w.z*1.7+time*1.3)*.07+cos((w.x-w.z)*3.7+time*3.)*.04));vec3 v=normalize(cameraPosition-w),r=reflect(-v,n);r.y=abs(r.y);
+void main(){vec2 wm=w.xz-wind*time*.6;vec3 n=normalize(N+vec3(sin(wm.x*2.1+wm.y*.7)*.03,0.,sin(wm.y*2.4-wm.x*.9)*.03)+vec3(cos(w.x*1.3+time*1.7)*.07+cos((w.x+w.z)*2.9-time*2.3)*.04,0.,cos(w.z*1.7+time*1.3)*.07+cos((w.x-w.z)*3.7+time*3.)*.04));vec3 v=normalize(cameraPosition-w),r=reflect(-v,n);r.y=abs(r.y);
 float f=pow(1.-max(dot(n,v),0.),4.);vec3 rc=mix(sky,pow(textureCube(env,r).rgb,vec3(.4545)),refl);vec3 c=mix(deep,rc,clamp(.1+.9*f,0.,1.));c+=sunC*(pow(max(dot(r,dir),0.),220.)*1.4+pow(max(dot(r,dir),0.),24.)*.12);
+if(plan>0.){vec4 q=pr;q.xy+=n.xz*q.w*.03;c=mix(c,pow(texture2DProj(pmap,q).rgb,vec3(.4545)),plan*(1.-pond)*(.2+.65*f));}
+for(int i=0;i<3;i++){vec4 b=bw[i];vec2 g=w.xz-b.xy,fw=vec2(sin(b.z),cos(b.z));float back=-dot(g,fw),side=abs(dot(g,vec2(fw.y,-fw.x))),dist=length(g),mv=min(b.w/5.,1.);
+c+=sky*sin(dist*3.2-time*5.)*exp(-dist*.3)*.1;float vee=(1.-smoothstep(0.,1.1,abs(side-1.6-back*.32)))*step(0.,back)*(1.-smoothstep(4.,30.,back))*mv;c=mix(c,vec3(.93),vee*(.55+.35*sin(back*4.-time*9.)));}
+vec2 cell=floor(w.xz*.8),gp=fract(w.xz*.8)-.5;float age=fract(time*1.4+fract(sin(dot(cell,vec2(12.9,78.2)))*437.5));c+=rain*(1.-smoothstep(0.,.06,abs(length(gp)-age*.45)))*(1.-age)*.4;
 float e=mix(smoothstep(73.5,70.,w.z),smoothstep(.43,.5,length(u-.5)),pond);c=mix(c,vec3(.92),e*(.5+.5*sin(w.x*3.+w.z*4.+time*3.)));gl_FragColor=vec4(c,1.);
 #include <fog_fragment>
 }`});
@@ -292,7 +297,7 @@ let composer=null,bloomOn=false,ck='',pi=0,envRT=null,level=1,tm='Day';
 function makeBloom(){try{const rt=ren.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(vw,vh):undefined;composer=new THREE.EffectComposer(ren,rt);[composer.renderTarget1,composer.renderTarget2].forEach(t=>t.texture.encoding=THREE.sRGBEncoding);composer.addPass(new THREE.RenderPass(scene,cam));const b=new THREE.UnrealBloomPass(new THREE.Vector2(vw,vh),.4,.4,.86);b.basic.toneMapped=false;composer.addPass(b)}catch(e){console.warn(e);composer=null}}
 function makeEnv(){try{if(envRT)envRT.dispose();envRT=null;if(level){const s=new THREE.Scene();s.add(new THREE.Mesh(sky.geometry,sky.material));const g=new THREE.PMREMGenerator(ren);envRT=g.fromScene(s,0,1,200);g.dispose()}scene.environment=envRT?envRT.texture:null}catch(e){console.warn(e);scene.environment=null}}
 function fx(){level=saver?0:{low:0,med:1,auto:1,high:2,ultra:3}[gfx];const v=$('time').value;tm=PAL[v]?v:'Day';const [top,hor,sc,exp,den]=PAL[tm];
-SU.top.value.set(top);SU.hor.value.set(hor);SU.sunC.value.set(sc);makeEnv();capture();grade.dataset.t=level?tm:'';
+SU.top.value.set(top);SU.hor.value.set(hor);SU.sunC.value.set(sc);SU.cover.value={Day:.42,Sunset:.55,Night:.28,Rain:.9}[tm];SU.night.value=tm=='Night'?1:0;makeEnv();capture();grade.dataset.t=level?tm:'';
 if(!scene.fog||!scene.fog.isFogExp2){const old=fx.c||hor;scene.fog=new THREE.FogExp2(old,den)}fx.c=hor;ren.toneMappingExposure=exp;if(envRT)hemi.intensity=tm=='Night'?.25:.45;
 const n=level==3?2048:1024;sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28});sun.shadow.camera.updateProjectionMatrix&&sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
 HM.forEach(m=>{m.normalMap=level?m.n:null;m.needsUpdate=true});bloomOn=level>1;if(bloomOn&&!composer)makeBloom();rain.geometry.setDrawRange&&rain.geometry.setDrawRange(0,[600,1600,2600,3600][level])}
@@ -454,7 +459,7 @@ function back(){if(CS)$('skip').onclick();else if(!big.hidden)closeMap();else if
 const arm=()=>{if(!armed&&!titled){armed=1;history.pushState({g:1},'')}};$('play').addEventListener('click',arm);addEventListener('pointerdown',arm,true);
 addEventListener('popstate',()=>{if(armed){armed=0;back()}});addEventListener('keydown',e=>{if(e.key=='Escape'&&!titled)back()});
 window.Capacitor?.Plugins?.App?.addListener('backButton',()=>titled?window.Capacitor.Plugins.App.exitApp():back());
-el('button','about','ℹ️ About / Privacy Policy',$('menu')).onclick=()=>{$('menu').hidden=true;pop('চরফ্যাশন ওপেন ওয়ার্ল্ড v29\n\nPrivacy Policy: The game has no account, ads or analytics, and does not ask for your location. Progress, settings and nickname are stored on this device; clearing app data deletes them. In Online mode, your nickname, chat messages, character position and IP address are shared with players in your room, and the PeerJS connection and relay servers receive connection data. If you turn the mic on, your voice is sent live to the players in your room; the game does not record it. PeerJS loads from unpkg. Three.js and fonts load from jsDelivr, cdnjs and Google Fonts, which receive normal web request data such as your IP address. Spoken lines use your device’s text-to-speech engine, which may process text online. Contact: the developer email on the store listing.\n\nCredits: Three.js (MIT), Hind Siliguri (OFL).',[])};
+el('button','about','ℹ️ About / Privacy Policy',$('menu')).onclick=()=>{$('menu').hidden=true;pop('চরফ্যাশন ওপেন ওয়ার্ল্ড v30\n\nPrivacy Policy: The game has no account, ads or analytics, and does not ask for your location. Progress, settings and nickname are stored on this device; clearing app data deletes them. In Online mode, your nickname, chat messages, character position and IP address are shared with players in your room, and the PeerJS connection and relay servers receive connection data. If you turn the mic on, your voice is sent live to the players in your room; the game does not record it. PeerJS loads from unpkg. Three.js and fonts load from jsDelivr, cdnjs and Google Fonts, which receive normal web request data such as your IP address. Spoken lines use your device’s text-to-speech engine, which may process text online. Contact: the developer email on the store listing.\n\nCredits: Three.js (MIT), Hind Siliguri (OFL).',[])};
 el('button','safe','🛟 গ্রাফিক্স রিসেট / Safe Mode',$('menu')).onclick=()=>{gfx=$('q').value='low';saver=true;scale=1;try{localStorage.setItem('charfasson_gfx',JSON.stringify({gfx,saver}))}catch(e){}applyGfx();toast('Safe Mode চালু')};
 // v19
 let swim=false,dance=0,kickV=[0,0,0],bizT=0,fightT=0,smokeT=0,si2=0,pal=null;stats.till=stats.till||0;
@@ -694,7 +699,7 @@ if(fuel>prevFuel+.001&&Date.now()>chimeAt){chimeAt=Date.now()+(fuel>=100?0:900);
 if(drive){const v=ride;if(!v.ind){const L={bus:3.6,bike:.95,car:1.85,micro:2.15}[v.kind]||1.45,x=v.kind=='bike'?.3:.75;v.ind=[1,-1].map(s=>[L,-L].map(z=>spr(0xffa000,.65,s*x,.85,z,v)))}
 const steer=mx+(keys.KeyD||0)-(keys.KeyA||0),blink=Math.abs(steer)>.6&&Math.abs(speed)>1&&t%.6<.35;v.ind.forEach((side,i)=>side.forEach(s=>s.visible=blink&&(i?steer>0:steer<0)))}
 [...parked,...traffic.map(o=>o.v)].forEach(v=>{if(v.ind&&(!drive||v!==ride))v.ind.flat().forEach(s=>s.visible=false)})}
-// v29 map: pan, zoom, GPS route
+// v30 map: pan, zoom, GPS route
 let mcx=0,mcz=5,mzoom=1,pinch=0,track26=0,beat26=0,beatAt=0,netAt=0;const ptrs=new Map();
 const RD=(x,z)=>[{r:'a',x:Math.max(-195,Math.min(195,x)),z:20},{r:'b',x:40,z:Math.max(-169,Math.min(65,z))},{r:'c',x:Math.max(-195,Math.min(140,x)),z:-100}].sort((p,q)=>Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z))[0];
 function routeTo(f,t){if((f[1]>100)!=(t[1]>100)){const n=f[1]>100;return [...routeTo(f,n?[30,158]:[30,68]),...routeTo(n?[30,68]:[30,158],t)]}
@@ -733,7 +738,7 @@ bake(scene,new Set([...cabs,...coins,beacon,bob,gem,fb,flag,pinBeam,...signs]));
 try{frame(performance.now());window.booted=1}catch(e){showError(e)}
 requestAnimationFrame(loop);
 
-// v29: fare bargaining + street events
+// v30: fare bargaining + street events
 {ren.shadowMap.type=THREE.PCFSoftShadowMap;PAL.Day[0]=0x3d97ea;PAL.Day[1]=0xd4ecff;PAL.Day[4]*=.3;PAL.Day[3]=1.12;fx();
 const npc=(col,kind)=>{const n=human(col,false,kind);shade(n);n.visible=false;return n};
 const pax=npc(0x2a9d8f),goon=npc(0x222222),cop=npc(0x1d3461,'police'),van=vehicle('cng',0x1b2a6b);van.visible=false;
@@ -764,3 +769,20 @@ if(G=='chase'){move(goon,p.x,p.z,6,dt);if(run<0||!near(goon,45)){G='end';toast('
 if(G=='leave'){goon.position.z+=dt*(goon.position.z<20?-2:2);if(run<0)G='end'}
 if(G=='police'){move(van,goon.position.x-3,goon.position.z,11,dt);if(run<5){cop.position.y=0;move(cop,goon.position.x,goon.position.z,6,dt);goon.position.x+=7*dt;goon.rotation.y=1.57}else cop.position.copy(van.position);if(run<0){G='end';gain(100,30);toast('👮 চাঁদাবাজ পালাইছে! নাগরিক বোনাস +৳100')}}
 if(G=='end'){G='off';gt=90;goon.visible=cop.visible=van.visible=false}});}
+
+// v30: planar reflection, wakes, wind, adaptive vegetation
+surface(TEX.grass.mm,TEX.grass,1.4);
+{const rt=new THREE.WebGLRenderTarget(256,256),mc=new THREE.PerspectiveCamera(),bias=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1),V3=(x,y,z)=>new THREE.Vector3(x,y,z),Y=.2;
+let WM=null,n=0,prev=0,fps=45,next=0;const old=[0,1,2].map(()=>new THREE.Vector2());
+function mirror(){if(!WM){WM=[];scene.traverse(o=>{if(o.material&&o.material.uniforms&&o.material.uniforms.pond)WM.push(o)})}
+const W=ren.domElement.width/3|0,H=ren.domElement.height/3|0;if(rt.width!=W||rt.height!=H)rt.setSize(W,H);
+const f=V3(0,0,-1).applyQuaternion(cam.quaternion),u=V3(0,1,0).applyQuaternion(cam.quaternion);f.y*=-1;u.y*=-1;mc.position.set(cam.position.x,2*Y-cam.position.y,cam.position.z);mc.up.copy(u);mc.lookAt(f.add(mc.position));mc.updateMatrixWorld();mc.projectionMatrix.copy(cam.projectionMatrix);
+WU.pmat.value.copy(bias).multiply(mc.projectionMatrix).multiply(mc.matrixWorldInverse);
+const p=new THREE.Plane(V3(0,1,0),-Y).applyMatrix4(mc.matrixWorldInverse),c=new THREE.Vector4(p.normal.x,p.normal.y,p.normal.z,p.constant),P=mc.projectionMatrix.elements,q=new THREE.Vector4((Math.sign(c.x)+P[8])/P[0],(Math.sign(c.y)+P[9])/P[5],-1,(1+P[10])/P[14]);c.multiplyScalar(2/c.dot(q));P[2]=c.x;P[6]=c.y;P[10]=c.z+.997;P[14]=c.w;
+const vis=WM.map(o=>o.visible),at=sky.position.clone(),au=ren.shadowMap.autoUpdate;WM.forEach(o=>o.visible=false);sky.position.copy(mc.position);ren.shadowMap.autoUpdate=false;
+ren.setRenderTarget(rt);ren.clear();ren.render(scene,mc);ren.setRenderTarget(null);ren.shadowMap.autoUpdate=au;sky.position.copy(at);WM.forEach((o,i)=>o.visible=vis[i]);WU.pmap.value=rt.texture}
+ANIM.push(t=>{const dt=Math.max(.001,Math.min(.2,t-prev));prev=t;fps+=(1/dt-fps)*.05;const rain=$('time').value=='Rain';SU.time.value=t;
+WU.rain.value+=((rain&&level?1:0)-WU.rain.value)*dt;WU.amp.value+=((rain?1.7:$('time').value=='Night'?.75:1)-WU.amp.value)*dt*.5;WU.wind.value.set(Math.cos(t*.03),Math.sin(t*.03)).multiplyScalar(rain?2.2:1);
+[LN,...BOATS.slice(0,2)].forEach((b,i)=>{const p=b.position,v=Math.hypot(p.x-old[i].x,p.z-old[i].y)/dt;old[i].set(p.x,p.z);const u=WU.bw.value[i];u.set(p.x,p.z,b.rotation.y,v<40?u.w+(v-u.w)*.1:0)});
+const near=level==3&&me.position.z>35;WU.plan.value=near?1:0;if(near&&(n++%3==0||!WU.pmap.value))try{mirror()}catch(e){console.warn(e);ren.setRenderTarget(null);WU.plan.value=0}
+if(t>next){next=t+.5;let k=[.25,.55,.8,1][level];if(gfx=='auto')k=fps<28?.3:fps>50?.8:.55;VEG.forEach(v=>{const d=Math.hypot(me.position.x-v.userData.x,me.position.z-v.userData.z);v.count=v.userData.full*k*(d<70?1:d<140?.5:.2)|0})}})}

@@ -184,7 +184,7 @@ box(5,2.6,.1,wood,31.5,1.9,-11.8);box(2.8,1.5,.08,winB,31.5,2,-11.72);box(3,.45,
 box(7.6,.06,.12,cove,31,3.5,-11.75);[27.25,34.75].forEach(x=>box(.12,.06,11.4,cove,x,3.5,-6));palm(34.2,.12,-1.2);palm(34.2,.12,-10.5);
 box(10,.08,.1,cove,TX,4.25,-3.72);box(10,.08,.1,cove,TX,LV[8]+3.8,-3.7);
 
-// v29: instanced props
+// v30: instanced props
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function inst(g,mat,list,v=.3){const n=new THREE.InstancedMesh(g,mat,list.length),d=new THREE.Object3D(),k=new THREE.Color();list.forEach(([x,z],i)=>{d.position.set(x,0,z);d.scale.setScalar(1+rnd(-v,v)/2);d.rotation.y=v?rnd(0,6.28):0;d.updateMatrix();n.setMatrixAt(i,d.matrix);n.setColorAt(i,k.setScalar(v?rnd(.8,1.15):1))});n.frustumCulled=false;n.castShadow=v>0;n.receiveShadow=true;scene.add(n)}
 const up=(g,y,z=0)=>g.translate(0,y,z),C=(a,b,h,n=6)=>new THREE.CylinderGeometry(a,b,h,n),B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
@@ -201,14 +201,14 @@ const LP=[];for(let x=-195;x<195;x+=20)LP.push([x,13.2]);
 inst(up(C(.08,.1,5,8),2.5),grey,LP,0);inst(up(new THREE.SphereGeometry(.2,8,6),5.05),lamp,LP,0);
 inst(up(new THREE.LatheGeometry([[.45,0],[.34,.18],[.1,.3],[0,.32]].map(a=>new THREE.Vector2(...a)),10),5.1),M(0x30363d,{side:2}),LP,0);
 const BE=[[-30,34],[-42,34],[8,66],[18,66],[44,66]],wd=M(0x8a5a33,{});inst(up(B(2,.15,.6),.5),wd,BE,0);inst(up(B(2,.6,.1),.9,.3),wd,BE,0);
-// v29: cloth
+// v30: cloth
 const CU={value:0},CW={value:1};
 function flagCloth(w,h,o,x,y,z,p=scene,top=0){const mat=M(o.c||0xffffff,{side:2,map:o.map||null});mat.onBeforeCompile=q=>{q.uniforms.cT=CU;q.uniforms.cW=CW;q.vertexShader='uniform float cT,cW;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.z+=sin(uv.x*9.+uv.y*3.-cT*5.+position.x)*.2*cW*'+(top?'(1.-uv.y)':'uv.x')+';')};mat.customProgramCacheKey=()=>'cloth'+top;return add(new THREE.PlaneGeometry(w,h,14,5),mat,x,y,z,p)}
 const bdT=tex((g,w,h)=>{g.fillStyle='#006a4e';g.fillRect(0,0,w,h);g.fillStyle='#f42a41';g.beginPath();g.arc(w*.45,h/2,h/3,0,7);g.fill()},1,200,120);
 [[TX,LV[8]+15,-.5,scene],[72,13,-33,scene],[24,7,-20,scene],[0,10,-10.6,LN]].forEach(([x,y,z,p])=>{cyl(.06,.06,3.4,grey,x,y-.9,z,p);flagCloth(2.5,1.5,{map:bdT},x+1.3,y,z,p)});
 [16,26,53,63,73,83,93].forEach((x,i)=>flagCloth(7,1.3,{c:[0xd9483b,0x2a9d8f,0xe9a23b][i%3],map:TEX.fabric},x,3.2,24.9,scene,1).rotation.x=.9);
 
-// v29: gantries, striped median, zebra, bazar arch
+// v30: gantries, striped median, zebra, bazar arch
 {const gan=(x,z,r,front,back)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=r;scene.add(g);[-6.2,6.2].forEach(a=>cyl(.18,.22,6.6,grey,a,3.3,0,g));[6.6,5.1].forEach(y=>box(12.6,.15,.15,grey,0,y,0,g));[[front,.12,0],[back,-.12,Math.PI]].forEach(([t,d,ry])=>add(new THREE.PlaneGeometry(8,1.25),M(0xffffff,{map:sign(t,'#0b7a3b')}),0,5.85,d,g).rotation.y=ry)};
 gan(-45,20,-Math.PI/2,'জ্যাকব টাওয়ার ↑','চরফ্যাশন থানা ↑');gan(27,20,-Math.PI/2,'বেতুয়া লঞ্চ ঘাট →','জ্যাকব টাওয়ার ↑');gan(58,20,-Math.PI/2,'চরফ্যাশন বাজার ↑','বেতুয়া লঞ্চ ঘাট ←');gan(40,38,0,'চরফ্যাশন বাজার →','বেতুয়া লঞ্চ ঘাট ↑');
 const Y=[],K=[],Y2=[],K2=[],G=[];let n=0;
@@ -222,7 +222,7 @@ const a=new THREE.Shape();a.absarc(0,0,6.7,0,Math.PI,false);a.absarc(0,0,5.5,Mat
 add(new THREE.ExtrudeGeometry(a,{depth:.5,bevelEnabled:false,curveSegments:24}).translate(0,0,-.25),red2,10,4.6,20).rotation.y=Math.PI/2;
 [[-.3,-1],[.3,1]].forEach(([d,k])=>add(new THREE.PlaneGeometry(10,1.56),M(0xffffff,{map:sign('চরফ্যাশন বাজার — স্বাগতম','#b5179e','#fff')}),10+d,9,20).rotation.y=k*Math.PI/2)}
 
-// v29: landmark detail
+// v30: landmark detail
 {const many=(g,mat,list)=>{const n=new THREE.InstancedMesh(g,mat,list.length),d=new THREE.Object3D();list.forEach(([x,y,z,r=0],i)=>{d.position.set(x,y,z);d.rotation.y=r;d.updateMatrix();n.setMatrixAt(i,d.matrix)});n.frustumCulled=false;n.castShadow=true;scene.add(n)};
 const ribs=(x,y,z,r,sy,arc,mat,n)=>{const g=new THREE.Group(),q=new THREE.TorusGeometry(r,.11,5,28,arc);g.position.set(x,y,z);g.scale.y=sy;for(let i=0;i<n;i++)add(q,mat,0,0,0,g).rotation.set(0,i*6.283/n,1.5708-arc);scene.add(g)};
 const V=a=>a.map(p=>new THREE.Vector2(...p)),DY=LV[8]+5.6;
@@ -256,3 +256,17 @@ many(B(.6,.4,.5),M(0x1556c0,{}),SB);many(B(.6,.4,.5),M(0xd32f2f,{}),SR);
 const roofG=new THREE.CylinderGeometry(5,5,3.4,12,1,true,1.02,1.1).rotateZ(Math.PI/2),rw=M(0xf5f7fa,{side:2}),rb=M(0x1565c0,{side:2,roughness:.3});
 for(let i=0;i<10;i++)add(roofG,i%2?rw:rb,-7.3+i*3.4,1,-50);
 [[-12,-19],[28,-19],[-12,-53],[28,-53]].forEach(([x,z])=>{cyl(.15,.3,17,grey,x,8.5,z);box(2.4,1.4,.3,dark,x,17.4,z);const L=[];for(let i=0;i<8;i++)[-.2,.2].forEach(d=>L.push([x-.75+(i%4)*.5,17.1+(i/4|0)*.6,z+d]));many(B(.36,.4,.1),lamp,L)})}
+
+// v30: chunked vegetation, rocks, hills, ad banners
+const VEG=[];
+{const hit=(x,z)=>z>67||Math.abs(z-20)<8||Math.abs(x-40)<7||Math.abs(z+93)<6||(x>-32&&x<32&&z>-56&&z<14)||(x>-46&&x<0&&z>28&&z<52)||Math.hypot(x+55,z-42)<11||COL.some(b=>x>b.x0-1.2&&x<b.x1+1.2&&z>b.z0-1.2&&z<b.z1+1.2)||FLOORS.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||BLOCKS.some(([a,b,w,d])=>Math.abs(x-a)<w/2+1&&Math.abs(z-b)<d/2+1);
+const d=new THREE.Object3D(),k=new THREE.Color();
+const chunk=(g,mat,per,lo,hi)=>{for(let i=0;i<5;i++)for(let j=0;j<4;j++){const x0=-200+i*80,z0=-188+j*64,n=new THREE.InstancedMesh(g.clone(),mat,per);let c=0;for(let q=0;q<per;q++){const x=x0+Math.random()*80,z=z0+Math.random()*64;if(hit(x,z))continue;d.position.set(x,0,z);d.scale.setScalar(rnd(lo,hi));d.rotation.y=rnd(0,6.28);d.updateMatrix();n.setMatrixAt(c,d.matrix);n.setColorAt(c++,k.setHSL(rnd(-.02,.02)+.0,0,rnd(.6,1)))}n.count=c;n.userData={full:c,x:x0+40,z:z0+32};n.geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(x0+40,1,z0+32),54);scene.add(n);VEG.push(n)}};
+chunk(new THREE.ConeGeometry(.16,.55,3).translate(0,.27,0),M(0x5fa83a,{}),240,.6,1.6);
+chunk(new THREE.IcosahedronGeometry(.55,0).scale(1,.75,1).translate(0,.3,0),M(0x2f7d32,{flatShading:true}),34,.5,1.5);
+const rock=new THREE.DodecahedronGeometry(.45),p=rock.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=1+.35*Math.sin(x*9+y*7+z*5);p.setXYZ(i,x*f,y*f*.6,z*f)}rock.computeVertexNormals();
+const rm=M(0x8d8a80,{flatShading:true,roughness:.95});chunk(rock,rm,10,.3,.9);
+const RK=[];for(let x=-200;x<200;x+=1.9)if(Math.abs(x-30)>8&&Math.abs(x+55)>8)RK.push([x+rnd(-.6,.6),rnd(68.4,69.6)]);inst(rock,rm,RK,.9);
+const HL=[];for(let z=-180;z<50;z+=24)HL.push([-219,z],[219,z+9]);for(let x=-200;x<=200;x+=26)HL.push([x,-205]);
+inst(new THREE.SphereGeometry(16,14,8).scale(1,.32,1),M(0x4c8a3a,{}),HL,.5);
+[['নতুন সিম, ফ্রি ইন্টারনেট!','#d00000',-60,26.6],['ইলিশ মেলা — বেতুয়া ঘাট','#0353a4',-86,13],['চরফ্যাশন মিষ্টি ভান্ডার','#7b2cbf',80,13],['কোচিং ভর্তি চলছে','#007f5f',112,26.6]].forEach(([t,bg,x,z])=>{[-2.6,2.6].forEach(a=>cyl(.07,.07,4.4,grey,x+a,2.2,z));flagCloth(5,1.4,{map:sign(t,bg)},x,3.6,z,scene,1)})}
