@@ -1,4 +1,4 @@
-const CP={};function carPaint(c){if(!CP[c]){CP[c]=new THREE.MeshPhysicalMaterial({color:c,metalness:.65,roughness:.3,clearcoat:1,clearcoatRoughness:.08});if(CP[c].color.convertSRGBToLinear)CP[c].color.convertSRGBToLinear()}return CP[c]}
+const CP={};function carPaint(c){if(!CP[c]){CP[c]=new THREE.MeshPhysicalMaterial({color:c,metalness:.65,roughness:.3,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.35});if(CP[c].color.convertSRGBToLinear)CP[c].color.convertSRGBToLinear()}return CP[c]}
 let skin;
 const HM=[],human3=(color,n,o)=>{const m=new THREE.MeshPhysicalMaterial({color,metalness:0,envMapIntensity:.3,normalMap:n,...o});if(m.color&&m.color.convertSRGBToLinear)m.color.convertSRGBToLinear();m.n=n;HM.push(m);return m};
 const SKINS=[0xb97a50,0xa96d45,0xc68b62,0x9a603c].map(c=>human3(c,TEX.skinN,{roughness:.64,clearcoat:.08,clearcoatRoughness:.72,envMapIntensity:.42})),hairM=human3(0x17100c,TEX.hairN,{roughness:.42}),iris=human3(0x2a1608,null,{roughness:.04,envMapIntensity:1}),shadeM=human3(0x07090c,null,{roughness:.08,metalness:.6,clearcoat:1,envMapIntensity:1.2});

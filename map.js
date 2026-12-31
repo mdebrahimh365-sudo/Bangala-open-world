@@ -202,7 +202,7 @@ inst(up(C(.14,.24,6),3),M(0x8a6a48,{}),PL,.3);inst(up(frG,6.2),M(0x2f8a35,{side:
 inst(up(C(.07,.1,7),3.5),M(0x9a8a6a,{}),BN,.25);inst(up(frG.clone().scale(.45,.7,.45),2.2),M(0x3f9a3c,{side:2}),BN,.25);
 inst(up(B(1.3,.35,.9),.18),M(0xbfbfbf,{}),CC,.12);inst(up(new THREE.ConeGeometry(.16,.55,3),.3),M(0xa8c83e,{}),GR,.8);
 const LP=[];for(let x=-195;x<195;x+=20)LP.push([x+rnd(-.7,.7),13.2+rnd(-.15,.15)]);
-inst(up(C(.08,.1,5,8),2.5),grey,LP,0);inst(up(new THREE.SphereGeometry(.2,8,6),5.05),lamp,LP,0);
+inst(up(C(.08,.1,5,8),2.5),window.poleM=M(0x8f949a,{}),LP,0);inst(up(new THREE.SphereGeometry(.2,8,6),5.05),lamp,LP,0);
 inst(up(new THREE.LatheGeometry([[.45,0],[.34,.18],[.1,.3],[0,.32]].map(a=>new THREE.Vector2(...a)),10),5.1),M(0x30363d,{side:2}),LP,0);
 const BE=[[-30,34],[-42,34],[8,66],[18,66],[44,66]],wd=M(0x8a5a33,{});inst(up(B(2,.15,.6),.5),wd,BE,0);inst(up(B(2,.6,.1),.9,.3),wd,BE,0);
 // v30: cloth
