@@ -50,6 +50,15 @@ function unstick(p,ox,oz,r,v){for(let k=0;k<4;k++){const x=p.x+ox,z=p.z+oz,c=ove
 function move(o,dx,dz,r){const p=o.position,car=r>1,[list,pr]=car?probes(o):[[[0,0]],r];list.forEach(([a,b])=>unstick(p,a,b,pr,car));
 const hit=(x,z)=>list.some(([a,b])=>blocked(x+a,z+b,p.y,pr,car)),n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.25));
 for(let i=0;i<n;i++){const x=Math.max(-200,Math.min(200,p.x+dx/n));if(!hit(x,p.z))p.x=x;const z=Math.max(-175,Math.min(186,p.z+dz/n));if(!hit(p.x,z))p.z=z}}
+// v31: mosque shoe rack
+let bare=false,wasIn=false;
+const shoeBtn=document.createElement('button'),shoeTag=document.createElement('div');shoeBtn.id='shoe';shoeTag.id='barefoot';shoeTag.textContent='🦶 খালি পা';shoeBtn.hidden=shoeTag.hidden=true;document.body.append(shoeBtn,shoeTag);
+shoeBtn.onclick=()=>{bare=!bare;toast(bare?'জুতা তাকে রাখা হলো':'জুতা পরা হলো')};
+$('menu').addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
+ANIM.push(()=>{const p=me.position,on=!titled&&!CS&&!drive&&!BT.on,inside=on&&p.x>-5&&p.x<25&&p.z>-13&&p.z<6.8&&p.y>1,near=on&&p.x>1&&p.x<22&&p.z>=6.8&&p.z<13;
+if(inside&&!wasIn&&!bare){const m='মসজিদে ঢোকার আগে জুতা খুলে নিন';toast(m);SFX.say(m,1)}wasIn=inside;
+if(bare&&(drive||Math.hypot(p.x-10,p.z)>35)){bare=false;toast('জুতা পরা হলো')}
+shoeBtn.hidden=!(near||inside&&!bare&&p.z>3);shoeBtn.textContent=bare?'জুতা পরুন / Wear Shoes':'জুতা খুলুন / Take Off Shoes';shoeTag.hidden=!bare||titled});
 // keep the third-person camera in front of walls and above ground
 function camClip(){const p=me.position,c=cam.position,ay=p.y+1.4,N=40;for(let i=1;i<=N;i++){const k=i/N,x=p.x+(c.x-p.x)*k,y=ay+(c.y-ay)*k,z=p.z+(c.z-p.z)*k;if(COL.some(b=>!b.s&&!b.v&&x>b.x0-.2&&x<b.x1+.2&&z>b.z0-.2&&z<b.z1+.2&&y>b.y0&&y<b.y1+.2)){const s=Math.max(.04,(i-1.5)/N);c.set(p.x+(c.x-p.x)*s,ay+(c.y-ay)*s,p.z+(c.z-p.z)*s);break}}if(c.y<.4)c.y=.4}
 const mc=$('map').getContext('2d'),md=Math.min(devicePixelRatio||1,3);$('map').width=$('map').height=120*md;mc.scale(md,md);

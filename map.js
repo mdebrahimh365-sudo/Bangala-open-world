@@ -47,7 +47,7 @@ const TOP=LV[8];rail(TX+3.4,1,1.6,0,TOP);box(12,4,.1,glass,TX,TOP+2,-3.8);[-1,1]
 box(8,1,.2,sign('জ্যাকব টাওয়ার / JAKOB TOWER','#f4f4f4','#a87b10'),TX,4,3.4);
 // Two-storey mosque (10,-3)
 floor(10,-3,32,21,1.2,white);[[10.2,.4],[9.2,.8],[8.2,1.2]].forEach(([z,h])=>{floor(10,z,16,1.2,h,white);box(8,.05,1.1,red,10,h+.03,z)});
-box(29,.05,19,red,10,1.23,-3);
+box(29,.05,19,new THREE.MeshStandardMaterial({roughness:.95,map:tex((g,w,h)=>{g.fillStyle='#0b5d43';g.fillRect(0,0,w,h);for(let y=8;y<h;y+=56){g.fillStyle='#d4af37';g.fillRect(0,y,w,4);g.fillRect(0,y+46,w,2);g.strokeStyle='#e8c766';g.lineWidth=2;for(let x=6;x<w;x+=40){g.beginPath();g.moveTo(x,y+42);g.lineTo(x,y+22);g.quadraticCurveTo(x+14,y+2,x+28,y+22);g.lineTo(x+28,y+42);g.stroke()}}},1,640,448)}),10,1.23,-3);
 wall(-5,-3,.5,20,13,white,1.2);wall(25,-3,.5,20,13,white,1.2);wall(10,-13,30,.5,13,white,1.2);
 wall(.5,7,11,.5,13,white,1.2);wall(19.5,7,11,.5,13,white,1.2);wall(10,7,8,.5,5.6,white,8.6);
 slab(10,-9,30,8,7.2,red);slab(-2,1,6,12,7.2,red);slab(22,1,6,12,7.2,red);slab(10,5.5,18,3,7.2,red);
@@ -98,7 +98,7 @@ const cabs=[];for(let i=0;i<8;i++){box(12,.1,.1,grey,0,0,0,wheel).rotation.z=i*M
 ANIM.push(t=>{wheel.rotation.z=t*.3;cabs.forEach((c,i)=>{const a=t*.3+i*Math.PI/4;c.position.set(-35+6*Math.cos(a),7.4+6*Math.sin(a),40)})});
 [-1,1].forEach(s=>cyl(.2,.2,9,grey,-35+s*2,4,40).rotation.z=s*.45);
 const swing=new THREE.Group();swing.position.set(-24,3.5,40);scene.add(swing);box(.08,3,.08,black,-.6,-1.5,0,swing);box(.08,3,.08,black,.6,-1.5,0,swing);box(1.5,.15,.6,red,0,-3,0,swing);ANIM.push(t=>swing.rotation.x=Math.sin(t*2)*.5);
-board('শেখ রাসেল শিশু পার্ক',-30,3,29);posts(-30,28.8,3,3.6);posts(-24,40,3.5,.9);
+board('শেখ রাসেল শিশু পার্ক',-30,5.3,28.6);posts(-30,28.4,4.3,4.7);posts(-24,40,3.5,.9);
 // Betua Launch Ghat
 const wg=new THREE.PlaneGeometry(440,110,160,48);wg.rotateX(-Math.PI/2);add(wg,M(0x3c8fa8,{metalness:.4,roughness:.25,flatShading:true}),0,.2,125);
 ANIM.push(t=>{return;const p=wg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,Math.sin(p.getX(i)*.3+t*2)*.2+Math.cos(p.getZ(i)*.4+t)*.15);p.needsUpdate=true});
@@ -219,12 +219,12 @@ const Y=[],K=[],Y2=[],K2=[],G=[];let n=0;
 for(let x=-195;x<195;x+=1.2,n++){if(Math.abs(x-40)<10||Math.abs(x+5)<4||n%30>26)continue;(n%2?Y:K).push([x,20]);if(n%3==0)G.push([x,20])}
 for(let z=-165;z<62;z+=1.2,n++){if(Math.abs(z-20)<10||n%30>26)continue;(n%2?Y2:K2).push([40,z]);if(n%3==0)G.push([40,z])}
 const ym=M(0xffc400,{}),km=M(0x141414,{});[[Y,ym,1.2,.55],[K,km,1.2,.55],[Y2,ym,.55,1.2],[K2,km,.55,1.2]].forEach(([l,mt,w,d])=>inst(B(w,.22,d).translate(0,.11,0),mt,l,0));
-inst(new THREE.IcosahedronGeometry(.27,1).translate(0,.42,0),M(0x2f8f3a,{flatShading:true}),G,.3);
+inst(new THREE.IcosahedronGeometry(.27,1).translate(0,.23,0),M(0x2f8f3a,{flatShading:true}),G,.3);scene.children[scene.children.length-1].position.y=.22;
 for(let i=-3;i<=3;i++){[31,49].forEach(x=>off(box(2.6,.02,.6,paint,x,.065,20+i*1.2),3));[11,29].forEach(z=>off(box(.6,.02,2.6,paint,40+i*1.2,.07,z),3))}
-const red2=M(0xd62828),yel=M(0xffc400,{});[13.8,26.2].forEach(z=>{for(let i=0;i<6;i++)box(1,.8,1,i%2?yel:red2,10,.4+i*.8,z)});
+const red2=M(0xd62828),yel=M(0xffc400,{});[13.8,26.2].forEach(z=>{for(let i=0;i<6;i++)box(1,.8,1,i%2?yel:red2,47,.4+i*.8,z)});
 const a=new THREE.Shape();a.absarc(0,0,6.7,0,Math.PI,false);a.absarc(0,0,5.5,Math.PI,0,true);
-add(new THREE.ExtrudeGeometry(a,{depth:.5,bevelEnabled:false,curveSegments:24}).translate(0,0,-.25),red2,10,4.6,20).rotation.y=Math.PI/2;
-[[-.3,-1],[.3,1]].forEach(([d,k])=>add(new THREE.PlaneGeometry(10,1.56),M(0xffffff,{map:sign('চরফ্যাশন বাজার — স্বাগতম','#b5179e','#fff')}),10+d,9,20).rotation.y=k*Math.PI/2)}
+add(new THREE.ExtrudeGeometry(a,{depth:.5,bevelEnabled:false,curveSegments:24}).translate(0,0,-.25),red2,47,4.6,20).rotation.y=Math.PI/2;
+[[-.3,-1],[.3,1]].forEach(([d,k])=>add(new THREE.PlaneGeometry(10,1.56),M(0xffffff,{map:sign('চরফ্যাশন বাজার — স্বাগতম','#b5179e','#fff')}),47+d,9,20).rotation.y=k*Math.PI/2)}
 
 // v30: landmark detail
 {const many=(g,mat,list)=>{const n=new THREE.InstancedMesh(g,mat,list.length),d=new THREE.Object3D();list.forEach(([x,y,z,r=0],i)=>{d.position.set(x,y,z);d.rotation.y=r;d.updateMatrix();n.setMatrixAt(i,d.matrix)});n.frustumCulled=false;n.castShadow=true;scene.add(n)};
@@ -266,10 +266,30 @@ TR.forEach(([x,z])=>pillar(x,z,.25,5));PL.forEach(([x,z])=>pillar(x,z,.22,5));BN
 BE.forEach(([x,z])=>solid(x-1,x+1,z-.3,z+.4,1));
 [-1,1].forEach(q=>solid(Math.min(TX+q*6.2,TX+q*10.8),Math.max(TX+q*6.2,TX+q*10.8),-3,2));
 for(let i=0;i<64;i++){const q=i*6.283/64,x=Math.sin(q),z=Math.cos(q);if(z<=.82)pillar(TX+x*11.4,z*11.4,.45,1.1)}
-[13.8,26.2].forEach(z=>pillar(10,z,.5,4.8));[-4.3,4.3].forEach(d=>pillar(TX+d,5.5,.2,2.4));
+[13.8,26.2].forEach(z=>pillar(47,z,.5,4.8));[-4.3,4.3].forEach(d=>pillar(TX+d,5.5,.2,2.4));
 for(let i=0;i<6;i++)pillar(-52+i*2.8,3.8,.35,5);[-37,-33].forEach(x=>pillar(x,40,.3,7));
 SHOPS.forEach(([x,z])=>{solid(x-2.5,x+2.5,z+1.1,z+2.1,1.1);solid(x-4.15,x+4.15,z-3.5,z+3.65,4,1)});
 solid(26.85,35.15,-12,0,4,1);solid(-6,26,-13.5,10.8,4,1);
+// v31: mosque interior
+{const gold2=M(0xd4af37,{metalness:.8,roughness:.3}),wd=M(0x7a4a24),glow=M(0xffd98a,{emissive:0xffb347,emissiveIntensity:1.1}),deep=M(0x083d2c);
+box(3,3.6,.1,deep,10,3.05,-12.7);[-1.6,1.6].forEach(d=>cyl(.14,.14,3.6,gold2,10+d,3.05,-12.55));add(new THREE.TorusGeometry(1.6,.14,8,24,Math.PI),gold2,10,4.85,-12.55);
+for(let i=0;i<3;i++)box(1.4,.35*(i+1),.55,wd,14.5,1.25+.175*(i+1),-11-i*.55);box(1.4,1.2,.1,wd,14.5,2.9,-12.5);solid(13.8,15.2,-12.6,-10.7,3);
+board('الله',5.5,4.2,-12.65,3.4,'#0a6b3b');board('مُحَمَّد',18.5,4.2,-12.65,3.4,'#0a6b3b');
+cyl(.04,.04,8,gold2,10,10.2,-2);[[1.5,6.1],[.8,6.8]].forEach(([r,y])=>{add(new THREE.TorusGeometry(r,.07,8,32).rotateX(Math.PI/2),gold2,10,y,-2);for(let i=0;i<8;i++){const a=i*Math.PI/4;ball(.14,glow,10+Math.cos(a)*r,y+.18,-2+Math.sin(a)*r)}});ball(.35,glow,10,6,-2);
+const lt=new THREE.PointLight(0xffc27a,.7,20);lt.position.set(10,5.6,-4);scene.add(lt);
+const fans=[3,10,17].map(x=>{cyl(.04,.04,.8,iron,x,6.7,-9);const f=new THREE.Group();f.position.set(x,6.3,-9);scene.add(f);for(let i=0;i<3;i++){const h=new THREE.Group();h.rotation.y=i*2.094;f.add(h);box(1.1,.04,.28,wd,.65,0,0,h)}return f});ANIM.push(t=>fans.forEach(f=>f.rotation.y=t*2.5));
+// shoe rack
+[.15,.55,.95].forEach(y=>box(1.4,.07,.5,wd,19.6,y,9.8));[-.68,.68].forEach(d=>box(.07,1.05,.5,wd,19.6+d,.52,9.8));
+for(let i=0;i<8;i++)box(.2,.13,.38,M([0x222222,0x6b3f1d,0x1f3a68][i%3]),19.15+(i%4)*.3,i<4?.25:.65,9.8);board('জুতার তাক',19.6,1.5,9.8,1.8);solid(18.9,20.3,9.55,10.05,1.1)}
+// v31: park wall, paths, rides
+{const wh=M(0xf2f2ee),gr=M(0x1f7a45),brick=M(0xb8704f,{map:TEX.tile}),wd=M(0x8a5a33);
+const fence=(x0,z0,x1,z1)=>{const w=Math.abs(x1-x0)||.3,d=Math.abs(z1-z0)||.3,x=(x0+x1)/2,z=(z0+z1)/2,L=Math.max(w,d),n=Math.ceil(L/.8);box(w,.55,d,wh,x,.28,z);box(w>d?w:.1,.08,w>d?.1:d,gr,x,1.25,z);for(let i=0;i<=n;i++)box(.07,.75,.07,gr,x0+(x1-x0)*i/n,.9,z0+(z1-z0)*i/n);solid(x-w/2,x+w/2,z-d/2,z+d/2,1.3)};
+fence(-46,29,-34.5,29);fence(-25.5,29,0,29);fence(-46,29,-46,53);fence(-46,53,0,53);fence(0,29,0,38);fence(0,42.5,0,53);
+[[-30,37.5,2.4,17],[-21,46,42,2.2],[-3,40.2,6,2.4],[-3,43.5,2.2,5]].forEach(([x,z,w,d])=>off(box(w,.04,d,brick,x,.045,z),2));
+const see=new THREE.Group();see.position.set(-18,.75,49.5);scene.add(see);box(2,.14,.45,red,-1,0,0,see);box(2,.14,.45,M(0x1976d2),1,0,0,see);[-1.7,1.7].forEach(x=>box(.08,.5,.5,gold,x,.3,0,see));cyl(.15,.45,.75,M(0xffc400),-18,.37,49.5);ANIM.push(t=>see.rotation.z=Math.sin(t*1.6)*.22);solid(-20,-16,49.2,49.8,1);
+[[-40,49.5],[-8,49.5]].forEach(([x,z])=>{box(4,.3,2,M(0x6b3f1d),x,.15,z);for(let i=0;i<21;i++)ball(.17,M([0xe91e63,0xffeb3b,0xff5722,0x9c27b0][i%4]),x-1.7+(i%7)*.56,.45,z-.55+(i/7|0)*.55);solid(x-2,x+2,z-1,z+1,.8)});
+[[-32,31],[-28,31],[-22,44.3],[-38,44.3],[-4,47.8]].forEach(([x,z])=>{cyl(.06,.09,3,gr,x,1.5,z);ball(.22,lamp,x,3.15,z);pillar(x,z,.12,3)});
+[[-12,50.5],[-27,50.5],[-35,50.5]].forEach(([x,z],i)=>{bench(x,z);solid(x-1,x+1,z-.3,z+.4,1);cyl(.05,.05,2.5,grey,x+1.5,1.25,z);add(new THREE.ConeGeometry(1.4,.6,10),M([0xe53935,0x1e88e5,0xfdd835][i]),x+1.5,2.7,z);pillar(x+1.5,z,.1,2.5)})}
 // v30: chunked vegetation, rocks, hills, ad banners
 const VEG=[];
 {const hit=(x,z)=>z>67||Math.abs(z-20)<8||Math.abs(x-40)<7||Math.abs(z+93)<6||(x>-32&&x<32&&z>-56&&z<14)||(x>-46&&x<0&&z>28&&z<52)||Math.hypot(x+55,z-42)<11||COL.some(b=>x>b.x0-1.2&&x<b.x1+1.2&&z>b.z0-1.2&&z<b.z1+1.2)||FLOORS.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||BLOCKS.some(([a,b,w,d])=>Math.abs(x-a)<w/2+1&&Math.abs(z-b)<d/2+1);
