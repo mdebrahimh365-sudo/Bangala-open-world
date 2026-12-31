@@ -158,7 +158,7 @@ box(1.4,.2,1.4,red,-44,2.9,30);[-.6,.6].forEach(d=>cyl(.08,.08,3,grey,-44+d,1.5,
 const merry=new THREE.Group();merry.position.set(-18,0,47);scene.add(merry);cyl(2.6,2.6,.3,red,0,.25,0,merry);cyl(.15,.15,3,gold,0,1.7,0,merry);add(new THREE.ConeGeometry(2.8,1,12),blue,0,3.6,0,merry);
 for(let i=0;i<4;i++){const x=Math.cos(i*1.57)*1.8,z=Math.sin(i*1.57)*1.8;cyl(.05,.05,2.6,grey,x,1.6,z,merry);ball(.35,white,x,.8,z,merry)}
 ANIM.push(t=>merry.rotation.y=t*1.2);
-function boat(x,z){const g=new THREE.Group();g.position.set(x,.35,z);scene.add(g);BOATS.push(g);add(geo('hull',()=>{const q=new THREE.Shape();q.moveTo(0,-2);q.quadraticCurveTo(1.6,0,0,2);q.quadraticCurveTo(-1.6,0,0,-2);return new THREE.ExtrudeGeometry(q,{depth:.55,bevelEnabled:false}).rotateX(Math.PI/2).translate(0,.55,0)}),M(0x70431f),0,-.3,0,g);box(1.3,.1,.4,gold,0,.35,0,g);return g}
+function boat(x,z){const g=new THREE.Group();g.position.set(x,.35,z);scene.add(g);ball(1,M(0x70431f),0,0,0,g).scale.set(.85,.4,2);box(1.3,.1,.4,gold,0,.35,0,g);return g}
 const sail=(b,ex,ok)=>({x:ex[0],z:ex[2],ex,f(dt){const go=(keys.KeyW||0)-(keys.KeyS||0)-my;b.rotation.y-=(mx+(keys.KeyD||0)-(keys.KeyA||0))*dt*1.5;
 const x=b.position.x+Math.sin(b.rotation.y)*go*5*dt,z=b.position.z+Math.cos(b.rotation.y)*go*5*dt;if(ok(x,z)){b.position.x=x;b.position.z=z}me.position.set(b.position.x,.2,b.position.z);me.rotation.y=b.rotation.y;sit()}});
 const RIDES=[{x:-35,z:43,ex:[-35,0,43],start(){this.c=cabs.reduce((a,c)=>c.position.y<a.position.y?c:a);this.t=this.n=0},f(dt){const q=this.c.position;me.position.set(q.x,q.y-.4,q.z);sit();this.t+=dt;if(this.t>.45){this.t=0;SFX.tone([523,659,784,1047][this.n++%4],.35,.09)}}},
@@ -247,38 +247,21 @@ vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=proje
 fragmentShader:'uniform vec3 top,hor,sunC,dir;varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix(hor,top,pow(max(n.y,0.),.5));float s=max(dot(n,dir),0.);c+=sunC*(pow(s,600.)+.22*pow(s,8.));gl_FragColor=vec4(c,1.);}'}));
 sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);
 const WU={time:{value:0},deep:col(0x0f4f5c),sky:SU.hor,sunC:SU.sunC,dir,fogColor:col(0xbfdcf0),fogDensity:{value:.006},fogNear:{value:1},fogFar:{value:200}};
-const WV=[[1,.2,34,.1],[.6,1,22,.07],[-.7,.7,15,.05],[.2,-1,12,.03]].map(([x,z,L,A])=>{const l=Math.hypot(x,z),k=6.283/L;return{x:x/l,z:z/l,k,A,s:Math.sqrt(9.8*k)}});
-Object.assign(WU,{hq:{value:1},env:{value:null},refl:{value:0}});
-const shore=z=>{const q=Math.max(0,Math.min(1,(z-70)/10));return q*q*(3-2*q)};
-function waveH(x,z,T){let px=x,pz=z,y=0;const n=WU.hq.value?4:2,a=shore(z);for(let j=0;j<3;j++){let dx=0,dz=0;y=0;for(let i=0;i<n;i++){const w=WV[i],f=w.k*(w.x*px+w.z*pz)-w.s*T;dx+=.7*w.A*a*w.x*Math.cos(f);dz+=.7*w.A*a*w.z*Math.cos(f);y+=w.A*a*Math.sin(f)}px=x-dx;pz=z-dz}return y}
-const gw=WV.map((w,i)=>`W(vec2(${w.x.toFixed(4)},${w.z.toFixed(4)}),${w.k.toFixed(4)},${w.A.toFixed(3)},${w.s.toFixed(4)},${i<2?'1.':'hq'});`).join('');
-const waterMat=pond=>new THREE.ShaderMaterial({uniforms:{...WU,pond:{value:pond}},fog:true,vertexShader:`uniform float time,hq,pond;varying vec3 w,N;varying vec2 u;
+const waterMat=pond=>new THREE.ShaderMaterial({uniforms:{...WU,pond:{value:pond}},fog:true,vertexShader:`uniform float time;varying vec3 w;varying vec2 u;
 #include <fog_pars_vertex>
-vec3 p,o;float a;
-void W(vec2 d,float k,float A,float s,float on){float f=k*dot(d,o.xz)-s*time,H=A*a*on;p.xz+=.7*H*d*cos(f);p.y+=H*sin(f);N.xz-=d*k*H*cos(f);N.y-=.7*k*H*sin(f);}
-void main(){u=uv;o=p=(modelMatrix*vec4(position,1.)).xyz;N=vec3(0.,1.,0.);a=mix(smoothstep(70.,80.,o.z),.15,pond);${gw}w=p;vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
+void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.);p.y+=sin(p.x*.3+time*2.)*.06+cos(p.z*.4+time)*.05;w=p.xyz;vec4 mvPosition=viewMatrix*p;gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
-}`,fragmentShader:`uniform float time,pond,refl;uniform vec3 deep,sky,sunC,dir;uniform samplerCube env;varying vec3 w,N;varying vec2 u;
+}`,fragmentShader:`uniform float time,pond;uniform vec3 deep,sky,sunC,dir;varying vec3 w;varying vec2 u;
 #include <fog_pars_fragment>
-void main(){vec3 n=normalize(N+vec3(cos(w.x*1.3+time*1.7)*.07+cos((w.x+w.z)*2.9-time*2.3)*.04,0.,cos(w.z*1.7+time*1.3)*.07+cos((w.x-w.z)*3.7+time*3.)*.04));vec3 v=normalize(cameraPosition-w),r=reflect(-v,n);r.y=abs(r.y);
-float f=pow(1.-max(dot(n,v),0.),4.);vec3 rc=mix(sky,pow(textureCube(env,r).rgb,vec3(.4545)),refl);vec3 c=mix(deep,rc,clamp(.1+.9*f,0.,1.));c+=sunC*(pow(max(dot(r,dir),0.),220.)*1.4+pow(max(dot(r,dir),0.),24.)*.12);
+void main(){vec3 n=normalize(vec3(-(cos(w.x*1.3+time*1.7)*.12+cos((w.x+w.z)*2.9-time*2.3)*.07),1.,-(cos(w.z*1.7+time*1.3)*.12+cos((w.x-w.z)*3.7+time*3.)*.06)));vec3 v=normalize(cameraPosition-w);
+float f=.04+.96*pow(1.-max(dot(n,v),0.),5.);vec3 c=mix(deep,sky,clamp(f+.12,0.,1.))+sunC*pow(max(dot(reflect(-dir,n),v),0.),160.);
 float e=mix(smoothstep(73.5,70.,w.z),smoothstep(.43,.5,length(u-.5)),pond);c=mix(c,vec3(.92),e*(.5+.5*sin(w.x*3.+w.z*4.+time*3.)));gl_FragColor=vec4(c,1.);
 #include <fog_fragment>
 }`});
-let cubeRT=null,cubeCam=null;
-function capture(){WU.hq.value=level>0?1:0;WU.refl.value=0;if(level<2)return;try{if(!cubeCam){cubeRT=new THREE.WebGLCubeRenderTarget(128);cubeCam=new THREE.CubeCamera(1,300,cubeRT);cubeCam.position.set(-12,5,80)}const hid=[];scene.traverse(o=>{if(o.material&&o.material.uniforms&&o.material.uniforms.pond&&o.visible){o.visible=false;hid.push(o)}});const at=sky.position.clone();sky.position.copy(cubeCam.position);cubeCam.update(ren,scene);sky.position.copy(at);hid.forEach(o=>o.visible=true);WU.env.value=cubeRT.texture;WU.refl.value=.65}catch(e){console.warn(e)}}
-const grade=document.createElement('div');grade.id='grade';document.body.append(grade);
-ANIM.push(T=>{CU.value=T;CW.value=level?($('time').value=='Rain'?2.4:1):0;BOATS.forEach(q=>{if(q.position.z>70)q.position.y=.35+waveH(q.position.x,q.position.z,T)});const p=LN.position,y=LN.rotation.y,fx_=Math.sin(y),fz=Math.cos(y),H=(a,b)=>waveH(p.x+a,p.z+b,T);p.y=H(0,0)*.5;LN.rotation.order='YXZ';LN.rotation.x=-(H(fx_*8,fz*8)-H(-fx_*8,-fz*8))/24;LN.rotation.z=(H(fz*3,-fx_*3)-H(-fz*3,fx_*3))/12});
 const river=waterMat(0),pondMat=waterMat(1);scene.children.forEach(m=>{if(m.geometry===wg)m.material=river;else if(m.material===water)m.material=pondMat;else return;m.receiveShadow=m.castShadow=false});
 function surface(m,t,k){if(!m)return;m.map=t;m.normalMap=normalMap(t,k);m.needsUpdate=true}
 surface(TEX.road.mm,TEX.road,2.5);if(TEX.road.mm){TEX.road.mm.roughnessMap=TEX.wet;TEX.road.mm.roughness=1}
 surface(grey,TEX.concrete,2);surface(M(0x8c3b2e),TEX.tin,3);surface(M(0xb5533c),TEX.brick,3);
-[[M(0x8c3b2e),TEX.tin],[M(0xb5533c),TEX.brick],[grey,TEX.concrete]].forEach(([q,x])=>{q.roughnessMap=roughFrom(x,.55,.95);q.roughness=1});
-if(TEX.tile.mm)Object.assign(TEX.tile.mm,{roughness:.25,bumpMap:roughFrom(TEX.tile,0,1),bumpScale:.02});
-[M(0x8a5a2b),M(0x9c7a55)].forEach(q=>{q.normalMap=normalMap(TEX.wood,1.5);q.needsUpdate=true});
-const lane=new THREE.MeshStandardMaterial({color:0x08090a,transparent:true,opacity:.28,roughness:.95}),puddle=new THREE.MeshStandardMaterial({color:0x1a222a,transparent:true,opacity:.55,roughness:.04,metalness:.8});
-[-2.6,-1.3,1.3,2.6].forEach(d=>{off(box(400,.004,.55,lane,0,.043,20+d),2);off(box(.55,.004,235,lane,40+d,.048,-52),3)});
-[[38,23],[41,48],[39,60],[43,64]].forEach(([x,z])=>off(add(new THREE.CircleGeometry(1.5,20).rotateX(-Math.PI/2),puddle,x,.056,z),4).scale.z=.6);
 const cc=M(0xbfbfbf,{roughness:.7});surface(cc,TEX.cc,3);cc.roughnessMap=TEX.wet;[[-95.5,247],[125.5,187]].forEach(([x,w])=>box(w,.3,1.4,cc,x,.15,70.6));
 const dotT=tex((g,w)=>{const q=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);q.addColorStop(0,'#fff');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,w)},1,64,64);
 const spr=(color,size,x,y,z,p=scene,add=true)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dotT,color,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));s.scale.set(size,size,1);s.position.set(x,y,z);p.add(s);return s};
@@ -291,7 +274,7 @@ let composer=null,bloomOn=false,ck='',pi=0,envRT=null,level=1,tm='Day';
 function makeBloom(){try{const rt=ren.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(vw,vh):undefined;composer=new THREE.EffectComposer(ren,rt);[composer.renderTarget1,composer.renderTarget2].forEach(t=>t.texture.encoding=THREE.sRGBEncoding);composer.addPass(new THREE.RenderPass(scene,cam));const b=new THREE.UnrealBloomPass(new THREE.Vector2(vw,vh),.4,.4,.86);b.basic.toneMapped=false;composer.addPass(b)}catch(e){console.warn(e);composer=null}}
 function makeEnv(){try{if(envRT)envRT.dispose();envRT=null;if(level){const s=new THREE.Scene();s.add(new THREE.Mesh(sky.geometry,sky.material));const g=new THREE.PMREMGenerator(ren);envRT=g.fromScene(s,0,1,200);g.dispose()}scene.environment=envRT?envRT.texture:null}catch(e){console.warn(e);scene.environment=null}}
 function fx(){level=saver?0:{low:0,med:1,auto:1,high:2,ultra:3}[gfx];const v=$('time').value;tm=PAL[v]?v:'Day';const [top,hor,sc,exp,den]=PAL[tm];
-SU.top.value.set(top);SU.hor.value.set(hor);SU.sunC.value.set(sc);makeEnv();capture();grade.dataset.t=level?tm:'';
+SU.top.value.set(top);SU.hor.value.set(hor);SU.sunC.value.set(sc);makeEnv();
 if(!scene.fog||!scene.fog.isFogExp2){const old=fx.c||hor;scene.fog=new THREE.FogExp2(old,den)}fx.c=hor;ren.toneMappingExposure=exp;if(envRT)hemi.intensity=tm=='Night'?.25:.45;
 const n=level==3?2048:1024;sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28});sun.shadow.camera.updateProjectionMatrix&&sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
 HM.forEach(m=>{m.normalMap=level?m.n:null;m.needsUpdate=true});bloomOn=level>1;if(bloomOn&&!composer)makeBloom();rain.geometry.setDrawRange&&rain.geometry.setDrawRange(0,[600,1600,2600,3600][level])}
@@ -453,7 +436,7 @@ function back(){if(CS)$('skip').onclick();else if(!big.hidden)closeMap();else if
 const arm=()=>{if(!armed&&!titled){armed=1;history.pushState({g:1},'')}};$('play').addEventListener('click',arm);addEventListener('pointerdown',arm,true);
 addEventListener('popstate',()=>{if(armed){armed=0;back()}});addEventListener('keydown',e=>{if(e.key=='Escape'&&!titled)back()});
 window.Capacitor?.Plugins?.App?.addListener('backButton',()=>titled?window.Capacitor.Plugins.App.exitApp():back());
-el('button','about','ℹ️ About / Privacy Policy',$('menu')).onclick=()=>{$('menu').hidden=true;pop('চরফ্যাশন ওপেন ওয়ার্ল্ড v27\n\nPrivacy Policy: The game has no account, ads or analytics, and does not ask for your location. Progress, settings and nickname are stored on this device; clearing app data deletes them. In Online mode, your nickname, chat messages, character position and IP address are shared with players in your room, and the PeerJS connection and relay servers receive connection data. If you turn the mic on, your voice is sent live to the players in your room; the game does not record it. PeerJS loads from unpkg. Three.js and fonts load from jsDelivr, cdnjs and Google Fonts, which receive normal web request data such as your IP address. Spoken lines use your device’s text-to-speech engine, which may process text online. Contact: the developer email on the store listing.\n\nCredits: Three.js (MIT), Hind Siliguri (OFL).',[])};
+el('button','about','ℹ️ About / Privacy Policy',$('menu')).onclick=()=>{$('menu').hidden=true;pop('চরফ্যাশন ওপেন ওয়ার্ল্ড v26\n\nPrivacy Policy: The game has no account, ads or analytics, and does not ask for your location. Progress, settings and nickname are stored on this device; clearing app data deletes them. In Online mode, your nickname, chat messages, character position and IP address are shared with players in your room, and the PeerJS connection and relay servers receive connection data. If you turn the mic on, your voice is sent live to the players in your room; the game does not record it. PeerJS loads from unpkg. Three.js and fonts load from jsDelivr, cdnjs and Google Fonts, which receive normal web request data such as your IP address. Spoken lines use your device’s text-to-speech engine, which may process text online. Contact: the developer email on the store listing.\n\nCredits: Three.js (MIT), Hind Siliguri (OFL).',[])};
 el('button','safe','🛟 গ্রাফিক্স রিসেট / Safe Mode',$('menu')).onclick=()=>{gfx=$('q').value='low';saver=true;scale=1;try{localStorage.setItem('charfasson_gfx',JSON.stringify({gfx,saver}))}catch(e){}applyGfx();toast('Safe Mode চালু')};
 // v19
 let swim=false,dance=0,kickV=[0,0,0],bizT=0,fightT=0,smokeT=0,si2=0,pal=null;stats.till=stats.till||0;
@@ -693,7 +676,7 @@ if(fuel>prevFuel+.001&&Date.now()>chimeAt){chimeAt=Date.now()+(fuel>=100?0:900);
 if(drive){const v=ride;if(!v.ind){const L={bus:3.6,bike:.95,car:1.85,micro:2.15}[v.kind]||1.45,x=v.kind=='bike'?.3:.75;v.ind=[1,-1].map(s=>[L,-L].map(z=>spr(0xffa000,.65,s*x,.85,z,v)))}
 const steer=mx+(keys.KeyD||0)-(keys.KeyA||0),blink=Math.abs(steer)>.6&&Math.abs(speed)>1&&t%.6<.35;v.ind.forEach((side,i)=>side.forEach(s=>s.visible=blink&&(i?steer>0:steer<0)))}
 [...parked,...traffic.map(o=>o.v)].forEach(v=>{if(v.ind&&(!drive||v!==ride))v.ind.flat().forEach(s=>s.visible=false)})}
-// v27 map: pan, zoom, GPS route
+// v26 map: pan, zoom, GPS route
 let mcx=0,mcz=5,mzoom=1,pinch=0,track26=0,beat26=0,beatAt=0,netAt=0;const ptrs=new Map();
 const RD=(x,z)=>[{r:'a',x:Math.max(-195,Math.min(195,x)),z:20},{r:'b',x:40,z:Math.max(-169,Math.min(65,z))},{r:'c',x:Math.max(-195,Math.min(140,x)),z:-100}].sort((p,q)=>Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z))[0];
 function routeTo(f,t){if((f[1]>100)!=(t[1]>100)){const n=f[1]>100;return [...routeTo(f,n?[30,158]:[30,68]),...routeTo(n?[30,68]:[30,158],t)]}
