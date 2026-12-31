@@ -72,3 +72,9 @@ body.online #top{grid-template-columns:repeat(10,34px);gap:3px}body.online #top 
 #big canvas{touch-action:none}#mtools{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#mtools button{min-width:44px;min-height:40px}#mtools button[hidden],#mdist[hidden]{display:none}
 #mdist{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;border-radius:12px;background:#062f24e6;color:#ffe600;font:700 15px 'Hind Siliguri',sans-serif;pointer-events:none}
 #lbar{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:50;display:flex;gap:8px;white-space:nowrap}#lbar[hidden],#asail[hidden]{display:none}body.photo #lbar,body:not(.playing) #lbar{display:none!important}
+
+#grade{position:fixed;inset:0;z-index:2;pointer-events:none;mix-blend-mode:soft-light}
+#grade[data-t=Day]{background:linear-gradient(rgba(0,190,200,.3),rgba(255,190,90,.3))}
+#grade[data-t=Sunset]{background:linear-gradient(rgba(255,140,40,.55),rgba(90,40,160,.55))}
+#grade[data-t=Night]{background:linear-gradient(rgba(30,40,140,.55),rgba(255,170,80,.25))}
+#grade[data-t=Rain]{background:rgba(110,135,150,.55)}

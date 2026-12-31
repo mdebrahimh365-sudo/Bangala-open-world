@@ -15,7 +15,7 @@ const paint=M(0xf4f4f4),lamp=M(0xffeeaa,{emissive:0xffcc55,emissiveIntensity:0})
 off(box(400,.04,9,TEX.road,0,.02,20),1);off(box(9,.05,235,TEX.road,40,.025,-52),2);
 [[-82,234],[122,154]].forEach(([x,w])=>[14.6,25.4].forEach(z=>box(w,.08,1.8,grey,x,.04,z)));
 for(let i=-3;i<=3;i++)off(box(3,.02,.6,paint,-5,.05,20+i*1.2),3);
-for(let x=-195;x<195;x+=20){cyl(.08,.1,5,grey,x,2.5,13.2);ball(.22,lamp,x,5.1,13.2)}
+for(let x=-195;x<195;x+=20){}
 const posts=(x,z,h,d)=>[-d,d].forEach(s=>cyl(.1,.1,h,grey,x+s,h/2,z));
 for(let x=-195;x<200;x+=10)off(box(3,.02,.25,paint,x,.06,20),3);
 function board(t,x,y,z,w=8,bg){const tx=sign(t,bg),n=M(0xffffff,{map:tx,emissiveMap:tx,emissive:0xffffff,emissiveIntensity:0});NEON.push(n);box(w,w/6.4,.2,n,x,y,z)}
@@ -57,7 +57,7 @@ add(new THREE.ExtrudeGeometry(arch,{depth:.9,bevelEnabled:false}),white,10,1.2,6
 [-6.5,6.5].forEach(d=>box(1.3,12,.2,blue,10+d,7.4,7.35));
 for(let z=-10;z<=4;z+=3.5)[-5.3,25.3].forEach(x=>[4.5,10.5].forEach(y=>box(.1,3,1.4,dark,x,y,z)));
 cyl(8,8,1.6,white,10,15.6,-3);add(new THREE.SphereGeometry(7.8,20,10,0,6.3,0,1.75),blue,10,17.7,-3);cyl(.12,.12,3,gold,10,26.8,-3);
-[-4,24].forEach(x=>[-12,6].forEach(z=>{cyl(1,1,3,white,x,16.3,z);add(new THREE.SphereGeometry(1.1,12,8),blue,x,18.3,z)}));
+[-4,24].forEach(x=>[-12,6].forEach(z=>{cyl(1,1,3,white,x,16.3,z);add(new THREE.LatheGeometry([[0,-.2],[1,-.1],[1.3,.4],[1,.95],[.4,1.3],[0,1.8]].map(a=>new THREE.Vector2(...a)),16),blue,x,18.3,z)}));
 board('চরফ্যাশন কেন্দ্রীয় খাসমহল জামে মসজিদ',10,16,7.4,14);
 // Stadium behind mosque
 off(add(new THREE.PlaneGeometry(34,21),TEX.pitch,8,.08,-35),2).rotation.x=-Math.PI/2;
@@ -96,8 +96,8 @@ ANIM.push(t=>{wheel.rotation.z=t*.3;cabs.forEach((c,i)=>{const a=t*.3+i*Math.PI/
 const swing=new THREE.Group();swing.position.set(-24,3.5,40);scene.add(swing);box(.08,3,.08,black,-.6,-1.5,0,swing);box(.08,3,.08,black,.6,-1.5,0,swing);box(1.5,.15,.6,red,0,-3,0,swing);ANIM.push(t=>swing.rotation.x=Math.sin(t*2)*.5);
 board('শেখ রাসেল শিশু পার্ক',-30,3,29);posts(-30,28.8,3,3.6);posts(-24,40,3.5,.9);
 // Betua Launch Ghat
-const wg=new THREE.PlaneGeometry(440,110,80,28);wg.rotateX(-Math.PI/2);add(wg,M(0x3c8fa8,{metalness:.4,roughness:.25,flatShading:true}),0,.2,125);
-ANIM.push(t=>{const p=wg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,Math.sin(p.getX(i)*.3+t*2)*.2+Math.cos(p.getZ(i)*.4+t)*.15);p.needsUpdate=true});
+const wg=new THREE.PlaneGeometry(440,110,160,48);wg.rotateX(-Math.PI/2);add(wg,M(0x3c8fa8,{metalness:.4,roughness:.25,flatShading:true}),0,.2,125);
+ANIM.push(t=>{return;const p=wg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,Math.sin(p.getX(i)*.3+t*2)*.2+Math.cos(p.getZ(i)*.4+t)*.15);p.needsUpdate=true});
 floor(30,68,60,5,.6,grey);floor(30,74,3,8,.6,M(0x8a6a44));board('বেতুয়া লঞ্চ ঘাট ও প্রশান্তি পার্ক',22,3,66,5);posts(22,65.8,3,2.2);
 COL.push({x0:-220,x1:28.5,z0:71,z1:160,y0:-1,y1:9},{x0:31.5,x1:220,z0:71,z1:160,y0:-1,y1:9});
 const LN=new THREE.Group(),LC=[],LF=[];LN.position.set(30,0,82);LN.rotation.y=Math.PI/2;scene.add(LN);
@@ -149,12 +149,13 @@ box(44,.05,24,grey,6,.03,-78);[-14,26].forEach(x=>[-70,-88].forEach(z=>wall(x,z,
 [-35,-27].forEach(x=>[-83,-75].forEach(z=>wall(x,z,.3,.3,4,white)));box(10,.4,10,red,-31,4.2,-79);[-33,-29].forEach(x=>wall(x,-79,.7,.5,1.3,gold));board('পেট্রোল ও CNG স্টেশন',-31,5,-73.8);
 add(new THREE.TorusGeometry(4,.3,8,24,3.14),red,-30,0,29);
 function bench(x,z){box(2,.15,.6,M(0x8a5a33),x,.5,z);box(2,.6,.1,M(0x8a5a33),x,.9,z+.3)}
-[[-30,34],[-42,34],[8,66],[18,66],[44,66]].forEach(a=>bench(...a));
+[[-30,34],[-42,34],[8,66],[18,66],[44,66]].forEach(()=>0);
 [13,23,39,52].forEach((x,i)=>{cyl(.05,.05,2.4,grey,x,1.8,67);add(new THREE.ConeGeometry(1.6,.7,10),i%2?red:blue,x,3.2,67)});
 const water=M(0x2f8fb0,{metalness:.4,roughness:.2});
-function pond(x,z,n){cyl(n+.5,n+.5,.06,M(0x8a6a44),x,.03,z);cyl(n,n,.08,water,x,.05,z);box(3,.2,2,grey,x,.1,z+n)}
+function pond(x,z,n){cyl(n+.5,n+.5,.06,M(0x8a6a44),x,.03,z);add(new THREE.RingGeometry(.01,n,32,6).rotateX(-Math.PI/2),water,x,.1,z);box(3,.2,2,grey,x,.1,z+n)}
 pond(-55,42,8);
-function tree(x,z){cyl(.15,.25,7,M(0x6b4a2b),x,3.5,z,scene,6);add(new THREE.ConeGeometry(2.3,1.1,7),M(0x2c7a34),x,7.2,z)}
+const TR=[],BOATS=[];
+function tree(x,z){TR.push([x,z]);return;cyl(.15,.25,7,M(0x6b4a2b),x,3.5,z,scene,6);add(new THREE.ConeGeometry(2.3,1.1,7),M(0x2c7a34),x,7.2,z)}
 const gable=new THREE.Shape();gable.moveTo(-1.7,0);gable.lineTo(1.7,0);gable.lineTo(0,1.05);const gableG=new THREE.ExtrudeGeometry(gable,{depth:.06,bevelEnabled:false});
 function house(x,z){const tin=M(0x9fb0b8),red=M(0x8c3b2e),brick=M(0xb5533c);box(6,.35,5.4,brick,x,.17,z);FLOORS.push({x0:x-3,x1:x+3,z0:z-2.7,z1:z+2.7,h:.35});wall(x,z-.4,5,3.4,2.6,tin,.35);
 box(5.8,.08,3.45,red,x,3.3,z+1.15).rotation.x=.45;box(5.8,.08,2.46,red,x,3.5,z-1.5).rotation.x=-.464;box(5.9,.14,.2,iron,x,4.08,z-.4);
@@ -165,12 +166,13 @@ for(let u=-3;u<=3;u+=.6)if(Math.abs(u+1.1)>.7)cyl(.05,.05,.9,wood,x+u,.45,z+4,sc
 const spots=[];for(let i=0;i<36;i++)spots.push([-190+(i%12)*30,-118-(i/12|0)*18]);[-125,-155,-185].forEach(x=>[-18,-45,-72].forEach(z=>spots.push([x,z])));
 spots.forEach(([x,z],i)=>{if(i%3==0){house(x,z);house(x+7,z-3)}else if(i%3==1){off(add(new THREE.PlaneGeometry(20,13),TEX.paddy,x,.05,z),1).rotation.x=-1.571;BLOCKS.push([x,z,20,13,'#ad4'])}else{pond(x,z,5);BLOCKS.push([x,z,10,10,'#3c8fa8'])}tree(x-11,z+4);tree(x+11,z-6)});
 // static merge: one draw call per material per area
-function bake(root,skip){try{const G={};[...root.children].forEach(m=>{if(!m.isMesh||m.geometry===wg||skip&&skip.has(m)||m.material.transparent||m.scale.x*m.scale.y*m.scale.z<0)return;const p=m.position,k=m.material.uuid+(root===scene?'|'+Math.floor(p.x/70)+'|'+Math.floor(p.z/70):'');(G[k]||(G[k]=[])).push(m)});
+function bake(root,skip){try{const G={};[...root.children].forEach(m=>{if(!m.isMesh||m.isInstancedMesh||m.geometry===wg||skip&&skip.has(m)||m.material.transparent||m.scale.x*m.scale.y*m.scale.z<0)return;const p=m.position,k=m.material.uuid+(root===scene?'|'+Math.floor(p.x/70)+'|'+Math.floor(p.z/70):'');(G[k]||(G[k]=[])).push(m)});
 Object.values(G).forEach(list=>{if(list.length<2)return;const parts=list.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();m.updateMatrix();g.applyMatrix4(m.matrix);return g}),out=new THREE.BufferGeometry(),count=g=>g.attributes.position.array.length/3;
 [['position',3],['normal',3],['uv',2]].forEach(([n,z])=>{const a=new Float32Array(parts.reduce((s,g)=>s+count(g)*z,0));let o=0;parts.forEach(g=>{if(g.attributes[n])a.set(g.attributes[n].array,o);o+=count(g)*z});out.setAttribute(n,new THREE.BufferAttribute(a,z))});
 const mesh=new THREE.Mesh(out,list[0].material);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);list.forEach(m=>root.remove(m))})}catch(e){console.warn(e)}}
 wall(30,11,2.4,1.6,2.6,M(0x0d6b4f));box(1,1.6,.1,dark,30,1,11.85);board('চরফ্যাশন ব্যাংক ATM',30,3,11.9,4);
-function sag(x0,x1,span,ys,z){const v=[];for(let x=x0;x<x1;x+=span)ys.forEach(y=>{for(let i=0;i<8;i++)[i,i+1].forEach(j=>{const t=j/8;v.push(x+span*t,y-1.6*t*(1-t),z)})});scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(v,3)),new THREE.LineBasicMaterial({color:0x151515})))}
+const wireM=new THREE.MeshBasicMaterial({color:0x151515});
+function sag(x0,x1,span,ys,z){for(let x=x0;x<x1;x+=span)ys.forEach(y=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0,.5,1].map(k=>new THREE.Vector3(x+span*k,y-1.6*k*(1-k),z))),8,.025,3),wireM,0,0,0))}
 sag(-195,185,20,[4.6,4.95],13.2);sag(-190,122,24,[5.6,5.95],-93);
 block(-68,4,12,8,5,0x9db4d6,'চরফ্যাশন থানা');
 // safe house
@@ -181,3 +183,27 @@ box(1.2,.08,1.8,wood,30,.6,-7);[[-.5,-.8],[.5,-.8],[-.5,.8],[.5,.8]].forEach(([a
 box(5,2.6,.1,wood,31.5,1.9,-11.8);box(2.8,1.5,.08,winB,31.5,2,-11.72);box(3,.45,.6,trim,31.5,.4,-11.5);
 box(7.6,.06,.12,cove,31,3.5,-11.75);[27.25,34.75].forEach(x=>box(.12,.06,11.4,cove,x,3.5,-6));palm(34.2,.12,-1.2);palm(34.2,.12,-10.5);
 box(10,.08,.1,cove,TX,4.25,-3.72);box(10,.08,.1,cove,TX,LV[8]+3.8,-3.7);
+
+// v27: instanced props
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function inst(g,mat,list,v=.3){const n=new THREE.InstancedMesh(g,mat,list.length),d=new THREE.Object3D(),k=new THREE.Color();list.forEach(([x,z],i)=>{d.position.set(x,0,z);d.scale.setScalar(1+rnd(-v,v)/2);d.rotation.y=v?rnd(0,6.28):0;d.updateMatrix();n.setMatrixAt(i,d.matrix);n.setColorAt(i,k.setScalar(v?rnd(.8,1.15):1))});n.frustumCulled=false;n.castShadow=v>0;n.receiveShadow=true;scene.add(n)}
+const up=(g,y,z=0)=>g.translate(0,y,z),C=(a,b,h,n=6)=>new THREE.CylinderGeometry(a,b,h,n),B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+inst(up(C(.15,.25,7),3.5),M(0x6b4a2b,{}),TR);inst(up(new THREE.IcosahedronGeometry(2.1,1).scale(1,.65,1),7.2),M(0x2c7a34,{flatShading:true}),TR);
+const fr=new THREE.Shape();for(let i=0;i<=16;i++){const a=i*Math.PI/8,r=i%2?.4:2.6;fr[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+const frG=new THREE.ShapeGeometry(fr).rotateX(-Math.PI/2),fp=frG.attributes.position;for(let i=0;i<fp.count;i++)fp.setY(i,-.12*(fp.getX(i)**2+fp.getZ(i)**2));frG.computeVertexNormals();
+const PL=[],BN=[],CC=[],GR=[];for(let x=-198;x<200;x+=11)if(Math.abs(x-30)>16&&Math.abs(x+55)>10){PL.push([x+rnd(-2,2),67.5]);BN.push([x+5,65.5])}
+for(let x=-200;x<200;x+=1.5)if(Math.abs(x-30)>7&&Math.abs(x-34)>3)CC.push([x,71.6]);
+spots.forEach(([x,z],i)=>{if(i%3==1)for(let k=0;k<70;k++)GR.push([x+rnd(-9.5,9.5),z+rnd(-6,6)])});
+inst(up(C(.14,.24,6),3),M(0x8a6a48,{}),PL,.3);inst(up(frG,6.2),M(0x2f8a35,{side:2}),PL,.35);
+inst(up(C(.07,.1,7),3.5),M(0x9a8a6a,{}),BN,.25);inst(up(frG.clone().scale(.45,.7,.45),2.2),M(0x3f9a3c,{side:2}),BN,.25);
+inst(up(B(1.3,.35,.9),.18),M(0xbfbfbf,{}),CC,.12);inst(up(new THREE.ConeGeometry(.16,.55,3),.3),M(0xa8c83e,{}),GR,.8);
+const LP=[];for(let x=-195;x<195;x+=20)LP.push([x,13.2]);
+inst(up(C(.08,.1,5,8),2.5),grey,LP,0);inst(up(new THREE.SphereGeometry(.2,8,6),5.05),lamp,LP,0);
+inst(up(new THREE.LatheGeometry([[.45,0],[.34,.18],[.1,.3],[0,.32]].map(a=>new THREE.Vector2(...a)),10),5.1),M(0x30363d,{side:2}),LP,0);
+const BE=[[-30,34],[-42,34],[8,66],[18,66],[44,66]],wd=M(0x8a5a33,{});inst(up(B(2,.15,.6),.5),wd,BE,0);inst(up(B(2,.6,.1),.9,.3),wd,BE,0);
+// v27: cloth
+const CU={value:0},CW={value:1};
+function flagCloth(w,h,o,x,y,z,p=scene,top=0){const mat=M(o.c||0xffffff,{side:2,map:o.map||null});mat.onBeforeCompile=q=>{q.uniforms.cT=CU;q.uniforms.cW=CW;q.vertexShader='uniform float cT,cW;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.z+=sin(uv.x*9.+uv.y*3.-cT*5.+position.x)*.2*cW*'+(top?'(1.-uv.y)':'uv.x')+';')};mat.customProgramCacheKey=()=>'cloth'+top;return add(new THREE.PlaneGeometry(w,h,14,5),mat,x,y,z,p)}
+const bdT=tex((g,w,h)=>{g.fillStyle='#006a4e';g.fillRect(0,0,w,h);g.fillStyle='#f42a41';g.beginPath();g.arc(w*.45,h/2,h/3,0,7);g.fill()},1,200,120);
+[[TX,LV[8]+7,0,scene],[72,13,-33,scene],[24,7,-20,scene],[0,10,-10.6,LN]].forEach(([x,y,z,p])=>{cyl(.06,.06,3.4,grey,x,y-.9,z,p);flagCloth(2.5,1.5,{map:bdT},x+1.3,y,z,p)});
+[16,26,53,63,73,83,93].forEach((x,i)=>flagCloth(7,1.3,{c:[0xd9483b,0x2a9d8f,0xe9a23b][i%3],map:TEX.fabric},x,3.2,24.9,scene,1).rotation.x=.9);
