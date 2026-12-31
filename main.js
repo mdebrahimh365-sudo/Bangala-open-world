@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false,powerPreference:'default'});const setPR=ren.setPixelRatio.bind(ren);ren.setPixelRatio=v=>{v=Math.min(v,devicePixelRatio||1,1.75);if(Math.abs(v-ren.getPixelRatio())>.01)setPR(v)};ren.outputEncoding=THREE.sRGBEncoding;TEXS.forEach(t=>{t.anisotropy=ren.capabilities?ren.capabilities.getMaxAnisotropy():4;t.needsUpdate=true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.domElement.id='gl';document.body.prepend(ren.domElement);ren.setSize(window.innerWidth,window.innerHeight);
+const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false,powerPreference:'default'});const setPR=ren.setPixelRatio.bind(ren);ren.setPixelRatio=v=>{v=Math.min(v,devicePixelRatio||1,1.5);if(Math.abs(v-ren.getPixelRatio())>.01)setPR(v)};ren.outputEncoding=THREE.sRGBEncoding;TEXS.forEach(t=>{t.anisotropy=ren.capabilities?ren.capabilities.getMaxAnisotropy():4;t.needsUpdate=true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.domElement.id='gl';document.body.prepend(ren.domElement);ren.setSize(window.innerWidth,window.innerHeight);
 ren.domElement.addEventListener('webglcontextlost',()=>showError('WebGL context lost: ফোনের GPU মেমরি শেষ'));
 const cam=new THREE.PerspectiveCamera(56,1,.3,240);
 let vw=0,vh=0,dirty=0;const screenW=()=>Math.round(window.visualViewport?visualViewport.width:innerWidth),screenH=()=>Math.round(window.visualViewport?visualViewport.height:innerHeight);
@@ -50,6 +50,16 @@ function unstick(p,ox,oz,r,v){for(let k=0;k<4;k++){const x=p.x+ox,z=p.z+oz,c=ove
 function move(o,dx,dz,r){const p=o.position,car=r>1,[list,pr]=car?probes(o):[[[0,0]],r];list.forEach(([a,b])=>unstick(p,a,b,pr,car));
 const hit=(x,z)=>list.some(([a,b])=>blocked(x+a,z+b,p.y,pr,car)),n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.25));
 for(let i=0;i<n;i++){const x=Math.max(-200,Math.min(200,p.x+dx/n));if(!hit(x,p.z))p.x=x;const z=Math.max(-175,Math.min(186,p.z+dz/n));if(!hit(p.x,z))p.z=z}}
+// v32: wheel spin, body roll, streetlight falloff, grass culling
+const lampL=[0,1].map(()=>{const l=new THREE.PointLight(0xffc070,0,14,2);scene.add(l);return l});let lampT=0;
+ANIM.push(t=>{const dt=t-lampT;lampT=t;if(dt<=0||dt>.2)return;const ease=1-Math.exp(-8*dt),cl=(v,m)=>Math.max(-m,Math.min(m,v));
+VEHS.forEach(g=>{const p=g.position,a=g.rotation.y,l=g.last||(g.last={x:p.x,z:p.z,a,v:0});let d=(p.x-l.x)*Math.sin(a)+(p.z-l.z)*Math.cos(a);if(Math.abs(d)>3)d=0;g.wheels.forEach(w=>w.rotation.x=(w.rotation.x+d/.4)%(Math.PI*2));
+const v=d/dt,w=Math.atan2(Math.sin(a-l.a),Math.cos(a-l.a))/dt,roll=cl(v*w*.006,.08);
+if(g.kind=='bike')g.rotation.z+=(-roll*3-g.rotation.z)*ease;else{g.body.rotation.z+=(roll-g.body.rotation.z)*ease;g.body.rotation.x+=(cl(-(v-l.v)/dt*.003,.04)-g.body.rotation.x)*ease}
+l.x=p.x;l.z=p.z;l.a=a;l.v=v});
+const m=me.position,near=LP.map((q,i)=>[(q[0]-m.x)**2+(q[1]-m.z)**2,i]).sort((x,y)=>x[0]-y[0]);
+lampL.forEach((s,n)=>{const i=near[n][1];s.position.set(LP[i][0],4.8,LP[i][1]);s.color.setHex([0xffb860,0xffcf85,0xffe0ad][i%3]);s.intensity=lamp.emissiveIntensity*1.3});
+GRASS.forEach(n=>n.visible=Math.abs(n.userData.cx-cam.position.x)<85)});
 // v31: mosque shoe rack
 let bare=false,wasIn=false;
 const shoeBtn=document.createElement('button'),shoeTag=document.createElement('div');shoeBtn.id='shoe';shoeTag.id='barefoot';shoeTag.textContent='🦶 খালি পা';shoeBtn.hidden=shoeTag.hidden=true;document.body.append(shoeBtn,shoeTag);

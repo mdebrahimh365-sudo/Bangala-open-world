@@ -44,16 +44,19 @@ function reach(j,a,b,dx,dy,dz,s){const r=Math.hypot(dx,dy),D=Math.min(a+b-.001,M
 function seat(g,d,x,hip,z,s,hx,hy,hz,fy,fz){g.add(d);const y=hip-.9*s;d.position.set(x,y,z);d.scale.setScalar(s);d.grip={x,hx,hy,hz,fy,fz};
 d.limbs.forEach((j,i)=>{const leg=i<2,side=(leg?i:i==2)?1:-1,tx=side*(leg?.2:hx),ty=leg?fy:hy,tz=leg?fz:hz;reach(j,leg?.43:.32,leg?.47:.36,tx/s-j.position.x,(ty-y)/s-j.position.y,(tz-z)/s,leg?-1:1)});
 cyl(.03,.03,hx*2+.12,black,x,hy,hz,g,8).rotation.z=1.571;cyl(.03,.03,.34,black,x,hy-.17,hz,g,8);box(.62,.05,.22,black,x,fy-.03,fz,g);box(.46,.1,.42,black,x,hip-.13,z-.04,g)}
+const VEHS=[],blobT=tex((g,w)=>{const r=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);r.addColorStop(0,'rgba(0,0,0,.6)');r.addColorStop(1,'rgba(0,0,0,0)');g.clearRect(0,0,w,w);g.fillStyle=r;g.fillRect(0,0,w,w)},1,64,64),blobM=new THREE.MeshBasicMaterial({map:blobT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
+function vwheel(g,x,z){const w=new THREE.Group();w.position.set(x,.4,z);g.add(w);cyl(.4,.4,.25,black,0,0,0,w,14).rotation.z=1.571;box(.27,.5,.08,grey,0,0,0,w);box(.27,.08,.5,grey,0,0,0,w);(g.wheels=g.wheels||[]).push(w)}
+function rig(g){const body=new THREE.Group();g.children.filter(c=>!g.wheels.includes(c)).forEach(c=>body.add(c));g.add(body);g.body=body;const s=new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()),p=new THREE.Mesh(new THREE.PlaneGeometry(s.x+.7,s.z+.5).rotateX(-Math.PI/2),blobM);p.position.y=.07;g.add(p);VEHS.push(g);return g}
 function vehicle(type,color){const g=new THREE.Group(),m=carPaint(color);scene.add(g);
 if(type=='micro'||type=='car'){const c=type=='car',L=c?3.6:4.2;box(1.8,c?.55:.8,L,m,0,.75,0,g);box(1.7,c?.55:1,c?1.7:3.2,glass,0,c?1.3:1.65,-.3,g);box(1.72,.1,c?1.4:3.3,m,0,c?1.6:2.2,-.3,g);
-if(c)box(1.7,.08,.4,black,0,1.2,-1.65,g);else box(1.82,.2,L,gold,0,.85,0,g);[-1,1].forEach(s=>[-1,1].forEach(e=>cyl(.4,.4,.25,black,s*.9,.4,e*(L/2-.6),g,14).rotation.z=1.571));
-const d=human(0x3b6ea5);c?seat(g,d,.35,1,0,.62,.2,1.12,.32,.8,.35):seat(g,d,.35,1.3,.9,.72,.2,1.45,1.25,1.1,1.3);g.driver=d;g.kind=type;bake(g);return g}
+if(c)box(1.7,.08,.4,black,0,1.2,-1.65,g);else box(1.82,.2,L,gold,0,.85,0,g);[-1,1].forEach(s=>[-1,1].forEach(e=>vwheel(g,s*.9,e*(L/2-.6))));
+const d=human(0x3b6ea5);c?seat(g,d,.35,1,0,.62,.2,1.12,.32,.8,.35):seat(g,d,.35,1.3,.9,.72,.2,1.45,1.25,1.1,1.3);g.driver=d;g.kind=type;bake(g);return rig(g)}
 const bus=type=='bus',bike=type=='bike',L=bus?7:bike?1.8:2.8,W=bus?2.6:bike?.3:1.6;
 box(W,bike?.4:.8,L,m,0,.8,0,g);
 if(!bike){box(W,.2,L,m,0,bus?3:2.3,0,g);[-1,1].forEach(s=>[-1,1].forEach(e=>box(.1,bus?2:1.3,.1,m,s*(W/2-.05),bus?2:1.65,e*(L/2-.05),g)));if(bus)box(W+.02,.9,L-.6,glass,0,2,0,g)}
-(bike?[[0,1],[0,-1]]:[[-1,1],[1,1],[-1,-1],[1,-1]]).forEach(([s,e])=>cyl(.4,.4,.25,black,s*W/2,.4,e*(L/2-.4),g,14).rotation.z=1.571);
+(bike?[[0,1],[0,-1]]:[[-1,1],[1,1],[-1,-1],[1,-1]]).forEach(([s,e])=>vwheel(g,s*W/2,e*(L/2-.4)));
 const d=human(0x3b6ea5);if(bike)seat(g,d,0,1.1,-.25,.9,.28,1.3,.2,.5,.1);else if(bus)seat(g,d,-.6,1.45,2.4,.9,.25,1.7,2.85,1.24,2.9);else seat(g,d,0,1.36,L/2-1,.9,.25,1.62,L/2-.55,1.24,L/2-.45);
-g.driver=d;g.kind=type;bake(g);return g}
+g.driver=d;g.kind=type;bake(g);return rig(g)}
 const traffic=[['auto',0x138a3e],['cng',0x1f9d55],['bike',0xc0392b],['bus',0xe0a11b],['auto',0x2b59c3],['cng',0x0f7a4a]].map(([t,c],i)=>{const v=vehicle(t,c),dir=i%2?1:-1;v.position.set(-90+i*32,0,20+dir*2.2);v.rotation.y=dir*Math.PI/2;return{v,dir,speed:5+i%3*2}});
 const myRide=vehicle('auto',0xd63031);myRide.position.set(-4,0,14);myRide.rotation.y=1.571;myRide.driver.visible=false;
 const npcs=[];const cols=[0xffffff,0xd35400,0x8e44ad,0x16a085,0xc0392b,0xf1c40f];
