@@ -111,6 +111,37 @@ spill.forEach(q=>q.visible=lamp.emissiveIntensity>0);if(time=='Night')NEON.forEa
 herd.forEach((a,i)=>{const q=a.g.position,near=Math.hypot(q.x-p.x,q.z-p.z)<3.5;a.t-=dt;if(near){a.d=Math.atan2(q.x-p.x,q.z-p.z);a.sp=2.4;a.t=1}else if(a.t<0){a.t=R(2,6);a.sp=Math.random()<.55?0:.5;a.d=Math.hypot(a.x-q.x,a.z-q.z)>6?Math.atan2(a.x-q.x,a.z-q.z):R(0,6.28)}
 if(a.sp){const x=q.x+Math.sin(a.d)*a.sp*dt,z=q.z+Math.cos(a.d)*a.sp*dt;if(blocked(x,z,0,.7))a.d+=1.6;else{q.x=x;q.z=z}}a.g.rotation.y=a.d;a.hd.rotation.x=a.sp?0:.7+Math.sin(t*3+i)*.1;a.legs.forEach((l,j)=>l.rotation.x=a.sp?Math.sin(t*(3+a.sp*3)+(j==1||j==2?3.14:0))*.5:0)});
 ducks.forEach((g,i)=>{const a=t*(.16+i*.02)+i*1.7,r=3+i;g.position.set(-55+Math.cos(a)*r,.14+Math.sin(t*2+i)*.02,42+Math.sin(a)*r);g.rotation.y=-a})})}
+// v37: prompts 20,35,41,50,56,57,63,84,85
+{const R=(a,b)=>a+Math.random()*(b-a);
+// 35 glass reflection and smudges
+const sm=document.createElement('canvas');sm.width=sm.height=128;const sg=sm.getContext('2d');sg.fillStyle='#222';sg.fillRect(0,0,128,128);for(let i=0;i<14;i++){sg.fillStyle='rgba(190,190,190,.3)';sg.beginPath();sg.ellipse(R(0,128),R(0,128),R(4,18),R(2,8),R(0,3),0,7);sg.fill()}Object.assign(glass,{roughness:.55,roughnessMap:new THREE.CanvasTexture(sm),envMapIntensity:1.6,opacity:.32,needsUpdate:true});
+// 41 light through leaves
+const leafM=new Set();scene.traverse(o=>{const m=o.material;if(o.isInstancedMesh&&m.emissive&&(m.userData.leaf||m.color.g>m.color.r*1.3&&m.color.g>m.color.b*1.2&&!o.geometry.type.startsWith('Sphere')))leafM.add(m)});
+// 56 real goods at the shop fronts
+SHOPS.forEach(([x,z],i)=>{const e=i%2?1:-1,X=x+e*3.3,Z=z-3.9;[0,.55].forEach(d=>{cyl(.2,.26,.6,M(0xc9b27c),X-e*d,.45,Z);ball(.19,M([0xf4efe2,0xd98b2b,0x8b2e1f][(i+d*2|0)%3]),X-e*d,.76,Z)});pillar(X-e*.27,Z,.45,.8);
+const bx=x-e*3;box(.04,.5,.04,M(0x5d3f24),bx,2.75,Z+.3);for(let j=0;j<14;j++)ball(.07,M(0xf2c531),bx+Math.cos(j*1.4)*.14,2.55-j*.022,Z+.3+Math.sin(j*1.4)*.14).scale.set(1,1.9,1);
+for(let j=0;j<8;j++)box(.2,.3,.05,M([0xe53935,0x1e88e5,0xfdd835,0x43a047][(i+j)%4]),x-.9+j*.25,2.85-(j%2)*.04,Z+.35)});
+// 63 someone was just here
+[[-62,29],[-108,11]].forEach(([x,z])=>{[-.2,.25,.7].forEach(d=>{cyl(.06,.045,.12,M(0xf7f7f2),x+d,.96,z-.05);cyl(.045,.045,.01,M(0xa0662a),x+d,1.025,z-.05)});box(.5,.012,.36,M(0xdcd8cc),x-.5,.52,z-1.3).rotation.y=.4;[0,.22].forEach(d=>box(.13,.05,.32,M(0x1f3a68),x+.6+d,.04,z-1.75).rotation.y=.2-d);
+const bm=M(0x20262b),bx=x+2.3;[-.55,.55].forEach(d=>add(new THREE.TorusGeometry(.36,.035,6,18),bm,bx+d,.38,z));box(1.1,.05,.05,bm,bx,.62,z);box(.05,.55,.05,bm,bx+.5,.66,z);box(.28,.07,.12,bm,bx-.25,.82,z);box(.05,.25,.05,bm,bx-.25,.68,z);solid(bx-.95,bx+.95,z-.15,z+.15,1)});
+// 57 readable local signs
+[[-132,'রিকশা স্ট্যান্ড','#0a6b3b'],[68,'সামনে বাজার, ধীরে চালান','#b3202a'],[108,'এখানে ময়লা ফেলিবেন না','#173f8a'],[-160,'স্বাগতম চরফ্যাশন','#7b2cbf']].forEach(([x,t,c])=>{[-1.3,1.3].forEach(d=>{cyl(.06,.06,2.4,grey,x+d,1.2,12.4);pillar(x+d,12.4,.08,2.4)});board(t,x,2.6,12.4,3.4,c)});
+// 50 footprints and wheel tracks on soft ground
+const prints=new THREE.InstancedMesh(new THREE.CircleGeometry(1,8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2e2317,transparent:true,opacity:.35,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),160),po=new THREE.Object3D();prints.frustumCulled=false;po.scale.set(0,0,0);po.updateMatrix();for(let i=0;i<160;i++)prints.setMatrixAt(i,po.matrix);scene.add(prints);let pn=0,lx=0,lz=0;
+const stamp=(x,z,a,w,l)=>{po.position.set(x,.022,z);po.rotation.y=a;po.scale.set(w,1,l);po.updateMatrix();prints.setMatrixAt(pn++%160,po.matrix);prints.instanceMatrix.needsUpdate=true};
+// 20 fireflies and moths at night
+const home=[];for(let i=0;i<60;i++)home.push(i<30?[R(-65,-44),R(.5,2),R(32,53),.9]:[R(-120,-55),R(.5,2),R(-45,-8),.9]);LP.slice(4,16).forEach(([x,z])=>{for(let i=0;i<5;i++)home.push([x,4.9,z,.45])});
+const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(home.length*3,3));const flies=new THREE.Points(fg,new THREE.PointsMaterial({color:0xd8ff7a,size:.14,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));flies.frustumCulled=false;scene.add(flies);
+// 84, 85 nature sounds that fade with distance
+const note=(f0,f1,dur,vol,at=0,type='sine')=>{const c=SFX.c;if(!c||!SFX.on||vol<.003)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.2);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(SFX.out);o.start(t);o.stop(t+dur+.02)};
+let next=3,fT=0;ANIM.push(t=>{const dt=Math.max(0,Math.min(.05,t-fT));fT=t;const p=me.position,time=$('time').value,night=time=='Night';
+leafM.forEach(m=>m.emissive.setHex(time=='Day'?0x0b1a04:time=='Sunset'?0x1c1503:0));
+const moved=Math.hypot(p.x-lx,p.z-lz);if(moved>(drive?.45:.7)){const a=drive?ride.rotation.y:me.rotation.y,soft=floorAt(p.x,p.z,p.y)<.02&&p.y<.05&&Math.abs(p.z-20)>8&&Math.abs(p.x-40)>6&&Math.abs(p.z+93)>6&&Math.abs(p.x+90)>6;if(soft&&moved<3&&!swim){const sx=Math.cos(a),sz=-Math.sin(a);if(drive)[-.75,.75].forEach(s=>stamp(p.x+sx*s,p.z+sz*s,a,.11,.3));else{const s=pn%2?.14:-.14;stamp(p.x+sx*s,p.z+sz*s,a,.08,.16)}}lx=p.x;lz=p.z}
+flies.visible=night;if(night){const q=fg.attributes.position;home.forEach(([x,y,z,r],i)=>q.setXYZ(i,x+Math.sin(t*(.7+i%5*.2)+i)*r,y+Math.sin(t*1.3+i*2)*r*.4,z+Math.cos(t*(.9+i%3*.3)+i)*r));q.needsUpdate=true}
+if(t<next||titled||time=='Rain')return;next=t+(night?R(.8,1.8):R(2.5,6));const near=(x,z,d)=>Math.max(0,1-Math.hypot(p.x-x,p.z-z)/d);
+if(night){for(let i=0;i<6;i++)note(4200,4100,.05,.025,i*.08)}else if(Math.random()<.7){const f=R(2200,3200);[0,.14,.28].forEach(d=>note(f,f*R(1.1,1.5),.1,.04,d))}else[0,.35].forEach(d=>note(620,430,.22,.03,d,'sawtooth'));
+if(Math.random()<.4)note(150,105,1.1,.12*near(-90,-29,40),.2,'sawtooth');if(Math.random()<.5)[0,.18].forEach(d=>note(520,330,.12,.08*near(-55,42,30),d,'square'))})}
+
 },0);
 // breathing and idle sway
 function idle(t){[me,...npcs.map(n=>n.h),...cops.filter(c=>!c.van).map(c=>c.h)].forEach((h,i)=>{if(!h.body)return;const p=h.position,still=Math.hypot(p.x-(h.px??p.x),p.z-(h.pz??p.z))<.004;h.px=p.x;h.pz=p.z;h.body.scale.y=1+(still?Math.sin(t*1.9+i)*.015:0);if(still&&!(h===me&&(swim||dance>0))&&Math.abs(h.body.rotation.z)<.04)h.body.rotation.z=Math.sin(t*.8+i*1.7)*.025})}
