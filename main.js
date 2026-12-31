@@ -459,7 +459,7 @@ function back(){if(CS)$('skip').onclick();else if(!big.hidden)closeMap();else if
 const arm=()=>{if(!armed&&!titled){armed=1;history.pushState({g:1},'')}};$('play').addEventListener('click',arm);addEventListener('pointerdown',arm,true);
 addEventListener('popstate',()=>{if(armed){armed=0;back()}});addEventListener('keydown',e=>{if(e.key=='Escape'&&!titled)back()});
 window.Capacitor?.Plugins?.App?.addListener('backButton',()=>titled?window.Capacitor.Plugins.App.exitApp():back());
-el('button','about','ℹ️ About / Privacy Policy',$('menu')).onclick=()=>{$('menu').hidden=true;pop('চরফ্যাশন ওপেন ওয়ার্ল্ড v31\n\nPrivacy Policy: The game has no account, ads or analytics, and does not ask for your location. Progress, settings and nickname are stored on this device; clearing app data deletes them. In Online mode, your nickname, chat messages, character position and IP address are shared with players in your room, and the PeerJS connection and relay servers receive connection data. If you turn the mic on, your voice is sent live to the players in your room; the game does not record it. PeerJS loads from unpkg. Three.js and fonts load from jsDelivr, cdnjs and Google Fonts, which receive normal web request data such as your IP address. Spoken lines use your device’s text-to-speech engine, which may process text online. Contact: the developer email on the store listing.\n\nCredits: Three.js (MIT), Hind Siliguri (OFL).',[])};
+el('button','about','ℹ️ About / Privacy Policy',$('menu')).onclick=()=>{$('menu').hidden=true;pop('চরফ্যাশন ওপেন ওয়ার্ল্ড v32\n\nPrivacy Policy: The game has no account, ads or analytics, and does not ask for your location. Progress, settings and nickname are stored on this device; clearing app data deletes them. In Online mode, your nickname, chat messages, character position and IP address are shared with players in your room, and the PeerJS connection and relay servers receive connection data. If you turn the mic on, your voice is sent live to the players in your room; the game does not record it. PeerJS loads from unpkg. Three.js and fonts load from jsDelivr, cdnjs and Google Fonts, which receive normal web request data such as your IP address. Spoken lines use your device’s text-to-speech engine, which may process text online. Contact: the developer email on the store listing.\n\nCredits: Three.js (MIT), Hind Siliguri (OFL).',[])};
 el('button','safe','🛟 গ্রাফিক্স রিসেট / Safe Mode',$('menu')).onclick=()=>{gfx=$('q').value='low';saver=true;scale=1;try{localStorage.setItem('charfasson_gfx',JSON.stringify({gfx,saver}))}catch(e){}applyGfx();toast('Safe Mode চালু')};
 // v19
 let swim=false,dance=0,kickV=[0,0,0],bizT=0,fightT=0,smokeT=0,si2=0,pal=null;stats.till=stats.till||0;
@@ -699,7 +699,7 @@ if(fuel>prevFuel+.001&&Date.now()>chimeAt){chimeAt=Date.now()+(fuel>=100?0:900);
 if(drive){const v=ride;if(!v.ind){const L={bus:3.6,bike:.95,car:1.85,micro:2.15}[v.kind]||1.45,x=v.kind=='bike'?.3:.75;v.ind=[1,-1].map(s=>[L,-L].map(z=>spr(0xffa000,.65,s*x,.85,z,v)))}
 const steer=mx+(keys.KeyD||0)-(keys.KeyA||0),blink=Math.abs(steer)>.6&&Math.abs(speed)>1&&t%.6<.35;v.ind.forEach((side,i)=>side.forEach(s=>s.visible=blink&&(i?steer>0:steer<0)))}
 [...parked,...traffic.map(o=>o.v)].forEach(v=>{if(v.ind&&(!drive||v!==ride))v.ind.flat().forEach(s=>s.visible=false)})}
-// v31 map: pan, zoom, GPS route
+// v32 map: pan, zoom, GPS route
 let mcx=0,mcz=5,mzoom=1,pinch=0,track26=0,beat26=0,beatAt=0,netAt=0;const ptrs=new Map();
 const RD=(x,z)=>[{r:'a',x:Math.max(-195,Math.min(195,x)),z:20},{r:'b',x:40,z:Math.max(-169,Math.min(65,z))},{r:'c',x:Math.max(-195,Math.min(140,x)),z:-100}].sort((p,q)=>Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z))[0];
 function routeTo(f,t){if((f[1]>100)!=(t[1]>100)){const n=f[1]>100;return [...routeTo(f,n?[30,158]:[30,68]),...routeTo(n?[30,68]:[30,158],t)]}
@@ -738,7 +738,7 @@ bake(scene,new Set([...cabs,...coins,beacon,bob,gem,fb,flag,pinBeam,...signs]));
 try{frame(performance.now());window.booted=1}catch(e){showError(e)}
 requestAnimationFrame(loop);
 
-// v31: fare bargaining + street events
+// v32: fare bargaining + street events
 {ren.shadowMap.type=THREE.PCFSoftShadowMap;PAL.Day[0]=0x3d97ea;PAL.Day[1]=0xd4ecff;PAL.Day[4]*=.3;PAL.Day[3]=1.12;fx();
 const npc=(col,kind)=>{const n=human(col,false,kind);shade(n);n.visible=false;return n};
 const pax=npc(0x2a9d8f),goon=npc(0x222222),cop=npc(0x1d3461,'police'),van=vehicle('cng',0x1b2a6b);van.visible=false;
@@ -770,7 +770,7 @@ if(G=='leave'){goon.position.z+=dt*(goon.position.z<20?-2:2);if(run<0)G='end'}
 if(G=='police'){move(van,goon.position.x-3,goon.position.z,11,dt);if(run<5){cop.position.y=0;move(cop,goon.position.x,goon.position.z,6,dt);goon.position.x+=7*dt;goon.rotation.y=1.57}else cop.position.copy(van.position);if(run<0){G='end';gain(100,30);toast('👮 চাঁদাবাজ পালাইছে! নাগরিক বোনাস +৳100')}}
 if(G=='end'){G='off';gt=90;goon.visible=cop.visible=van.visible=false}});}
 
-// v31: planar reflection, wakes, wind, adaptive vegetation
+// v32: planar reflection, wakes, wind, adaptive vegetation
 surface(TEX.grass.mm,TEX.grass,1.4);
 {const rt=new THREE.WebGLRenderTarget(256,256),mc=new THREE.PerspectiveCamera(),bias=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1),V3=(x,y,z)=>new THREE.Vector3(x,y,z),Y=.2;
 let WM=null,n=0,prev=0,fps=45,next=0;const old=[0,1,2].map(()=>new THREE.Vector2());
@@ -787,7 +787,7 @@ WU.rain.value+=((rain&&level?1:0)-WU.rain.value)*dt;WU.amp.value+=((rain?1.7:$('
 const near=level==3&&me.position.z>35;WU.plan.value=near?1:0;if(near&&(n++%3==0||!WU.pmap.value))try{mirror()}catch(e){console.warn(e);ren.setRenderTarget(null);WU.plan.value=0}
 if(t>next){next=t+.5;let k=[.25,.55,.8,1][level];if(gfx=='auto')k=fps<28?.3:fps>50?.8:.55;VEG.forEach(v=>{const d=Math.hypot(me.position.x-v.userData.x,me.position.z-v.userData.z);v.count=v.userData.full*k*(d<70?1:d<140?.5:.2)|0})}})}
 
-// v31 "make it realistic": prompts 5,13,24,30,31,43,45,59,78,87,93
+// v32 "make it realistic": prompts 5,13,24,30,31,43,45,59,78,87,93
 {const T=(draw,n=128)=>{const c=document.createElement('canvas');c.width=c.height=n;draw(c.getContext('2d'),n);return new THREE.CanvasTexture(c)};
 const flat=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),rn=(a,b)=>a+Math.random()*(b-a);
 const dm=(map,opacity)=>new THREE.MeshBasicMaterial({map,transparent:true,opacity,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});

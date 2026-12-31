@@ -1,3 +1,5 @@
+// v32: r128 crashes if instanced meshes share a material and only some have instanceColor, so all get one
+{const IM=THREE.InstancedMesh;THREE.InstancedMesh=class extends IM{constructor(g,m,n){super(g,m,n);this.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3)}}}
 const scene=new THREE.Scene(),COL=[],FLOORS=[],ANIM=[],NEON=[],SHOPS=[];
 const MCACHE={},GE={},geo=(k,f)=>GE[k]||(GE[k]=f());
 const M=(c,o)=>{if(!o&&MCACHE[c])return MCACHE[c];const m=new THREE.MeshStandardMaterial({color:c,roughness:.75,...o});if(m.color&&m.color.convertSRGBToLinear)m.color.convertSRGBToLinear();if(!o)MCACHE[c]=m;return m};
