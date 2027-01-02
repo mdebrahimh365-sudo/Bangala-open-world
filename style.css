@@ -96,3 +96,6 @@ body.desk.playing #guide{display:block}
 body.desk #joy,body.desk #btns,body.desk #rot{display:none!important}
 #fps{margin-left:6px;font-size:11px;opacity:.85}
 body.photo>*:not(#gl):not(#pbar):not(#err):not(script){display:none!important}
+
+/* v38 */
+body.lite #film{display:none}
