@@ -288,7 +288,11 @@ PAVE41.repeat.set(1,1);const pm=map(PAVE41);[[-27,10,27,34],[-27,10,48,65],[-27,
 for(let x=-25;x<=9;x+=1.8){cyl(.08,.08,.95,steel,x,.48,28.4,scene,8);ball(.13,steel,x,1.03,28.4);pillar(x,28.4,.1,1.1)}
 // teal pond, pipe railing, twin-globe lamps
 const water=M(0xffffff,{map:WATER42,metalness:.3,roughness:.15,emissive:0x052b26});box(16,.13,14,water,-4,.16,41);solid(-12.2,4.2,33.8,48.2,1.1);ANIM.push(t=>WATER42.offset.set(t*.025,Math.sin(t*.4)*.06));
-const rim=M(0xbfe0da);[34,48].forEach(z=>box(16.5,.22,.45,rim,-4,.18,z));[-12,4].forEach(x=>box(.45,.22,14,rim,x,.18,41));
+const rim=M(0xbfe0da);steel.userData.noCast=rim.userData.noCast=1;
+const gt=tex((g,w,h)=>{const q=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);q.addColorStop(0,'#ffd27acc');q.addColorStop(1,'#ffd27a00');g.fillStyle=q;g.fillRect(0,0,w,h)},1,64,64),gm=new THREE.MeshBasicMaterial({map:gt,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+const glows=[[-10.5,36],[-4,35.5],[2.5,36],[-10.5,46],[2.5,46],[-4,42]].map(([x,z])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(1.6,4).rotateX(-Math.PI/2),gm);q.position.set(x,.235,z);scene.add(q);return q});
+ANIM.push(t=>{const v=document.getElementById('time').value,on=v=='Sunset'||v=='Night';gm.opacity=v=='Night'?.9:.55;glows.forEach((q,i)=>{q.visible=on;q.scale.x=1+Math.sin(t*2.3+i*1.7)*.18})});
+[34,48].forEach(z=>box(16.5,.22,.45,rim,-4,.18,z));[-12,4].forEach(x=>box(.45,.22,14,rim,x,.18,41));
 [.35,.65,.95,1.15].forEach(y=>{[34,48].forEach(z=>box(16,.06,.06,steel,-4,y,z));[-12,4].forEach(x=>box(.06,.06,14,steel,x,y,41))});
 for(let i=0;i<=16;i+=1.6){[34,48].forEach(z=>box(.08,1.15,.08,steel,-12+i,.58,z))}for(let i=1.4;i<14;i+=1.4)[-12,4].forEach(x=>box(.08,1.15,.08,steel,x,.58,34+i));
 [[-13,33],[-4,33],[5,33],[-13,49],[5,49]].forEach(([x,z])=>{cyl(.07,.1,3.4,steel,x,1.7,z,scene,8);box(1,.07,.07,steel,x,3.4,z);[-.5,.5].forEach(d=>ball(.22,lamp,x+d,3.25,z));pillar(x,z,.12,3.4)});
@@ -296,7 +300,8 @@ for(let i=0;i<=16;i+=1.6){[34,48].forEach(z=>box(.08,1.15,.08,steel,-12+i,.58,z)
 [['বাসমতি কাচ্চি',0xe8d9a0],['জুস বার',0x3f8fc4],['ম্যান্স ফ্যাশন',0xd9d2c3],['টাউন হল',0x49a58f]].forEach(([n,c],i)=>{const z=32.5+i*6,h=6+i%2*1.6;box(4,h,5.8,M(c),13.5,h/2,z);solid(11.5,15.5,z-2.9,z+2.9,h);const t=sign(n),m=M(0xffffff,{map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:0});NEON.push(m);box(5,.8,.12,m,11.4,3.4,z).rotation.y=-Math.PI/2;box(.08,2.6,3.6,dark,11.48,1.3,z);box(1,.12,5.6,M(c),11,2.85,z);[-1.6,1.6].forEach(d=>box(.08,1.2,1.4,dark,11.48,4.9,z+d))});
 // Shaheed Minar: seven wide curved brick steps with white edge trim
 const cx=-8,cz=61,brick=map(STEP41),trim=M(0xf1ece2),white42=M(0xf6f5ef,{emissive:0x6b4a22,emissiveIntensity:0});NEON.push(white42);
-for(let i=0;i<7;i++){const r=10.4-i*.85,h=.22*(i+1),g=new THREE.CylinderGeometry(r,r,.22,64,1,false,Math.PI/2,Math.PI),t=STEP41.clone();t.needsUpdate=true;t.repeat.set(r*1.6,.25);TEXS.push(t);add(g,[map(t),brick,brick],cx,h-.11,cz);
+for(let i=0;i<7;i++){const r=10.4-i*.85,h=.22*(i+1),g=new THREE.CylinderGeometry(r,r,.22,64,1,false,Math.PI/2,Math.PI),p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;
+for(let j=0;j<p.count;j++){if(Math.abs(n.getY(j))>.5)u.setXY(j,p.getX(j)/2,p.getZ(j));else u.setXY(j,Math.atan2(p.getX(j),-p.getZ(j))*r/2,p.getY(j))}add(g,brick,cx,h-.11,cz);box(r*2,.22,.3,brick,cx,h-.11,cz+.14);
 add(new THREE.TorusGeometry(r,.035,4,64,Math.PI),trim,cx,h,cz).rotation.x=-Math.PI/2;
 for(let k=0;k<10;k++){const d0=k*r/10,d1=(k+1)*r/10,w=Math.sqrt(r*r-((d0+d1)/2)**2);FLOORS.push({x0:cx-w,x1:cx+w,z0:cz-d1,z1:cz-d0,h,g:1})}}
 const Y=1.54,P=(w,h,d,x,y,z=62)=>box(w,h,d,white42,cx+x,Y+y,z);box(12,Y,3,brick,cx,Y/2,62.5);FLOORS.push({x0:cx-6,x1:cx+6,z0:61,z1:64,h:Y,g:1});
@@ -304,13 +309,13 @@ const Y=1.54,P=(w,h,d,x,y,z=62)=>box(w,h,d,white42,cx+x,Y+y,z);box(12,Y,3,brick,
 [-1,1].forEach(q=>[[3,4.3],[4.7,3.1]].forEach(([d,h])=>{[-.45,.45].forEach(e=>P(.3,h,.32,q*d+e,h/2));P(1.22,.32,.34,q*d,h);P(1,.13,.18,q*d,h*.55);solid(cx+q*d-.6,cx+q*d+.6,61.8,62.2,Y+h)}));
 add(new THREE.CircleGeometry(2.3,48),M(0xd1132b,{side:THREE.DoubleSide,emissive:0x4a0008}),cx,Y+3.3,62.55);
 // wreaths, flower pots and uplight fixtures
-const leaf=M(0x2e7d32),bloom=[0xff5252,0xffd54f,0xffffff,0xff80ab].map(c=>M(c));
+const leaf=M(0x2e7d32),bloom=[0xff5252,0xffd54f,0xffffff,0xff80ab].map(c=>M(c));[leaf,...bloom].forEach(m=>m.userData.noCast=1);
 [-2.3,0,2.3].forEach(d=>{const w=new THREE.Group();w.position.set(cx+d,Y+.5,61.45);w.rotation.x=.25;scene.add(w);add(new THREE.TorusGeometry(.42,.12,6,18),leaf,0,0,0,w);for(let i=0;i<8;i++)ball(.09,bloom[i%4],Math.cos(i*.785)*.42,Math.sin(i*.785)*.42,-.1,w)});
 [-5.4,5.4].forEach(d=>[61.4,63.4].forEach(z=>{cyl(.3,.2,.45,M(0xb5562f),cx+d,Y+.22,z);for(let i=0;i<5;i++)ball(.13,bloom[i%4],cx+d+Math.cos(i*1.26)*.18,Y+.55,z+Math.sin(i*1.26)*.18)}));
 [-4.7,-3,-1.1,1.1,3,4.7].forEach(d=>box(.25,.12,.25,lamp,cx+d,Y+.07,61.4));
 // white two-storey hall with arched windows and angled LED screen
 box(8,8,9,conc,6.5,4,59.5);solid(2.5,10.5,55,64,8);[2.2,5.6].forEach(y=>{[57,59.6,62.2].forEach(z=>{box(.1,1.6,1.5,dark,2.46,y,z);add(new THREE.CircleGeometry(.75,16,0,Math.PI),dark,2.44,y+.8,z).rotation.y=-Math.PI/2});box(.3,.25,9.2,wht,2.5,y-1,59.5)});[3.9,6.5,9.1].forEach(x=>{box(1.5,1.6,.1,dark,x,5.6,54.96);add(new THREE.CircleGeometry(.75,16,0,Math.PI),dark,x,6.4,54.94).rotation.y=Math.PI});box(8.4,.4,9.4,wht,6.5,8.2,59.5);
-const led=new THREE.Group();led.position.set(3,6.4,54);led.rotation.y=.62;scene.add(led);box(5.6,4,.5,wht,0,0,0,led);box(5,3.4,.1,M(0x070a0d,{metalness:.4,roughness:.2}),0,0,-.28,led);const lt=sign('ফ্যাশন স্কয়ার');add(new THREE.PlaneGeometry(4.4,.9),new THREE.MeshBasicMaterial({map:lt}),0,0,-.35,led).rotation.y=Math.PI;
+const led=new THREE.Group();led.position.set(3,6.4,54);led.rotation.y=.62;scene.add(led);box(5.6,4,.5,wht,0,0,0,led);box(5,3.4,.1,M(0x070a0d,{metalness:.4,roughness:.2}),0,0,-.28,led);const lt=tex((g,w,h)=>{g.fillStyle='#071b2e';g.fillRect(0,0,w,h);g.strokeStyle='#35d0ff';g.lineWidth=8;g.strokeRect(12,12,w-24,h-24);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffe27a';g.font='bold 92px sans-serif';g.fillText('স্বাগতম',w/2,h*.3,w-50);g.fillStyle='#fff';g.font='bold 48px sans-serif';g.fillText('ফ্যাশন স্কয়ার, চরফ্যাশন',w/2,h*.68,w-50)},1,512,352);add(new THREE.PlaneGeometry(4.8,3.25),new THREE.MeshBasicMaterial({map:lt}),0,0,-.36,led).rotation.y=Math.PI;
 // scalloped fence with steel grille
 const fence=(x0,z0,x1,z1)=>{const dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz),n=Math.max(1,Math.round(L/3)),ry=Math.atan2(-dz,dx),at=k=>[x0+dx*k,z0+dz*k];
 for(let i=0;i<=n;i++){const[x,z]=at(i/n);box(.35,2.1,.35,yel,x,1.05,z);box(.42,.4,.42,pink,x,.2,z);ball(.16,purple,x,2.25,z)}

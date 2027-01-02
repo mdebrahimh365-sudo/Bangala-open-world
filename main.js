@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const isDesk=()=>matchMedia('(hover:hover) and (pointer:fine)').matches&&innerWidth>900;
-const TIER={low:{pr:1,far:250,f:.4,h:.9,sh:0,npc:35,cap:8,grass:35,an:4},med:{pr:1.15,far:320,f:.85,h:1.5,sh:512,npc:55,cap:12,grass:55,an:8},ultra:{pr:1.5,far:450,f:.8,h:1.5,sh:1024,npc:80,cap:24,grass:90,an:8},max:{pr:2,far:600,f:.5,h:1.6,sh:isDesk()?2048:1024,npc:120,cap:999,grass:200,an:16}};
+const TIER={low:{pr:1,far:250,f:.4,h:.9,sh:0,npc:35,cap:8,grass:35,an:4},med:{pr:1.1,far:320,f:.85,h:1.5,sh:512,npc:45,cap:8,grass:55,an:8},ultra:{pr:1.5,far:450,f:.8,h:1.5,sh:1024,npc:80,cap:24,grass:90,an:8},max:{pr:2,far:600,f:.5,h:1.6,sh:isDesk()?2048:1024,npc:120,cap:999,grass:200,an:16}};
 const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false,powerPreference:'default'});const setPR=ren.setPixelRatio.bind(ren);ren.setPixelRatio=v=>{v=Math.max(1,Math.min(v,devicePixelRatio||1,2));if(Math.abs(v-ren.getPixelRatio())>.01)setPR(v)};ren.outputEncoding=THREE.sRGBEncoding;TEXS.forEach(t=>{t.anisotropy=ren.capabilities?ren.capabilities.getMaxAnisotropy():4;t.needsUpdate=true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.domElement.id='gl';document.body.prepend(ren.domElement);ren.setSize(window.innerWidth,window.innerHeight);
 ren.domElement.addEventListener('webglcontextlost',()=>showError('WebGL context lost: ফোনের GPU মেমরি শেষ'));
 const cam=new THREE.PerspectiveCamera(56,1,.3,240);
@@ -1015,9 +1015,10 @@ scene.traverse(o=>{if(o.isPointLight&&o!==inner){if(lite&&o.visible){o.visible=f
 if(!o.isMesh||mine(o))return;const u=o.userData;
 if(!Array.isArray(o.material)){const std=u.std&&o.material===u.lam?u.std:o.material,want=lite?cheap(std):std;o.material=want;u.std=want===std?null:std;u.lam=want}
 if(u.cast){o.castShadow=true;u.cast=0}
-if(t=='med'&&o.castShadow){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b.max.y-b.min.y<1.5){o.castShadow=false;u.cast=1}}
+if(t=='med'&&o.castShadow){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b.max.y-b.min.y<1.5||o.isInstancedMesh||(u.std||o.material).userData?.noCast){o.castShadow=false;u.cast=1}}
 if(o.isInstancedMesh&&o.geometry.type=='PlaneGeometry'&&!GRASS.includes(o)){if(lite&&o.visible){o.visible=false;u.hid=1}else if(!lite&&u.hid){o.visible=true;u.hid=0}}});
 if(!lite)off.splice(0).forEach(l=>l.visible=true);
+if(t=='med')npcs.forEach(n=>n.h.traverse(o=>{if(o.isMesh&&o.castShadow){o.castShadow=false;o.userData.cast=1}}));
 VEHS.forEach(v=>v.driver.detail.visible=!lite);
 npcs.map(n=>[n.h.position.distanceToSquared(me.position),n]).sort((a,b)=>a[0]-b[0]).forEach(([,n],i)=>n.cull=i>=Q.cap)}
 function look(){const t=tier(),Q=TIER[t],lite=t=='low'||t=='med';
@@ -1028,11 +1029,11 @@ if(t=='low')ren.toneMappingExposure*=.9;if(t=='max')ren.toneMappingExposure*=1.1
 if(lite)hemi.intensity=$('time').value=='Night'?.45:.8;
 WU.flatw.value=t=='low'?1:0;WU.glint.value=t=='low'?0:t=='max'?2.2:1;
 const an=Math.min(Q.an,ren.capabilities.getMaxAnisotropy());if(an!=aniso){aniso=an;TEXS.forEach(x=>{x.anisotropy=an;if(x.image)x.needsUpdate=true})}
-blobs.forEach(b=>b.visible=t=='low');document.body.classList.toggle('lite',t=='low');
+blobs.forEach((b,i)=>b.visible=t=='low'||t=='med'&&i>0);document.body.classList.toggle('lite',t=='low');
 scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)})}
 const base=applyGfx;applyGfx=()=>{base();sweep();look()};applyGfx();
 setInterval(sweep,1000);let f=0;
-ANIM.push(()=>{const t=tier();f++;if(t=='med'){ren.shadowMap.autoUpdate=false;if(f%3==0)ren.shadowMap.needsUpdate=true}if(t=='low')SU.time.value=0;GRASS.forEach(g=>g.visible=Math.abs(g.userData.cx-cam.position.x)<TIER[t].grass)})},1500);
+ANIM.push(()=>{const t=tier();f++;if(t=='med'){ren.shadowMap.autoUpdate=false;if(f%4==0)ren.shadowMap.needsUpdate=true}if(t=='low')SU.time.value=0;GRASS.forEach(g=>g.visible=Math.abs(g.userData.cx-cam.position.x)<TIER[t].grass)})},1500);
 
 // v40: emotes, tag, scores, gifts, ramps, games, photo looks, street life
 const EMO={wave:'👋 হাই',dance:'💃 নাচ',laugh:'😂 হাসি',salam:'🙏 সালাম'},emo=new Map(),best={},tagG={it:null,end:0,seen:0,cool:0};
@@ -1058,7 +1059,7 @@ function penalty(n=1,g=0){if(n==1&&Date.now()<penAt)return toast('একটু �
 const addBtn=(box,t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{closePop();f()};box.append(b)};
 const ph0=$('ph').onclick;$('ph').onclick=()=>{ph0();addBtn($('phone'),'🧠 চরফ্যাশন কুইজ',quiz);addBtn($('phone'),'⚽ পেনাল্টি চ্যালেঞ্জ',()=>penalty())};
 const pl0=netBtns[1].onclick;netBtns[1].onclick=()=>{pl0();const p=$('phone');addBtn(p,'🏃 চোর-পুলিশ (২ মিনিট)',startTag);rem.forEach((q,id)=>addBtn(p,'💸 ৳১০০ পাঠান '+q.nick,()=>{if(rem.has(id)&&pay(100)){zsend({k:'pay',to:id});save()}}))};
-{const bar=document.createElement('div');bar.id='ebar';Object.entries(EMO).forEach(([e,t])=>{const b=document.createElement('button');b.textContent=t.split(' ')[0];b.title=t;b.onclick=()=>emote(e);bar.append(b)});document.body.append(bar)}
+{const bar=document.createElement('div');bar.id='emobar';Object.entries(EMO).forEach(([e,t])=>{const b=document.createElement('button');b.textContent=t.split(' ')[0];b.title=t;b.onclick=()=>emote(e);bar.append(b)});document.body.append(bar)}
 // photo looks and drone orbit
 const LOOKS=[['🎨 Natural','none'],['🌅 Golden','sepia(.35) saturate(1.35) brightness(1.05)'],['🌴 Vice City','hue-rotate(-18deg) saturate(1.8) contrast(1.15)']];let look40=0,drone=false;
 {const f=document.createElement('button'),d=document.createElement('button');f.textContent=LOOKS[0][0];d.textContent='🚁 ড্রোন';f.onclick=()=>{look40=(look40+1)%3;f.textContent=LOOKS[look40][0]};d.onclick=()=>drone=!drone;$('pbar').prepend(f,d)}
@@ -1104,5 +1105,7 @@ const old=window.vanAct;window.vanAct=()=>{if(near()){buy();return true}return o
 const d41=draw;draw=dt=>{const o=drive?ride.position:me.position;
 if(!hasParkTicket&&!CS&&o.x>-46&&o.x<-27.2&&o.z>29.2&&o.z<52.8){if(onRide)rideOff();const z=Math.max(40.6,Math.min(43.4,o.z));o.x=-25.3;o.z=z;if(drive){speed=0;me.position.copy(o)}
 if(Date.now()>warnAt){warnAt=Date.now()+3000;SFX.whistle();speak(LINES[Math.random()*2|0])}}
-btn.hidden=!near();d41(dt)};
-const bar=$('ebar');setInterval(()=>{const r=$('top').getBoundingClientRect();if(r.height)bar.style.top=r.bottom+6+'px'},500)}
+btn.hidden=!near();d41(dt)};}
+
+// v43: nothing instanced may stand on the Shaheed Minar
+setTimeout(()=>{const m=new THREE.Matrix4(),v=new THREE.Vector3(),zero=new THREE.Matrix4().makeScale(0,0,0);scene.traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);v.setFromMatrixPosition(m);if(v.x>-20&&v.x<4&&v.z>49.5&&v.z<66)o.setMatrixAt(i,zero)}o.instanceMatrix.needsUpdate=true})},1300);

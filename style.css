@@ -101,12 +101,13 @@ body.photo>*:not(#gl):not(#pbar):not(#err):not(script){display:none!important}
 body.lite #film{display:none}
 
 /* v40 */
-#ebar{position:fixed;left:8px;top:calc(110px + env(safe-area-inset-top,0px));z-index:50;display:flex;flex-direction:column;gap:5px}
-#ebar button{width:38px;height:38px;border:0;border-radius:50%;background:#062f24cc;font-size:18px}
-body:not(.playing) #ebar,body.photo #ebar{display:none}
 
 /* v42 */
-#ebar{left:auto;right:calc(8px + env(safe-area-inset-right,0px));flex-direction:row;gap:2px;padding:3px 6px;border-radius:22px;background:rgba(0,0,0,.45)}
-#ebar button{width:34px;height:34px;background:transparent;padding:0;margin:0}
 #ticket{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(146px + env(safe-area-inset-bottom,0px));z-index:50;white-space:nowrap;padding:10px 18px;border:2px solid #d4af37;border-radius:20px;background:#0b5d43;color:#fff;font-weight:700}
 #ticket[hidden],body:not(.playing) #ticket,body.photo #ticket{display:none}
+
+/* v43 */
+#emobar{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:row;gap:6px;width:auto;height:auto;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,0.45);z-index:45}
+#emobar button{width:34px;height:34px;border:0;padding:0;margin:0;background:transparent;font-size:18px}
+body:not(.playing) #emobar,body.photo #emobar{display:none}
+#map{margin-top:8px}
