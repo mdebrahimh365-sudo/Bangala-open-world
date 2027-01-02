@@ -38,3 +38,6 @@ SFX.beat=function(i){if(i%8==0||i%8==5)this.tone(120,.16,.3,'sine',0,50);if(i%2)
 
 SFX.launchHorn=function(){[0,1.2].forEach((a,i)=>[98,123,147].forEach(f=>this.tone(f,i?1.8:1,.28,'sawtooth',a,f*.96)))};
 SFX.thunder=function(d){[0,.35,.9].forEach((a,i)=>this.burst(220-i*60,1.1,1-i*.2,'lowpass',d+a))};
+
+// v42: ticket guard whistle
+SFX.whistle=()=>[0,.18].forEach(d=>SFX.tone(2100,.14,.25,'square',d));

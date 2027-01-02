@@ -17,7 +17,7 @@ const rain=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('posit
 function setTime(n){const [sky,h,s]={Day:[0x7fc8ff,.75,1.3],Sunset:[0xff8fa3,.6,1],Night:[0x1b1248,.35,.2],Rain:[0x7d8a96,.65,.35]}[n];scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(sky,60,220);hemi.intensity=h;sun.intensity=s;sun.color.set(n=='Sunset'?0xff8844:0xfff1d6);rain.visible=n=='Rain';NEON.forEach(m=>m.emissiveIntensity=n=='Night'?1.1:n=='Sunset'?.6:0);lamp.emissiveIntensity=n=='Night'||n=='Rain'?1:0}
 setTime('Day');
 const me=human(0x0a9d8f,false,'player');me.rotation.order='YXZ';me.position.set(-10,0,14);me.rotation.y=Math.PI;
-const coins=[[-18,2],[8,2],[8,-35],[30,68],[16,30],[-24,35],[-18,-.5,36],[8,-51]].map(([x,z,y])=>{const c=cyl(.5,.5,.1,gold,x,(y??(z==68?.6:z==2&&x==8?1.2:z==-51?1.5:0))+1,z);c.rotation.x=1.571;return c});
+const coins=[[-18,2],[8,2],[8,-35],[30,68],[16,30],[-21,55],[-18,-.5,36],[8,-51]].map(([x,z,y])=>{const c=cyl(.5,.5,.1,gold,x,(y??(z==68?.6:z==2&&x==8?1.2:z==-51?1.5:0))+1,z);c.rotation.x=1.571;return c});
 let ride=myRide;const parked=[myRide,...extra];
 let money=500,hp=100,yaw=0,pitch=.38,mode=0,drive=false,speed=0,vy=0,sprint=false,mx=0,my=0,stepT=0,liftTo=null,last=performance.now();
 const keys={};let zoomD=0;const ALIAS={ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD'},playing=()=>document.body.classList.contains('playing');
@@ -1087,3 +1087,22 @@ const draw39=draw;draw=dt=>{v40Tick(dt);let y=null;if(air){y=air.v.position.y;co
 
 // v41: keep grass tufts off the plaza
 setTimeout(()=>{const m=new THREE.Matrix4(),v=new THREE.Vector3(),zero=new THREE.Matrix4().makeScale(0,0,0);GRASS.forEach(g=>{for(let i=0;i<g.count;i++){g.getMatrixAt(i,m);v.setFromMatrixPosition(m);if(v.x>-27&&v.x<16&&v.z>26&&v.z<66)g.setMatrixAt(i,zero)}g.instanceMatrix.needsUpdate=true})},1200);
+
+// v42: park ticket guard
+{let hasParkTicket=false,warnAt=0;
+const g=human(0x1f3a93,false,'');g.position.set(-24.5,0,45.7);g.rotation.y=Math.PI/2;
+const navy=M(0x14235c);cyl(.19,.21,.14,navy,0,1.99,0,g);box(.3,.03,.16,navy,0,1.93,.22,g);box(.1,.07,.03,gold,0,1.99,.2,g);
+const wood=M(0x7a4a24);box(.9,.85,1.1,wood,-24.6,.43,47.2);box(1.5,.1,1.7,M(0xd81b7a),-24.8,2.55,47.2);[46.5,47.9].forEach(z=>box(.07,2.5,.07,wood,-25.2,1.25,z));
+const tx=sign('টিকিট ৳২০','#0b5d43');box(1.3,.35,.06,M(0xffffff,{map:tx}),-24.1,.75,47.2).rotation.y=Math.PI/2;
+COL.push({x0:-25.1,x1:-24.1,z0:46.6,z1:47.8,y0:0,y1:1},{x0:-24.8,x1:-24.2,z0:45.4,z1:46,y0:0,y1:1.8});
+const speak=t=>{const old=bubbles.get(g);if(old)old.el.remove();const e=document.createElement('div');e.className='bubble';e.textContent=t;document.body.append(e);bubbles.set(g,{el:e,at:clock+2});SFX.say(t,.85)};
+const LINES=['এই! টিকিট কই? ২০ টাকা টিকিট না কেটে ভেতরে ঢুকছো কেন?','মামা, আগে টিকিট নেন!'];
+const buy=()=>{if(hasParkTicket||!pay(20))return;hasParkTicket=true;btn.hidden=true;SFX.coin();speak('ধন্যবাদ ভাই, ভেতরে যান ও মজা করুন!');save()};
+const btn=document.createElement('button');btn.id='ticket';btn.textContent='🎟️ টিকিট কিনুন (৳ 20)';btn.hidden=true;btn.onclick=buy;document.body.append(btn);
+const near=()=>!hasParkTicket&&!drive&&me.position.x>-27.2&&Math.hypot(me.position.x+25.5,me.position.z-43)<6.5;
+const old=window.vanAct;window.vanAct=()=>{if(near()){buy();return true}return old?old():false};
+const d41=draw;draw=dt=>{const o=drive?ride.position:me.position;
+if(!hasParkTicket&&!CS&&o.x>-46&&o.x<-27.2&&o.z>29.2&&o.z<52.8){if(onRide)rideOff();const z=Math.max(40.6,Math.min(43.4,o.z));o.x=-25.3;o.z=z;if(drive){speed=0;me.position.copy(o)}
+if(Date.now()>warnAt){warnAt=Date.now()+3000;SFX.whistle();speak(LINES[Math.random()*2|0])}}
+btn.hidden=!near();d41(dt)};
+const bar=$('ebar');setInterval(()=>{const r=$('top').getBoundingClientRect();if(r.height)bar.style.top=r.bottom+6+'px'},500)}

@@ -44,3 +44,8 @@ const PAVE41=tex((g,w,h)=>{g.fillStyle='#b5695a';g.fillRect(0,0,w,h);for(let y=0
 const STEP41=tex((g,w,h)=>{g.fillStyle='#d2b4a4';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=-(y/16%2)*16;x<w;x+=32){g.fillStyle=Math.random()<.5?'#a8493a':'#b75644';g.fillRect(x+1,y+1,30,14)}},1,128,64);
 const CASTLE41=tex((g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);[[0,'#ffd61f'],[.5,'#ffc414'],[.72,'#ff7a2a'],[.86,'#ec1e79'],[1,'#d5147e']].forEach(c=>q.addColorStop(...c));g.fillStyle=q;g.fillRect(0,0,w,h);g.strokeStyle='#0000001c';for(let y=0;y<h;y+=20){g.strokeRect(0,y,w,20);for(let x=(y/20%2)*16;x<w;x+=32){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+20);g.stroke()}}},1,128,256);
 const SPIRAL41=tex((g,w,h)=>{g.fillStyle='#ffc414';g.fillRect(0,0,w,h);g.strokeStyle='#b0338f';g.lineWidth=16;for(let y=-h;y<h*2;y+=48){g.beginPath();g.moveTo(0,y);g.lineTo(w,y-48);g.stroke()}},1,64,192);
+
+// v42: rippled teal pond water
+const WATER42=tex((g,w,h)=>{g.fillStyle='#0f7f72';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){g.strokeStyle=Math.random()<.5?'#3fb9a6':'#0a655d';g.lineWidth=1+Math.random()*2;const x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+9,y-4,x+18,y);g.stroke()}},3,128,128);
+// v42: keep trees, palms and bananas off the plaza and monument
+function clear42(L){for(let i=L.length;i--;){const[x,z]=L[i];if((x>-28&&x<18&&z>25&&z<67)||(x>-22&&x<5&&z>47&&z<73))L.splice(i,1)}}
