@@ -89,3 +89,10 @@ body.online #top{grid-template-columns:repeat(10,34px);gap:3px}body.online #top 
 #shoe[hidden],#barefoot[hidden],body.photo #shoe,body.photo #barefoot{display:none}
 #menu{overflow-y:auto!important;max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px)!important;align-content:start;grid-auto-rows:max-content;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:24px}
 #menu,#menu *{touch-action:pan-y}
+
+/* v37 */
+#guide{display:none;position:fixed;left:8px;bottom:8px;z-index:9;max-width:260px;padding:6px 9px;border-radius:10px;background:#062f24cc;color:#fff;font:12px/1.5 'Hind Siliguri',sans-serif;pointer-events:none}
+body.desk.playing #guide{display:block}
+body.desk #joy,body.desk #btns,body.desk #rot{display:none!important}
+#fps{margin-left:6px;font-size:11px;opacity:.85}
+body.photo>*:not(#gl):not(#pbar):not(#err):not(script){display:none!important}
