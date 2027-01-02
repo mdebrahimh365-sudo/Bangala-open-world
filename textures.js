@@ -38,3 +38,9 @@ TEX.fabric=tex((g,w)=>{g.fillStyle='#fff';g.fillRect(0,0,w,w);g.fillStyle='rgba(
 function roughFrom(src,lo,hi){const c=document.createElement('canvas');c.width=src.image.width;c.height=src.image.height;const g=c.getContext('2d');g.drawImage(src.image,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const v=(lo+(hi-lo)*(a[i]+a[i+1]+a[i+2])/765)*255;a[i]=a[i+1]=a[i+2]=v}g.putImageData(d,0,0);const r=new THREE.CanvasTexture(c);r.wrapS=r.wrapT=THREE.RepeatWrapping;r.repeat.copy(src.repeat);TEXS.push(r);return r}
 
 {const g=TEX.pitch.image.getContext('2d');g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(256,160,238,144,0,0,7);g.stroke();TEX.pitch.needsUpdate=true}
+
+// v41: plaza paving, step brick, castle gradient, spiral column
+const PAVE41=tex((g,w,h)=>{g.fillStyle='#b5695a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=(y/8%2)*8;x<w;x+=16){g.fillStyle=['#a95f52','#bd7363','#b06a5c','#9c6a62'][Math.random()*4|0];g.fillRect(x,y,15,7)}g.strokeStyle='#8b827c';g.lineWidth=8;g.strokeRect(52,52,152,152);g.strokeStyle='#e6e1d8';g.lineWidth=9;g.strokeRect(0,0,w,h)},1,256,256);
+const STEP41=tex((g,w,h)=>{g.fillStyle='#d2b4a4';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=-(y/16%2)*16;x<w;x+=32){g.fillStyle=Math.random()<.5?'#a8493a':'#b75644';g.fillRect(x+1,y+1,30,14)}},1,128,64);
+const CASTLE41=tex((g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);[[0,'#ffd61f'],[.5,'#ffc414'],[.72,'#ff7a2a'],[.86,'#ec1e79'],[1,'#d5147e']].forEach(c=>q.addColorStop(...c));g.fillStyle=q;g.fillRect(0,0,w,h);g.strokeStyle='#0000001c';for(let y=0;y<h;y+=20){g.strokeRect(0,y,w,20);for(let x=(y/20%2)*16;x<w;x+=32){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+20);g.stroke()}}},1,128,256);
+const SPIRAL41=tex((g,w,h)=>{g.fillStyle='#ffc414';g.fillRect(0,0,w,h);g.strokeStyle='#b0338f';g.lineWidth=16;for(let y=-h;y<h*2;y+=48){g.beginPath();g.moveTo(0,y);g.lineTo(w,y-48);g.stroke()}},1,64,192);

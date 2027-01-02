@@ -257,12 +257,12 @@ $('star').textContent=wanted?'★'.repeat(wanted)+'☆'.repeat(3-wanted):'';
 for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t-=dt;s.m.position.addScaledVector(s.v,dt);if(s.t<0){scene.remove(s.m);sparks.splice(i,1)}}
 if(way&&Math.hypot(way[0]-p.x,way[1]-p.z)<4){way=null;toast('পৌঁছে গেছেন')}}
 // full map
-const PINS=[['জ্যাকব টাওয়ার',-18,8],['খাসমহল জামে মসজিদ',10,13],['চরফ্যাশন স্টেডিয়াম',8,-16],['ফ্যাশন স্কয়ার',-12,29],['বেতুয়া লঞ্চ ঘাট',30,67],['কলেজ',49,-22],['হাসপাতাল',72,-63],['বাস টার্মিনাল',6,-70],['টাউন হল',-45,8],['শেখ রাসেল পার্ক',-30,33],['জিন্নাহগড় রোড',-90,-50],['শশীভূষণ রোড',100,-100],['ফুয়েল স্টেশন',-31,-72],['থানা',-68,11],['বাজার',63,21]];
+const PINS=[['জ্যাকব টাওয়ার',-18,8],['খাসমহল জামে মসজিদ',10,13],['চরফ্যাশন স্টেডিয়াম',8,-16],['ফ্যাশন স্কয়ার',-12,29],['বেতুয়া লঞ্চ ঘাট',30,67],['কলেজ',49,-22],['হাসপাতাল',72,-63],['বাস টার্মিনাল',6,-70],['টাউন হল',-45,8],['শেখ রাসেল পার্ক',-23,42],['জিন্নাহগড় রোড',-90,-50],['শশীভূষণ রোড',100,-100],['ফুয়েল স্টেশন',-31,-72],['থানা',-68,11],['বাজার',63,21]];
 const big=$('big'),bc=big.firstChild,g=bc.getContext('2d');let sc=1;
 function drawMap(){const W=vw,H=vh;bc.width=W*md;bc.height=H*md;g.setTransform(md,0,0,md,0,0);sc=Math.min(W/410,H/380)*mzoom;const OX=W/2-mcx*sc,OZ=H/2+(5-mcz)*sc;
 
 const R=(x,z,w,d,c)=>{g.fillStyle=c;g.fillRect(OX+(x-w/2)*sc,OZ+(z-d/2-5)*sc,w*sc,d*sc)},T=(s,x,z)=>{g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.font='700 11px "Hind Siliguri"';g.textAlign='center';const a=OX+x*sc,b=OZ+(z-5)*sc-7;g.strokeText(s,a,b);g.fillText(s,a,b)};
-R(mcx,mcz,W/sc,H/sc,'#3f7a2e');R(0,125,440,110,'#3c8fa8');R(35,172.5,50,25,'#d8c08a');R(30,156,3,8,'#8a6a44');R(30,74,3,8,'#8a6a44');for(let z=84;z<148;z+=7)R(30,z,1,3.5,'#fff');R(LN.position.x,LN.position.z,18,7,'#e33');R(0,20,400,9,'#555');R(40,-52,9,235,'#555');BLOCKS.forEach(b=>R(...b));R(-18,0,12,6,'#eee');R(10,-3,30,20,'#1747c4');R(8,-36,40,34,'#8d8');R(-12,37,12,10,'#f80');SHOPS.forEach(([x,z])=>R(x,z,8,7,'#c96'));
+R(mcx,mcz,W/sc,H/sc,'#3f7a2e');R(0,125,440,110,'#3c8fa8');R(35,172.5,50,25,'#d8c08a');R(30,156,3,8,'#8a6a44');R(30,74,3,8,'#8a6a44');for(let z=84;z<148;z+=7)R(30,z,1,3.5,'#fff');R(LN.position.x,LN.position.z,18,7,'#e33');R(0,20,400,9,'#555');R(40,-52,9,235,'#555');BLOCKS.forEach(b=>R(...b));R(-18,0,12,6,'#eee');R(10,-3,30,20,'#1747c4');R(8,-36,40,34,'#8d8');R(-4,41,16,14,'#f80');SHOPS.forEach(([x,z])=>R(x,z,8,7,'#c96'));
 [...parked,...traffic.map(o=>o.v)].forEach(v=>R(v.position.x,v.position.z,2.5,2.5,'#ff0'));cops.forEach(c=>R(c.h.position.x,c.h.position.z,3,3,'#00f'));
 PINS.forEach(([n,x,z])=>{R(x,z,3,3,'#e22');T(n,x,z)});if(way){R(way[0],way[1],4,4,'#ff0');T('GPS',way[0],way[1])}
 rem.forEach(q=>{R(q.h.position.x,q.h.position.z,6,6,'#1e90ff');T(q.nick,q.h.position.x,q.h.position.z)});
@@ -297,16 +297,16 @@ if(Math.hypot(ride.position.x+31,ride.position.z+79)<8&&Math.abs(speed)<1&&fuel<
 let onRide=null;
 const sit=()=>{me.limbs.forEach((l,i)=>{l.rotation.x=i<2?-1.5:-.5;l.low.rotation.x=i<2?1.5:-.5});me.body.rotation.y=0;me.rotation.x=0};
 box(1.4,.2,1.4,red,-44,2.9,30);[-.6,.6].forEach(d=>cyl(.08,.08,3,grey,-44+d,1.5,29.4));box(5.5,.12,1,blue,-40.9,1.65,30).rotation.z=-.51;
-const merry=new THREE.Group();merry.position.set(-18,0,47);scene.add(merry);cyl(2.6,2.6,.3,red,0,.25,0,merry);cyl(.15,.15,3,gold,0,1.7,0,merry);add(new THREE.ConeGeometry(2.8,1,12),blue,0,3.6,0,merry);
+const merry=new THREE.Group();merry.position.set(-31,0,49);scene.add(merry);cyl(2.6,2.6,.3,red,0,.25,0,merry);cyl(.15,.15,3,gold,0,1.7,0,merry);add(new THREE.ConeGeometry(2.8,1,12),blue,0,3.6,0,merry);
 for(let i=0;i<4;i++){const x=Math.cos(i*1.57)*1.8,z=Math.sin(i*1.57)*1.8;cyl(.05,.05,2.6,grey,x,1.6,z,merry);ball(.35,white,x,.8,z,merry)}
 ANIM.push(t=>merry.rotation.y=t*1.2);
 function boat(x,z){const g=new THREE.Group();g.position.set(x,.35,z);scene.add(g);BOATS.push(g);add(geo('hull',()=>{const q=new THREE.Shape();q.moveTo(0,-2);q.quadraticCurveTo(1.6,0,0,2);q.quadraticCurveTo(-1.6,0,0,-2);return new THREE.ExtrudeGeometry(q,{depth:.55,bevelEnabled:false}).rotateX(Math.PI/2).translate(0,.55,0)}),M(0x70431f),0,-.3,0,g);box(1.3,.1,.4,gold,0,.35,0,g);return g}
 const sail=(b,ex,ok)=>({x:ex[0],z:ex[2],ex,f(dt){const go=(keys.KeyW||0)-(keys.KeyS||0)-my;b.rotation.y-=(mx+(keys.KeyD||0)-(keys.KeyA||0))*dt*1.5;
 const x=b.position.x+Math.sin(b.rotation.y)*go*5*dt,z=b.position.z+Math.cos(b.rotation.y)*go*5*dt;if(ok(x,z)){b.position.x=x;b.position.z=z}me.position.set(b.position.x,.2,b.position.z);me.rotation.y=b.rotation.y;sit()}});
 const RIDES=[{x:-35,z:43,ex:[-35,0,43],start(){this.c=cabs.reduce((a,c)=>c.position.y<a.position.y?c:a);this.t=this.n=0},f(dt){const q=this.c.position;me.position.set(q.x,q.y-.4,q.z);sit();this.t+=dt;if(this.t>.45){this.t=0;SFX.tone([523,659,784,1047][this.n++%4],.35,.09)}}},
-{x:-24,z:41,ex:[-24,0,43],start(){this.a=.3;this.v=0},f(dt){this.v+=(-6*Math.sin(this.a)-(my*1.8*Math.sign(this.v||1))-this.v*.08)*dt;this.a=Math.max(-1.2,Math.min(1.2,this.a+this.v*dt));swing.rotation.x=this.a;me.position.set(-24,3.1-3*Math.cos(this.a)-.6,40-3*Math.sin(this.a));me.rotation.y=0;sit()}},
+{x:-41,z:49,ex:[-41,0,51],start(){this.a=.3;this.v=0},f(dt){this.v+=(-6*Math.sin(this.a)-(my*1.8*Math.sign(this.v||1))-this.v*.08)*dt;this.a=Math.max(-1.2,Math.min(1.2,this.a+this.v*dt));swing.rotation.x=this.a;me.position.set(-41,3.1-3*Math.cos(this.a)-.6,48-3*Math.sin(this.a));me.rotation.y=0;sit()}},
 {x:-44,z:28,ex:[-37,0,30],start(){this.t=0},f(dt){const t=this.t+=dt;if(t<1.5){me.position.set(-44,t*2,29);me.rotation.y=0;walk(me,t*9,.6)}else if(t<2.8){const k=(t-1.5)/1.3;me.position.set(-43.3+k*k*4.8,3-k*k*2.7,30);me.rotation.y=1.57;sit()}else rideOff()}},
-{x:-18,z:50,ex:[-18,0,50.5],f(dt,t){me.position.set(-18+1.8*Math.cos(t*1.2),.35,47-1.8*Math.sin(t*1.2));me.rotation.y=t*1.2+3.14;sit()}},
+{x:-31,z:51,ex:[-31,0,52],f(dt,t){me.position.set(-31+1.8*Math.cos(t*1.2),.35,49-1.8*Math.sin(t*1.2));me.rotation.y=t*1.2+3.14;sit()}},
 sail(boat(-55,45),[-55,0,51],(x,z)=>Math.hypot(x+55,z-42)<6.5),sail(boat(34,76),[31,.6,73],(x,z)=>z>74&&z<115&&Math.abs(x)<200)];
 const nearRide=()=>me.position.y<1.5&&RIDES.find(r=>Math.hypot(r.x-me.position.x,r.z-me.position.z)<3.5);
 function rideOn(r){if(wanted)return toast('আগে পুলিশ থেকে পালান');onRide=r;vy=0;if(r.start)r.start();SFX.door()}
@@ -349,7 +349,7 @@ $('ph').onclick=()=>pop(`📱 লেভেল ${lv()} · ৳${Math.floor(money)}
 ['🏁 রেস ৳৫০০',()=>startJob('রেস',[[40,0],[40,-60],[40,-96],[40,-30],[40,18],[44,48],[30,63]],50,500)],
 ['🗺️ ভ্রমণ '+TOUR.filter(s=>badges[s[0]]).length+'/5',()=>toast('বাকি: '+(TOUR.filter(s=>!badges[s[0]]).map(s=>s[0]).join(', ')||'নেই 🏅'))],
 ['🚗 শো-রুম',()=>pop('🚗 শো-রুম',CARS.map(c=>[tag(c[0],c[1],c[2]),()=>spawnCar(c)]))],['👕 স্টাইল',style],['📖 গল্প '+(stats.ch||0)+'/5',story],['🏆 প্রোফাইল',profile],['🔧 টিউনিং',tuning],['🛵 গাড়ি ডাকুন',callRide],['🚨 ৯৯৯',sos],['📋 ডেইলি টাস্ক',quests],['🏪 ব্যবসার আয় তুলুন',collect],['👋 সঙ্গী বিদায়',dismiss],['🎡 লাকি স্পিন',spin],['🛑 মিশন বাতিল',endJob]]);
-[1,2,3,4,5,6,7].forEach(k=>coins.push(cyl(.5,.5,.1,gold,-20.5,LV[k]+1,4)));[[22,1,7.2],[-4,-21,1.5],[20,-21,1.5],[-42,30,0],[-55,53,0],[6,-84,0],[72,-22,0]].forEach(([x,z,y])=>coins.push(cyl(.5,.5,.1,gold,x,y+1,z)));
+[1,2,3,4,5,6,7].forEach(k=>coins.push(cyl(.5,.5,.1,gold,-20.5,LV[k]+1,4)));[[22,1,7.2],[-4,-21,1.5],[20,-21,1.5],[-40,26.3,0],[-55,53,0],[6,-84,0],[72,-22,0]].forEach(([x,z,y])=>coins.push(cyl(.5,.5,.1,gold,x,y+1,z)));
 coins.slice(-14).forEach(c=>{c.rotation.x=1.571;shade(c)});
 let faced=0;function gameTick(dt){const p=me.position,L=me.limbs;extras(dt);boatTick(dt);skidTick(dt);v18Tick(dt);
 const turn=Math.atan2(Math.sin(me.rotation.y-faced),Math.cos(me.rotation.y-faced));faced=me.rotation.y;me.rotation.z+=((onRide?0:Math.max(-.13,Math.min(.13,-turn*2.5)))-me.rotation.z)*Math.min(1,dt*8);
@@ -1066,7 +1066,7 @@ $('shot').onclick=()=>{ren.render(scene,cam);const src=ren.domElement,c=document
 // ramps, sellers, kites, tag ring
 const spot=list=>list.find(([x,z,dx,dz])=>[0,1,2,3,4,5,8,11].every(u=>!blocked(x+dx*u,z+dz*u,0,1.4)))||list[0];
 const RAMPS=[[[42,44,0,1],[38,44,0,1],[42,-130,0,-1]],[[-8,-54,1,0],[-8,-16,1,0],[30,-50,0,-1]],[[-60,62,1,0],[-90,58,1,0],[118,22,1,0]]].map(spot).map(([x,z,dx,dz])=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(5,0);sh.lineTo(5,1.2);const geo=new THREE.ExtrudeGeometry(sh,{depth:3,bevelEnabled:false});geo.rotateY(-Math.PI/2);geo.translate(1.5,0,0);const m=new THREE.Mesh(geo,M(0xe67e22));m.position.set(x,.03,z);m.rotation.y=Math.atan2(dx,dz);m.castShadow=m.receiveShadow=true;scene.add(m);return{x,z,dx,dz,next:0}});
-const sellers=[[-27,34.5],[-12,45]].map(([x,z])=>{const h=human(0xd81b60,false,'');h.position.set(x,0,z);for(let i=0;i<7;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),M([0xe53935,0xffd600,0x1e88e5,0x43a047,0x8e24aa][i%5]));b.position.set(Math.sin(i*2.4)*.35,2.5+(i%3)*.28,Math.cos(i*2.4)*.35);h.add(b)}return{h,x}});
+const sellers=[[-19,31],[-19,51]].map(([x,z])=>{const h=human(0xd81b60,false,'');h.position.set(x,0,z);for(let i=0;i<7;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),M([0xe53935,0xffd600,0x1e88e5,0x43a047,0x8e24aa][i%5]));b.position.set(Math.sin(i*2.4)*.35,2.5+(i%3)*.28,Math.cos(i*2.4)*.35);h.add(b)}return{h,x}});
 const kiteG=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([0,.9,0,-.6,0,0,.6,0,0,-.6,0,0,0,-.9,0,.6,0,0],3)),tail=new THREE.BufferGeometry().setFromPoints([0,1,2,3,4,5].map(i=>new THREE.Vector3(Math.sin(i*2)*.15,-.9-i*.4,0)));
 const kites=[[35,165],[55,175],...BLOCKS.filter(b=>b[4]=='#ad4').slice(0,4)].map(([x,z],i)=>{const k=new THREE.Mesh(kiteG,new THREE.MeshBasicMaterial({color:[0xff1744,0xffea00,0x00e5ff,0xff9100][i%4],side:THREE.DoubleSide}));k.add(new THREE.Line(tail,new THREE.LineBasicMaterial({color:0xffffff})));scene.add(k);return{k,x,z,y:16+i%3*4}});
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.09,8,28).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xff1744}));ring.visible=false;scene.add(ring);
@@ -1084,3 +1084,6 @@ if((netT+=dt)>2){netT=0;zsend({k:'time',v:$('time').value});if(tagG.it)tagSend()
 const it=tagG.it&&humanOf(tagG.it);ring.visible=!!it;if(it){ring.position.copy(it.position);ring.position.y+=.15;ring.scale.setScalar(1+Math.sin(t*6)*.12)}
 if(photo&&drone)yaw+=dt*.35;ren.domElement.style.filter=photo?LOOKS[look40][1]:''}
 const draw39=draw;draw=dt=>{v40Tick(dt);let y=null;if(air){y=air.v.position.y;const u=Math.min(1,air.t/air.d);air.v.position.y=y+1.2*(1-u)+14*u*(1-u)*(air.d/2)}draw39(dt);if(y!==null&&air)air.v.position.y=y};
+
+// v41: keep grass tufts off the plaza
+setTimeout(()=>{const m=new THREE.Matrix4(),v=new THREE.Vector3(),zero=new THREE.Matrix4().makeScale(0,0,0);GRASS.forEach(g=>{for(let i=0;i<g.count;i++){g.getMatrixAt(i,m);v.setFromMatrixPosition(m);if(v.x>-27&&v.x<16&&v.z>26&&v.z<66)g.setMatrixAt(i,zero)}g.instanceMatrix.needsUpdate=true})},1200);
